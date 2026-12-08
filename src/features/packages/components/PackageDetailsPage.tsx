@@ -6,7 +6,9 @@ import ImageGallery, {
   type GalleryImage,
 } from "../../../features/packages/components/ImageGallery";
 
-import PackageSummary from "../../../features/packages/components/PackageSummary";
+import PackageSummary, {
+  type PackageSummaryData,
+} from "../../../features/packages/components/PackageSummary";
 
 import Itinerary, {
   type ItineraryDay,
@@ -19,9 +21,7 @@ import Availability, {
   type DepartureOption,
 } from "../../../features/packages/components/Availability";
 
-import type { TourPackage } from "../../../features/packages/components/TourPackageCard";
-
-interface PackageDetailsData extends TourPackage {
+interface PackageDetailsData extends PackageSummaryData {
   category: string;
   groupSize: string;
   highlights: string[];
