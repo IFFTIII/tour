@@ -9,45 +9,71 @@ import type {
   TourPackage,
 } from "../types/package.types";
 
-const API_BASE_URL =
-  `${import.meta.env.VITE_API_URL || "http://localhost:5000/api"}/packages`;
+const API_BASE_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:5000/api"
+).replace(/\/+$/, "");
 
 const packageApi = axios.create({
-  baseURL: API_BASE_URL,
+  baseURL: `${API_BASE_URL}/packages`,
   withCredentials: true,
   headers: {
     "Content-Type": "application/json",
   },
 });
 
-const createPackageFormData = (
-  values: PackageFormValues
-): FormData => {
-  const formData = new FormData();
-
-  formData.append("name", values.name);
-  formData.append("destination", values.destination);
-  formData.append("shortSummary", values.shortSummary);
-  formData.append("description", values.description);
-  formData.append("price", String(values.price));
-  formData.append("currency", values.currency);
-  formData.append("departureDate", values.departureDate);
-  formData.append("endDate", values.endDate);
-  formData.append("capacity", String(values.capacity));
-  formData.append("itinerary", JSON.stringify(values.itinerary));
-  formData.append("inclusions", JSON.stringify(values.inclusions));
-  formData.append("exclusions", JSON.stringify(values.exclusions));
-  formData.append("isActive", String(values.isActive));
-
+/**
+ * Prepare package data before sending it to the backend.
+ * The backend currently accepts image URLs, not uploaded files.
+ */
+const preparePackagePayload = (values: PackageFormValues) => {
   if (values.image instanceof File) {
-    formData.append("image", values.image);
+    throw new Error(
+      "Image file uploads are not configured yet. Please use an image URL."
+    );
   }
 
-  return formData;
+  return {
+    name: values.name.trim(),
+    destination: values.destination.trim(),
+    shortSummary: values.shortSummary.trim(),
+    description: values.description.trim(),
+
+    price: Number(values.price),
+    currency: values.currency,
+
+    departureDate: values.departureDate,
+    endDate: values.endDate,
+
+    capacity: Number(values.capacity),
+
+    image:
+      typeof values.image === "string" && values.image.trim()
+        ? values.image.trim()
+        : null,
+
+    itinerary: values.itinerary.map((item, index) => ({
+      day: index + 1,
+      title: item.title.trim(),
+      description: item.description.trim(),
+    })),
+
+    inclusions: values.inclusions
+      .map((item) => item.trim())
+      .filter(Boolean),
+
+    exclusions: values.exclusions
+      .map((item) => item.trim())
+      .filter(Boolean),
+
+    isActive: values.isActive,
+  };
 };
 
 const packageService = {
-  // Get all packages with optional filters
+  /**
+   * Get public active packages.
+   * Endpoint: GET /api/packages
+   */
   async getPackages(
     filters?: PackageFilters
   ): Promise<PackageListResponse> {
@@ -60,7 +86,27 @@ const packageService = {
     return response.data.data;
   },
 
-  // Get a single package
+  /**
+   * Get all packages for admin management.
+   * Includes active and inactive packages.
+   * Endpoint: GET /api/packages/admin/all
+   */
+  async getAdminPackages(
+    filters?: PackageFilters
+  ): Promise<PackageListResponse> {
+    const response = await packageApi.get<
+      PackageApiResponse<PackageListResponse>
+    >("/admin/all", {
+      params: filters,
+    });
+
+    return response.data.data;
+  },
+
+  /**
+   * Get a single public package.
+   * Endpoint: GET /api/packages/:packageId
+   */
   async getPackage(packageId: string): Promise<TourPackage> {
     const response = await packageApi.get<
       PackageApiResponse<TourPackage>
@@ -69,42 +115,43 @@ const packageService = {
     return response.data.data;
   },
 
-  // Create a package
+  /**
+   * Create a package.
+   * Endpoint: POST /api/packages
+   */
   async createPackage(
     values: PackageFormValues
   ): Promise<TourPackage> {
-    const formData = createPackageFormData(values);
+    const payload = preparePackagePayload(values);
 
     const response = await packageApi.post<
       PackageApiResponse<TourPackage>
-    >("/", formData, {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
-    });
+    >("/", payload);
 
     return response.data.data;
   },
 
-  // Update a package
+  /**
+   * Update an existing package.
+   * Endpoint: PATCH /api/packages/:packageId
+   */
   async updatePackage(
     packageId: string,
     values: PackageFormValues
   ): Promise<TourPackage> {
-    const formData = createPackageFormData(values);
+    const payload = preparePackagePayload(values);
 
     const response = await packageApi.patch<
       PackageApiResponse<TourPackage>
-    >(`/${packageId}`, formData, {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
-    });
+    >(`/${packageId}`, payload);
 
     return response.data.data;
   },
 
-  // Activate or deactivate a package
+  /**
+   * Activate or deactivate a package.
+   * Endpoint: PATCH /api/packages/:packageId/status
+   */
   async updatePackageStatus(
     packageId: string,
     isActive: boolean

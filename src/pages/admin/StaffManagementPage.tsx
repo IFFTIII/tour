@@ -1,5 +1,12 @@
 
-import { useMemo, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 
 import {
   Search,
@@ -15,10 +22,13 @@ import {
   RefreshCw,
 } from "lucide-react";
 
+import axios from "axios";
+
 import Button from "../../components/ui/Button";
 import TextInput from "../../components/ui/TextInput";
+import apiClient from "../../services/apiClient";
 
-type StaffStatus = "active" | "inactive";
+type StaffStatus = "active" | "inactive" | "suspended";
 
 interface StaffMember {
   id: string;
@@ -36,32 +46,17 @@ interface StaffFormValues {
   confirmPassword: string;
 }
 
-const initialStaff: StaffMember[] = [
-  {
-    id: "1",
-    name: "Ali Khan",
-    email: "ali@example.com",
-    role: "staff",
-    status: "active",
-    createdAt: "2026-11-20",
-  },
-  {
-    id: "2",
-    name: "Ahmed Hussain",
-    email: "ahmed@example.com",
-    role: "staff",
-    status: "active",
-    createdAt: "2026-11-25",
-  },
-  {
-    id: "3",
-    name: "Sara Ahmed",
-    email: "sara@example.com",
-    role: "staff",
-    status: "inactive",
-    createdAt: "2026-12-01",
-  },
-];
+interface ApiEnvelope<T> {
+  success: boolean;
+  message?: string;
+  data: T;
+}
+
+interface StaffListResult {
+  users?: StaffMember[];
+  items?: StaffMember[];
+  pagination?: unknown;
+}
 
 const emptyForm: StaffFormValues = {
   name: "",
@@ -70,10 +65,65 @@ const emptyForm: StaffFormValues = {
   confirmPassword: "",
 };
 
-function StaffManagementPage() {
-  const [staff, setStaff] = useState<StaffMember[]>(initialStaff);
+const getErrorMessage = (error: unknown): string => {
+  if (axios.isAxiosError(error)) {
+    const responseData = error.response?.data as
+      | { message?: string; errors?: unknown }
+      | undefined;
 
+    if (responseData?.message) {
+      return responseData.message;
+    }
+
+    if (error.response?.status === 401) {
+      return "Your session has expired. Please log in again.";
+    }
+
+    if (error.response?.status === 403) {
+      return "You do not have permission to manage staff accounts.";
+    }
+
+    if (!error.response) {
+      return "Unable to connect to the server. Check that your backend is running.";
+    }
+  }
+
+  return error instanceof Error
+    ? error.message
+    : "Something went wrong. Please try again.";
+};
+
+const normalizeStaff = (value: unknown): StaffMember[] => {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+
+  return value
+    .filter(
+      (item): item is Record<string, unknown> =>
+        typeof item === "object" && item !== null
+    )
+    .map((item) => ({
+      id: String(item.id ?? item._id ?? ""),
+      name: String(item.name ?? ""),
+      email: String(item.email ?? ""),
+      role: "staff" as const,
+      status: (
+        ["active", "inactive", "suspended"].includes(
+          String(item.status)
+        )
+          ? item.status
+          : "active"
+      ) as StaffStatus,
+      createdAt: String(item.createdAt ?? ""),
+    }))
+    .filter((member) => member.id && member.email);
+};
+
+function StaffManagementPage() {
+  const [staff, setStaff] = useState<StaffMember[]>([]);
   const [search, setSearch] = useState("");
+
   const [statusFilter, setStatusFilter] = useState<
     "all" | StaffStatus
   >("all");
@@ -83,22 +133,73 @@ function StaffManagementPage() {
     useState<StaffFormValues>(emptyForm);
 
   const [formError, setFormError] = useState("");
+  const [pageError, setPageError] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
 
-  const [visibleMenu, setVisibleMenu] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [updatingStaffId, setUpdatingStaffId] =
+    useState<string | null>(null);
 
-  // Staff statistics.
+  const [visibleMenu, setVisibleMenu] =
+    useState<string | null>(null);
+
+  // Load actual staff records from the backend.
+  const fetchStaff = useCallback(async () => {
+    setIsLoading(true);
+    setPageError("");
+
+    try {
+      const response = await apiClient.get<
+        ApiEnvelope<StaffListResult | StaffMember[]>
+      >("/users/staff", {
+        params: {
+          page: 1,
+          limit: 100,
+        },
+      });
+
+      const result = response.data.data;
+
+      let records: unknown;
+
+      if (Array.isArray(result)) {
+        records = result;
+      } else {
+        records = result.users ?? result.items ?? [];
+      }
+
+      setStaff(normalizeStaff(records));
+    } catch (error: unknown) {
+      setPageError(getErrorMessage(error));
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void fetchStaff();
+  }, [fetchStaff]);
+
+  // Statistics.
   const totalStaff = staff.length;
+
   const activeStaff = staff.filter(
     (member) => member.status === "active"
   ).length;
-  const inactiveStaff = totalStaff - activeStaff;
 
-  // Search and filter staff.
+  const inactiveStaff = staff.filter(
+    (member) => member.status === "inactive"
+  ).length;
+
+  // Search and filter.
   const filteredStaff = useMemo(() => {
     return staff.filter((member) => {
+      const searchValue = search.toLowerCase();
+
       const matchesSearch =
-        member.name.toLowerCase().includes(search.toLowerCase()) ||
-        member.email.toLowerCase().includes(search.toLowerCase());
+        member.name.toLowerCase().includes(searchValue) ||
+        member.email.toLowerCase().includes(searchValue);
 
       const matchesStatus =
         statusFilter === "all" ||
@@ -121,18 +222,22 @@ function StaffManagementPage() {
     setFormError("");
   };
 
-  // Create a staff member locally (API integration comes next).
-  const handleCreateStaff = (
+  // Create staff account through backend.
+  const handleCreateStaff = async (
     event: FormEvent<HTMLFormElement>
   ) => {
     event.preventDefault();
+
     setFormError("");
+    setSuccessMessage("");
 
     const name = formValues.name.trim();
     const email = formValues.email.trim().toLowerCase();
 
     if (name.length < 3) {
-      setFormError("Name must contain at least 3 characters.");
+      setFormError(
+        "Name must contain at least 3 characters."
+      );
       return;
     }
 
@@ -141,8 +246,13 @@ function StaffManagementPage() {
       return;
     }
 
-    if (formValues.password.length < 8) {
-      setFormError("Password must contain at least 8 characters.");
+    if (
+      formValues.password.length < 8 ||
+      formValues.password.length > 72
+    ) {
+      setFormError(
+        "Password must contain between 8 and 72 characters."
+      );
       return;
     }
 
@@ -151,47 +261,54 @@ function StaffManagementPage() {
       return;
     }
 
-    const emailExists = staff.some(
-      (member) => member.email.toLowerCase() === email
-    );
+    setIsSubmitting(true);
 
-    if (emailExists) {
-      setFormError("A staff account with this email already exists.");
-      return;
+    try {
+      await apiClient.post("/users/staff", {
+        name,
+        email,
+        password: formValues.password,
+      });
+
+      setFormValues(emptyForm);
+      setIsModalOpen(false);
+      setSuccessMessage(
+        "Staff account created successfully."
+      );
+
+      await fetchStaff();
+    } catch (error: unknown) {
+      setFormError(getErrorMessage(error));
+    } finally {
+      setIsSubmitting(false);
     }
-
-    const newStaff: StaffMember = {
-      id: crypto.randomUUID(),
-      name,
-      email,
-      role: "staff",
-      status: "active",
-      createdAt: new Date().toISOString().split("T")[0],
-    };
-
-    setStaff((previous) => [newStaff, ...previous]);
-
-    setFormValues(emptyForm);
-    setIsModalOpen(false);
   };
 
-  // Toggle staff status locally.
-  const handleToggleStatus = (id: string) => {
-    setStaff((previous) =>
-      previous.map((member) =>
-        member.id === id
-          ? {
-              ...member,
-              status:
-                member.status === "active"
-                  ? "inactive"
-                  : "active",
-            }
-          : member
-      )
-    );
-
+  // Update staff status through backend.
+  const handleToggleStatus = async (member: StaffMember) => {
+    setUpdatingStaffId(member.id);
+    setPageError("");
+    setSuccessMessage("");
     setVisibleMenu(null);
+
+    const nextStatus: StaffStatus =
+      member.status === "active" ? "inactive" : "active";
+
+    try {
+      await apiClient.patch(`/users/${member.id}`, {
+        status: nextStatus,
+      });
+
+      setSuccessMessage(
+        `Staff account ${nextStatus} successfully.`
+      );
+
+      await fetchStaff();
+    } catch (error: unknown) {
+      setPageError(getErrorMessage(error));
+    } finally {
+      setUpdatingStaffId(null);
+    }
   };
 
   const openCreateModal = () => {
@@ -201,6 +318,8 @@ function StaffManagementPage() {
   };
 
   const closeCreateModal = () => {
+    if (isSubmitting) return;
+
     setIsModalOpen(false);
     setFormValues(emptyForm);
     setFormError("");
@@ -237,9 +356,41 @@ function StaffManagementPage() {
         </Button>
       </div>
 
+      {/* Notifications */}
+      {pageError && (
+        <div
+          role="alert"
+          className="flex items-center justify-between rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+        >
+          <span>{pageError}</span>
+          <button
+            type="button"
+            onClick={() => setPageError("")}
+            aria-label="Dismiss error"
+          >
+            <X size={17} />
+          </button>
+        </div>
+      )}
+
+      {successMessage && (
+        <div
+          role="status"
+          className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700"
+        >
+          <span>{successMessage}</span>
+          <button
+            type="button"
+            onClick={() => setSuccessMessage("")}
+            aria-label="Dismiss success message"
+          >
+            <X size={17} />
+          </button>
+        </div>
+      )}
+
       {/* Statistics */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-
         <StatCard
           title="Total Staff"
           value={totalStaff}
@@ -263,7 +414,6 @@ function StaffManagementPage() {
           iconClass="bg-rose-100 text-rose-700"
           description="Deactivated accounts"
         />
-
       </div>
 
       {/* Staff Directory */}
@@ -271,7 +421,6 @@ function StaffManagementPage() {
 
         {/* Directory Header */}
         <div className="flex flex-col justify-between gap-4 border-b border-slate-200 p-5 lg:flex-row lg:items-center">
-
           <div>
             <h2 className="text-lg font-bold text-slate-900">
               Staff Directory
@@ -283,8 +432,6 @@ function StaffManagementPage() {
           </div>
 
           <div className="flex flex-col gap-3 sm:flex-row">
-
-            {/* Search */}
             <div className="relative min-w-0 sm:w-64">
               <Search
                 size={18}
@@ -300,7 +447,6 @@ function StaffManagementPage() {
               />
             </div>
 
-            {/* Status Filter */}
             <select
               value={statusFilter}
               onChange={(event) =>
@@ -313,34 +459,48 @@ function StaffManagementPage() {
               <option value="all">All Staff</option>
               <option value="active">Active</option>
               <option value="inactive">Inactive</option>
+              <option value="suspended">Suspended</option>
             </select>
 
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => void fetchStaff()}
+              disabled={isLoading}
+            >
+              <span className="inline-flex items-center gap-2">
+                <RefreshCw
+                  size={16}
+                  className={isLoading ? "animate-spin" : ""}
+                />
+                Refresh
+              </span>
+            </Button>
           </div>
         </div>
 
         {/* Staff Table */}
-        {filteredStaff.length > 0 ? (
+        {isLoading ? (
+          <div className="px-6 py-16 text-center text-sm text-slate-500">
+            Loading staff members...
+          </div>
+        ) : filteredStaff.length > 0 ? (
           <div className="overflow-x-auto">
             <table className="w-full min-w-175 text-left">
-
               <thead className="bg-slate-50">
                 <tr>
                   <th className="px-6 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">
                     Staff Member
                   </th>
-
                   <th className="px-6 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">
                     Role
                   </th>
-
                   <th className="px-6 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">
                     Status
                   </th>
-
                   <th className="px-6 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">
                     Joined Date
                   </th>
-
                   <th className="px-6 py-4 text-right text-xs font-semibold uppercase tracking-wider text-slate-500">
                     Actions
                   </th>
@@ -348,17 +508,13 @@ function StaffManagementPage() {
               </thead>
 
               <tbody className="divide-y divide-slate-100">
-
                 {filteredStaff.map((member) => (
                   <tr
                     key={member.id}
                     className="transition hover:bg-slate-50"
                   >
-
-                    {/* Staff Member */}
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
-
                         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blue-100 text-sm font-bold uppercase text-blue-700">
                           {member.name
                             .split(" ")
@@ -377,11 +533,9 @@ function StaffManagementPage() {
                             {member.email}
                           </p>
                         </div>
-
                       </div>
                     </td>
 
-                    {/* Role */}
                     <td className="px-6 py-4">
                       <span className="inline-flex items-center gap-1.5 rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-semibold capitalize text-blue-700">
                         <ShieldCheck size={14} />
@@ -389,44 +543,47 @@ function StaffManagementPage() {
                       </span>
                     </td>
 
-                    {/* Status */}
                     <td className="px-6 py-4">
                       <span
-                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ${
+                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold capitalize ${
                           member.status === "active"
                             ? "bg-emerald-50 text-emerald-700"
-                            : "bg-rose-50 text-rose-700"
+                            : member.status === "inactive"
+                              ? "bg-rose-50 text-rose-700"
+                              : "bg-amber-50 text-amber-700"
                         }`}
                       >
                         <span
                           className={`h-1.5 w-1.5 rounded-full ${
                             member.status === "active"
                               ? "bg-emerald-500"
-                              : "bg-rose-500"
+                              : member.status === "inactive"
+                                ? "bg-rose-500"
+                                : "bg-amber-500"
                           }`}
                         />
-
                         {member.status}
                       </span>
                     </td>
 
-                    {/* Joined Date */}
                     <td className="px-6 py-4 text-sm text-slate-600">
-                      {new Date(
-                        `${member.createdAt}T00:00:00`
-                      ).toLocaleDateString("en-GB", {
-                        day: "2-digit",
-                        month: "short",
-                        year: "numeric",
-                      })}
+                      {member.createdAt
+                        ? new Date(member.createdAt).toLocaleDateString(
+                            "en-GB",
+                            {
+                              day: "2-digit",
+                              month: "short",
+                              year: "numeric",
+                            }
+                          )
+                        : "—"}
                     </td>
 
-                    {/* Actions */}
                     <td className="px-6 py-4 text-right">
                       <div className="relative inline-block">
-
                         <button
                           type="button"
+                          disabled={updatingStaffId === member.id}
                           onClick={() =>
                             setVisibleMenu(
                               visibleMenu === member.id
@@ -434,7 +591,7 @@ function StaffManagementPage() {
                                 : member.id
                             )
                           }
-                          className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
+                          className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 disabled:opacity-50"
                           aria-label={`Actions for ${member.name}`}
                         >
                           <MoreHorizontal size={20} />
@@ -442,30 +599,24 @@ function StaffManagementPage() {
 
                         {visibleMenu === member.id && (
                           <div className="absolute right-0 top-full z-20 mt-1 w-48 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 text-left shadow-xl">
-
                             <button
                               type="button"
                               onClick={() =>
-                                handleToggleStatus(member.id)
+                                void handleToggleStatus(member)
                               }
                               className="flex w-full items-center gap-2 px-4 py-3 text-sm text-slate-700 transition hover:bg-slate-50"
                             >
                               <RefreshCw size={15} />
-
                               {member.status === "active"
                                 ? "Deactivate Account"
                                 : "Activate Account"}
                             </button>
-
                           </div>
                         )}
-
                       </div>
                     </td>
-
                   </tr>
                 ))}
-
               </tbody>
             </table>
           </div>
@@ -480,7 +631,9 @@ function StaffManagementPage() {
             </h3>
 
             <p className="mt-2 text-sm text-slate-500">
-              Try changing your search or status filter.
+              {staff.length === 0
+                ? "Create your first staff account to get started."
+                : "Try changing your search or status filter."}
             </p>
           </div>
         )}
@@ -491,7 +644,6 @@ function StaffManagementPage() {
             Showing {filteredStaff.length} of {totalStaff} staff members
           </p>
         </div>
-
       </section>
 
       {/* Create Staff Modal */}
@@ -504,12 +656,9 @@ function StaffManagementPage() {
             }
           }}
         >
-
           <div className="my-auto w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl">
 
-            {/* Modal Header */}
             <div className="flex items-center justify-between border-b border-slate-200 px-6 py-5">
-
               <div>
                 <div className="mb-1 flex items-center gap-2">
                   <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-100 text-blue-700">
@@ -529,21 +678,19 @@ function StaffManagementPage() {
               <button
                 type="button"
                 onClick={closeCreateModal}
+                disabled={isSubmitting}
                 className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
                 aria-label="Close modal"
               >
                 <X size={20} />
               </button>
-
             </div>
 
-            {/* Modal Form */}
             <form
               onSubmit={handleCreateStaff}
               className="space-y-5 p-6"
               noValidate
             >
-
               <TextInput
                 label="Full Name"
                 name="name"
@@ -586,7 +733,6 @@ function StaffManagementPage() {
                 required
               />
 
-              {/* Role Notice */}
               <div className="flex items-start gap-3 rounded-xl border border-blue-100 bg-blue-50 p-4">
                 <ShieldCheck
                   size={19}
@@ -605,7 +751,6 @@ function StaffManagementPage() {
                 </div>
               </div>
 
-              {/* Form Error */}
               {formError && (
                 <div
                   role="alert"
@@ -615,31 +760,32 @@ function StaffManagementPage() {
                 </div>
               )}
 
-              {/* Form Actions */}
               <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:justify-end">
-
                 <Button
                   type="button"
                   variant="outline"
                   onClick={closeCreateModal}
+                  disabled={isSubmitting}
                 >
                   Cancel
                 </Button>
 
-                <Button type="submit">
+                <Button
+                  type="submit"
+                  disabled={isSubmitting}
+                >
                   <span className="inline-flex items-center gap-2">
                     <UserPlus size={16} />
-                    Create Staff
+                    {isSubmitting
+                      ? "Creating Account..."
+                      : "Create Staff"}
                   </span>
                 </Button>
-
               </div>
-
             </form>
           </div>
         </div>
       )}
-
     </div>
   );
 }
@@ -648,7 +794,7 @@ function StaffManagementPage() {
 interface StatCardProps {
   title: string;
   value: number;
-  icon: React.ReactNode;
+  icon: ReactNode;
   iconClass: string;
   description: string;
 }
@@ -662,7 +808,6 @@ function StatCard({
 }: StatCardProps) {
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-
       <div className="flex items-center justify-between">
         <div>
           <p className="text-sm font-medium text-slate-500">
@@ -684,7 +829,6 @@ function StatCard({
       <p className="mt-3 text-xs text-slate-500">
         {description}
       </p>
-
     </div>
   );
 }

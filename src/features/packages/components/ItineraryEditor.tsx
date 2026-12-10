@@ -1,9 +1,13 @@
 
 import Button from "../../../components/ui/Button";
+import TextInput from "../../../components/ui/TextInput";
+import Textarea from "../../../components/ui/Textarea";
+
+import type { PackageItineraryDay } from "../types/package.types";
 
 interface ItineraryEditorProps {
-  value: string[];
-  onChange: (value: string[]) => void;
+  value: PackageItineraryDay[];
+  onChange: (value: PackageItineraryDay[]) => void;
   disabled?: boolean;
   error?: string;
 }
@@ -15,31 +19,61 @@ function ItineraryEditor({
   error,
 }: ItineraryEditorProps) {
   const handleAddDay = () => {
-    onChange([...value, ""]);
+    onChange([
+      ...value,
+      {
+        day: value.length + 1,
+        title: "",
+        description: "",
+      },
+    ]);
   };
 
-  const handleUpdateDay = (index: number, newValue: string) => {
-    const updated = [...value];
-    updated[index] = newValue;
-    onChange(updated);
+  const handleUpdateDay = (
+    index: number,
+    field: "title" | "description",
+    newValue: string
+  ) => {
+    onChange(
+      value.map((item, itemIndex) =>
+        itemIndex === index
+          ? { ...item, [field]: newValue }
+          : item
+      )
+    );
   };
 
   const handleRemoveDay = (index: number) => {
-    onChange(value.filter((_, itemIndex) => itemIndex !== index));
+    onChange(
+      value
+        .filter((_, itemIndex) => itemIndex !== index)
+        .map((item, itemIndex) => ({
+          ...item,
+          day: itemIndex + 1,
+        }))
+    );
   };
 
   const moveDay = (index: number, direction: -1 | 1) => {
     const targetIndex = index + direction;
 
-    if (targetIndex < 0 || targetIndex >= value.length) return;
+    if (targetIndex < 0 || targetIndex >= value.length) {
+      return;
+    }
 
     const updated = [...value];
+
     [updated[index], updated[targetIndex]] = [
       updated[targetIndex],
       updated[index],
     ];
 
-    onChange(updated);
+    onChange(
+      updated.map((item, itemIndex) => ({
+        ...item,
+        day: itemIndex + 1,
+      }))
+    );
   };
 
   return (
@@ -50,7 +84,7 @@ function ItineraryEditor({
             Tour Itinerary
           </h3>
           <p className="mt-1 text-xs text-slate-500">
-            Add the daily activities and destinations.
+            Add daily activities, destinations and overnight stays.
           </p>
         </div>
 
@@ -76,12 +110,12 @@ function ItineraryEditor({
         </div>
       ) : (
         <div className="space-y-4">
-          {value.map((day, index) => (
+          {value.map((item, index) => (
             <div
               key={index}
               className="rounded-xl border border-slate-200 bg-white p-4"
             >
-              <div className="mb-3 flex items-center justify-between gap-3">
+              <div className="mb-4 flex items-center justify-between gap-3">
                 <span className="text-sm font-semibold text-slate-800">
                   Day {index + 1}
                 </span>
@@ -119,16 +153,28 @@ function ItineraryEditor({
                 </div>
               </div>
 
-              <textarea
-                value={day}
-                onChange={(event) =>
-                  handleUpdateDay(index, event.target.value)
-                }
-                placeholder={`Day ${index + 1}: Enter activities, destinations and overnight stay...`}
-                rows={4}
-                disabled={disabled}
-                className="w-full rounded-lg border border-slate-300 px-3 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100"
-              />
+              <div className="space-y-3">
+                <TextInput
+                  label="Day Title"
+                  value={item.title}
+                  onChange={(newValue) =>
+                    handleUpdateDay(index, "title", newValue)
+                  }
+                  placeholder={`Day ${index + 1} title`}
+                  disabled={disabled}
+                />
+
+                <Textarea
+                  label="Day Description"
+                  value={item.description}
+                  onChange={(newValue) =>
+                    handleUpdateDay(index, "description", newValue)
+                  }
+                  placeholder="Describe activities, destinations and overnight stay..."
+                  rows={4}
+                  disabled={disabled}
+                />
+              </div>
             </div>
           ))}
         </div>

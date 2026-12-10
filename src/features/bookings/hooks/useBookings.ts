@@ -1,6 +1,8 @@
 
 import { useQuery } from "@tanstack/react-query";
+
 import bookingService from "../services/bookingService";
+
 import type {
   Booking,
   BookingFilters,
@@ -31,19 +33,25 @@ interface UseBookingsResult {
 function useBookings(
   filters: BookingFilters
 ): UseBookingsResult {
-  const bookingsQuery = useQuery({
+  const bookingsQuery = useQuery<Booking[], Error>({
     queryKey: bookingKeys.list(filters),
 
     queryFn: () => bookingService.getBookings(filters),
 
     staleTime: 1000 * 60 * 2,
+
+    retry: 1,
   });
 
   return {
     bookings: bookingsQuery.data ?? [],
+
     isLoading: bookingsQuery.isPending,
+
     isError: bookingsQuery.isError,
+
     error: bookingsQuery.error,
+
     refetch: () => {
       void bookingsQuery.refetch();
     },

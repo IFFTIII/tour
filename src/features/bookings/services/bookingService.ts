@@ -12,32 +12,88 @@ import type {
   BookingStats,
 } from "../types/booking.types";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+const API_URL = (
+  import.meta.env.VITE_API_URL ||
+  "http://localhost:5000/api"
+).replace(/\/+$/, "");
 
 const bookingApi = axios.create({
   baseURL: `${API_URL}/bookings`,
   withCredentials: true,
   headers: {
     "Content-Type": "application/json",
+    Accept: "application/json",
   },
+  timeout: 15000,
 });
 
+// Build clean query parameters for the backend.
+const buildBookingParams = (
+  filters: BookingFilters
+): Record<string, string> => {
+  const params: Record<string, string> = {};
+
+  // Search filter.
+  const search = filters.search?.trim();
+
+  if (search) {
+    params.search = search;
+  }
+
+  // Status filter.
+  const status = String(filters.status ?? "")
+    .trim()
+    .toLowerCase();
+
+  if (
+    status === "pending" ||
+    status === "approved" ||
+    status === "rejected"
+  ) {
+    params.status = status;
+  }
+
+  // Start date.
+  const startDate = filters.startDate?.trim();
+
+  if (
+    startDate &&
+    !Number.isNaN(Date.parse(startDate))
+  ) {
+    params.startDate = startDate;
+  }
+
+  // End date.
+  const endDate = filters.endDate?.trim();
+
+  if (
+    endDate &&
+    !Number.isNaN(Date.parse(endDate))
+  ) {
+    params.endDate = endDate;
+  }
+
+  return params;
+};
+
 const bookingService = {
-  // Get all bookings with optional filters
+  // Get all bookings with optional filters.
   async getBookings(
     filters: BookingFilters
   ): Promise<Booking[]> {
+    const params = buildBookingParams(filters);
+
     const response = await bookingApi.get<BookingListResponse>(
       "/",
       {
-        params: filters,
+        params,
       }
     );
 
     return response.data.data;
   },
 
-  // Get a single booking by ID
+  // Get a single booking by ID.
   async getBooking(id: string): Promise<Booking> {
     const response = await bookingApi.get<BookingResponse>(
       `/${id}`
@@ -46,7 +102,7 @@ const bookingService = {
     return response.data.data;
   },
 
-  // Create a new booking
+  // Create a new booking.
   async createBooking(
     payload: CreateBookingPayload
   ): Promise<Booking> {
@@ -58,7 +114,7 @@ const bookingService = {
     return response.data.data;
   },
 
-  // Update booking status
+  // Update booking status.
   async updateBookingStatus(
     bookingId: string,
     status: BookingStatus,
@@ -67,9 +123,9 @@ const bookingService = {
     const response = await bookingApi.patch<BookingResponse>(
       `/${bookingId}/status`,
       {
-        status,
-        ...(rejectionReason
-          ? { rejectionReason }
+        status: String(status).toLowerCase(),
+        ...(rejectionReason?.trim()
+          ? { rejectionReason: rejectionReason.trim() }
           : {}),
       }
     );
@@ -77,7 +133,7 @@ const bookingService = {
     return response.data.data;
   },
 
-  // Get booking statistics
+  // Get booking statistics.
   async getBookingStats(): Promise<BookingStats> {
     const response = await bookingApi.get<BookingStatsResponse>(
       "/stats"

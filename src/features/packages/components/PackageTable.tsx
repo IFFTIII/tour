@@ -18,6 +18,7 @@ interface PackageTableProps {
   packages: PackageTableItem[];
   loading?: boolean;
   processingPackageId?: string | null;
+  readOnly?: boolean;
   onEdit: (packageId: string) => void;
   onDeactivate: (packageId: string) => void;
 }
@@ -25,7 +26,7 @@ interface PackageTableProps {
 function formatDate(date: string): string {
   if (!date) return "—";
 
-  const parsedDate = new Date(`${date}T00:00:00`);
+  const parsedDate = new Date(`${date.slice(0, 10)}T00:00:00`);
 
   if (Number.isNaN(parsedDate.getTime())) return "—";
 
@@ -44,6 +45,7 @@ function PackageTable({
   packages,
   loading = false,
   processingPackageId = null,
+  readOnly = false,
   onEdit,
   onDeactivate,
 }: PackageTableProps) {
@@ -68,6 +70,7 @@ function PackageTable({
         <h3 className="text-lg font-semibold text-slate-900">
           No packages found
         </h3>
+
         <p className="mt-2 text-sm text-slate-500">
           There are currently no packages to display.
         </p>
@@ -88,9 +91,12 @@ function PackageTable({
               <th className="px-5 py-4 font-semibold">Capacity</th>
               <th className="px-5 py-4 font-semibold">Remaining Seats</th>
               <th className="px-5 py-4 font-semibold">Status</th>
-              <th className="px-5 py-4 text-right font-semibold">
-                Actions
-              </th>
+
+              {!readOnly && (
+                <th className="px-5 py-4 text-right font-semibold">
+                  Actions
+                </th>
+              )}
             </tr>
           </thead>
 
@@ -133,15 +139,17 @@ function PackageTable({
                   />
                 </td>
 
-                <td className="px-5 py-4">
-                  <PackageRowActions
-                    packageId={tourPackage.id}
-                    isActive={tourPackage.isActive}
-                    loading={processingPackageId === tourPackage.id}
-                    onEdit={onEdit}
-                    onDeactivate={onDeactivate}
-                  />
-                </td>
+                {!readOnly && (
+                  <td className="px-5 py-4">
+                    <PackageRowActions
+                      packageId={tourPackage.id}
+                      isActive={tourPackage.isActive}
+                      loading={processingPackageId === tourPackage.id}
+                      onEdit={onEdit}
+                      onDeactivate={onDeactivate}
+                    />
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>

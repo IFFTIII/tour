@@ -36,7 +36,6 @@ function BookingsPage() {
     refetch,
   } = useBookings(filters);
 
-  // Always work with an array.
   const bookingList = bookings ?? [];
 
   // Calculate booking statistics.
@@ -76,7 +75,7 @@ function BookingsPage() {
     });
   };
 
-  // Handle loading error.
+  // Handle API errors.
   if (isError) {
     return (
       <div className="space-y-4">
@@ -107,7 +106,6 @@ function BookingsPage() {
 
   return (
     <div className="space-y-6">
-
       {/* Page Header */}
       <div>
         <h1 className="text-2xl font-bold text-slate-900">
@@ -143,16 +141,11 @@ function BookingsPage() {
           </p>
         </div>
       ) : bookingList.length === 0 ? (
-
-        /* Empty State */
         <EmptyState
           title="No bookings found"
           description="No bookings match your current search or filters."
         />
-
       ) : (
-
-        /* Booking Table */
         <BookingTable
           bookings={bookingList}
           loading={isLoading}
@@ -160,9 +153,7 @@ function BookingsPage() {
             navigate(`/admin/bookings/${booking.id}`);
           }}
         />
-
       )}
-
     </div>
   );
 }

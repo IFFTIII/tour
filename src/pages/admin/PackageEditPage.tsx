@@ -9,7 +9,14 @@ import PackageForm from "../../features/packages/components/PackageForm";
 import usePackage from "../../features/packages/hooks/usePackage";
 import useUpdatePackage from "../../features/packages/hooks/useUpdatePackage";
 
-import type { PackageFormValues } from "../../features/packages/types/package.types";
+import type {
+  PackageFormValues,
+  PackageItineraryDay,
+} from "../../features/packages/types/package.types";
+
+function formatDate(value: string): string {
+  return new Date(value).toISOString().slice(0, 10);
+}
 
 function PackageEditPage() {
   const navigate = useNavigate();
@@ -33,43 +40,39 @@ function PackageEditPage() {
         values,
       });
 
-      navigate("/admin/packages", {
-        replace: true,
-      });
+      navigate("/admin/packages", { replace: true });
     } catch (error) {
       console.error("Package update failed:", error);
     }
   };
 
-  // Loading State
   if (isLoading) {
     return (
       <div className="space-y-4">
-        <Skeleton
-          variant="rectangular"
-          className="h-10 w-64"
-        />
-
-        <Skeleton
-          variant="card"
-          className="h-96"
-        />
+        <Skeleton variant="rectangular" className="h-10 w-64" />
+        <Skeleton variant="card" className="h-96" />
       </div>
     );
   }
 
-  // Error State
-  if (isError || !packageData) {
+  if (isError || !packageData || !id) {
     return (
       <ErrorState
         title="Package not found"
-        description="The requested package could not be loaded."
+        description="The requested package could not be loaded. Please check the package ID and try again."
         retry={refetch}
       />
     );
   }
 
-  // Prepare Form Values
+  const itinerary: PackageItineraryDay[] = (
+    packageData.itinerary ?? []
+  ).map((item, index) => ({
+    day: index + 1,
+    title: item.title,
+    description: item.description,
+  }));
+
   const initialValues: PackageFormValues = {
     name: packageData.name,
     destination: packageData.destination,
@@ -77,20 +80,18 @@ function PackageEditPage() {
     description: packageData.description,
     price: packageData.price,
     currency: packageData.currency,
-    departureDate: packageData.departureDate,
-    endDate: packageData.endDate,
+    departureDate: formatDate(packageData.departureDate),
+    endDate: formatDate(packageData.endDate),
     capacity: packageData.capacity,
     image: packageData.image,
-    itinerary: packageData.itinerary,
-    inclusions: packageData.inclusions,
-    exclusions: packageData.exclusions,
+    itinerary,
+    inclusions: packageData.inclusions ?? [],
+    exclusions: packageData.exclusions ?? [],
     isActive: packageData.isActive,
   };
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
-
-      {/* Page Header */}
       <div>
         <Button
           variant="outline"
@@ -104,11 +105,10 @@ function PackageEditPage() {
         </h1>
 
         <p className="mt-1 text-sm text-slate-500">
-          Update package information and availability.
+          Update package information, itinerary, pricing and availability.
         </p>
       </div>
 
-      {/* Package Edit Form */}
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
         <PackageForm
           key={packageData.id}
@@ -117,7 +117,6 @@ function PackageEditPage() {
           loading={updateMutation.isPending}
         />
       </div>
-
     </div>
   );
 }

@@ -35,9 +35,9 @@ const defaultValues: PackageFormValues = {
   endDate: "",
   capacity: 10,
   image: null,
-  itinerary: [""],
-  inclusions: [""],
-  exclusions: [""],
+  itinerary: [],
+  inclusions: [],
+  exclusions: [],
   isActive: true,
 };
 
@@ -53,12 +53,17 @@ function PackageForm({
 
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  // Update form values when editing data is loaded.
+  // Update form values when editing an existing package.
   useEffect(() => {
     setFormValues({
       ...defaultValues,
       ...initialValues,
+      itinerary: initialValues?.itinerary ?? [],
+      inclusions: initialValues?.inclusions ?? [],
+      exclusions: initialValues?.exclusions ?? [],
     });
+
+    setErrors({});
   }, [initialValues]);
 
   const updateField = <K extends keyof PackageFormValues>(
@@ -79,63 +84,117 @@ function PackageForm({
   const validateForm = (): boolean => {
     const newErrors: Record<string, string> = {};
 
+    // Basic information
     if (formValues.name.trim().length < 3) {
-      newErrors.name = "Package name must be at least 3 characters.";
+      newErrors.name =
+        "Package name must contain at least 3 characters.";
     }
 
-    if (!formValues.destination.trim()) {
-      newErrors.destination = "Destination is required.";
+    if (formValues.destination.trim().length < 2) {
+      newErrors.destination =
+        "Destination must contain at least 2 characters.";
     }
 
-    if (formValues.shortSummary.trim().length < 10) {
-      newErrors.shortSummary = "Summary must be at least 10 characters.";
+    if (
+      formValues.shortSummary.trim().length < 10 ||
+      formValues.shortSummary.trim().length > 250
+    ) {
+      newErrors.shortSummary =
+        "Summary must contain between 10 and 250 characters.";
     }
 
     if (formValues.description.trim().length < 20) {
-      newErrors.description = "Description must be at least 20 characters.";
+      newErrors.description =
+        "Description must contain at least 20 characters.";
     }
 
-    if (!Number.isFinite(formValues.price) || formValues.price <= 0) {
+    // Pricing
+    if (
+      !Number.isFinite(formValues.price) ||
+      formValues.price < 0
+    ) {
       newErrors.price = "Enter a valid package price.";
     }
 
+    // Dates
     if (!formValues.departureDate) {
       newErrors.departureDate = "Departure date is required.";
     }
 
     if (!formValues.endDate) {
       newErrors.endDate = "End date is required.";
-    } else if (
-      formValues.departureDate &&
-      new Date(formValues.endDate) < new Date(formValues.departureDate)
-    ) {
-      newErrors.endDate = "End date cannot be before departure date.";
     }
 
+    if (
+      formValues.departureDate &&
+      formValues.endDate &&
+      new Date(formValues.endDate).getTime() <
+        new Date(formValues.departureDate).getTime()
+    ) {
+      newErrors.endDate =
+        "End date cannot be before departure date.";
+    }
+
+    // Capacity
     if (
       !Number.isInteger(formValues.capacity) ||
       formValues.capacity < 1
     ) {
-      newErrors.capacity = "Capacity must be at least 1.";
+      newErrors.capacity =
+        "Capacity must be a positive whole number.";
     }
 
+    // Itinerary
+    formValues.itinerary.forEach((item, index) => {
+      if (item.title.trim().length < 2) {
+        newErrors.itinerary =
+          `Day ${index + 1}: Title must contain at least 2 characters.`;
+      } else if (item.description.trim().length < 5) {
+        newErrors.itinerary =
+          `Day ${index + 1}: Description must contain at least 5 characters.`;
+      }
+    });
+
+    // Inclusions
     if (
-      formValues.itinerary.length === 0 ||
-      formValues.itinerary.some((item) => !item.trim())
+      formValues.inclusions.some(
+        (item) => !item.trim()
+      )
     ) {
-      newErrors.itinerary = "Complete or remove empty itinerary items.";
+      newErrors.inclusions =
+        "Complete or remove empty inclusion items.";
     }
 
+    // Exclusions
     if (
-      formValues.inclusions.some((item) => !item.trim())
+      formValues.exclusions.some(
+        (item) => !item.trim()
+      )
     ) {
-      newErrors.inclusions = "Complete or remove empty inclusion items.";
+      newErrors.exclusions =
+        "Complete or remove empty exclusion items.";
     }
 
-    if (
-      formValues.exclusions.some((item) => !item.trim())
+    // Image
+    if (formValues.image instanceof File) {
+      newErrors.image =
+        "Image file uploads are not connected yet. Please use an image URL.";
+    } else if (
+      typeof formValues.image === "string" &&
+      formValues.image.trim()
     ) {
-      newErrors.exclusions = "Complete or remove empty exclusion items.";
+      try {
+        const imageUrl = new URL(formValues.image.trim());
+
+        if (
+          imageUrl.protocol !== "http:" &&
+          imageUrl.protocol !== "https:"
+        ) {
+          newErrors.image = "Image must be a valid HTTP or HTTPS URL.";
+        }
+      } catch {
+        newErrors.image = "Please enter a valid image URL.";
+      }
     }
 
     setErrors(newErrors);
@@ -143,23 +202,48 @@ function PackageForm({
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (
+    event: FormEvent<HTMLFormElement>
+  ) => {
     event.preventDefault();
 
     if (loading || !validateForm()) {
       return;
     }
 
-    await onSubmit({
+    const cleanedValues: PackageFormValues = {
       ...formValues,
+
       name: formValues.name.trim(),
       destination: formValues.destination.trim(),
       shortSummary: formValues.shortSummary.trim(),
       description: formValues.description.trim(),
-      itinerary: formValues.itinerary.map((item) => item.trim()),
-      inclusions: formValues.inclusions.map((item) => item.trim()),
-      exclusions: formValues.exclusions.map((item) => item.trim()),
-    });
+
+      price: Number(formValues.price),
+      capacity: Number(formValues.capacity),
+
+      image:
+        typeof formValues.image === "string" &&
+        formValues.image.trim()
+          ? formValues.image.trim()
+          : null,
+
+      itinerary: formValues.itinerary.map((item, index) => ({
+        day: index + 1,
+        title: item.title.trim(),
+        description: item.description.trim(),
+      })),
+
+      inclusions: formValues.inclusions
+        .map((item) => item.trim())
+        .filter(Boolean),
+
+      exclusions: formValues.exclusions
+        .map((item) => item.trim())
+        .filter(Boolean),
+    };
+
+    await onSubmit(cleanedValues);
   };
 
   const currencyOptions = [
@@ -169,8 +253,11 @@ function PackageForm({
   ];
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-8">
-
+    <form
+      onSubmit={handleSubmit}
+      className="space-y-8"
+      noValidate
+    >
       {/* Basic Information */}
       <section className="space-y-4">
         <h2 className="text-lg font-semibold text-slate-900">
@@ -200,7 +287,9 @@ function PackageForm({
         <Textarea
           label="Short Summary"
           value={formValues.shortSummary}
-          onChange={(value) => updateField("shortSummary", value)}
+          onChange={(value) =>
+            updateField("shortSummary", value)
+          }
           error={errors.shortSummary}
           required
           placeholder="Write a short introduction to this package"
@@ -211,7 +300,9 @@ function PackageForm({
         <Textarea
           label="Package Description"
           value={formValues.description}
-          onChange={(value) => updateField("description", value)}
+          onChange={(value) =>
+            updateField("description", value)
+          }
           error={errors.description}
           required
           placeholder="Describe the tour package..."
@@ -232,7 +323,10 @@ function PackageForm({
             type="number"
             value={String(formValues.price)}
             onChange={(value) =>
-              updateField("price", value === "" ? 0 : Number(value))
+              updateField(
+                "price",
+                value === "" ? 0 : Number(value)
+              )
             }
             error={errors.price}
             required
@@ -257,7 +351,9 @@ function PackageForm({
             label="Departure Date"
             type="date"
             value={formValues.departureDate}
-            onChange={(value) => updateField("departureDate", value)}
+            onChange={(value) =>
+              updateField("departureDate", value)
+            }
             error={errors.departureDate}
             required
             disabled={loading}
@@ -267,7 +363,9 @@ function PackageForm({
             label="End Date"
             type="date"
             value={formValues.endDate}
-            onChange={(value) => updateField("endDate", value)}
+            onChange={(value) =>
+              updateField("endDate", value)
+            }
             error={errors.endDate}
             required
             disabled={loading}
@@ -278,7 +376,10 @@ function PackageForm({
             type="number"
             value={String(formValues.capacity)}
             onChange={(value) =>
-              updateField("capacity", value === "" ? 0 : Number(value))
+              updateField(
+                "capacity",
+                value === "" ? 0 : Number(value)
+              )
             }
             error={errors.capacity}
             required
@@ -299,8 +400,17 @@ function PackageForm({
           onChange={(value) => updateField("image", value)}
           error={errors.image}
           maxSize={5}
-          acceptedTypes={["image/jpeg", "image/png", "image/webp"]}
+          acceptedTypes={[
+            "image/jpeg",
+            "image/png",
+            "image/webp",
+          ]}
         />
+
+        <p className="text-xs text-slate-500">
+          Currently, image URLs are supported. Direct image file
+          uploads require backend upload integration.
+        </p>
       </section>
 
       {/* Itinerary */}
@@ -311,14 +421,12 @@ function PackageForm({
 
         <ItineraryEditor
           value={formValues.itinerary}
-          onChange={(value) => updateField("itinerary", value)}
+          onChange={(value) =>
+            updateField("itinerary", value)
+          }
+          disabled={loading}
+          error={errors.itinerary}
         />
-
-        {errors.itinerary && (
-          <p className="text-sm text-red-600">
-            {errors.itinerary}
-          </p>
-        )}
       </section>
 
       {/* Inclusions */}
@@ -329,7 +437,9 @@ function PackageForm({
 
         <InclusionsEditor
           value={formValues.inclusions}
-          onChange={(value) => updateField("inclusions", value)}
+          onChange={(value) =>
+            updateField("inclusions", value)
+          }
         />
 
         {errors.inclusions && (
@@ -347,7 +457,9 @@ function PackageForm({
 
         <ExclusionsEditor
           value={formValues.exclusions}
-          onChange={(value) => updateField("exclusions", value)}
+          onChange={(value) =>
+            updateField("exclusions", value)
+          }
         />
 
         {errors.exclusions && (
@@ -390,7 +502,6 @@ function PackageForm({
           {loading ? "Saving Package..." : "Save Package"}
         </Button>
       </div>
-
     </form>
   );
 }

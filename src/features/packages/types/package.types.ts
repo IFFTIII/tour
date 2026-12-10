@@ -22,7 +22,7 @@ export interface TourPackage {
   capacity: number;
   remainingSeats: number;
   image: string | null;
-  itinerary: string[];
+  itinerary: PackageItineraryDay[];
   inclusions: string[];
   exclusions: string[];
   isActive: boolean;
@@ -41,7 +41,7 @@ export interface PackageFormValues {
   endDate: string;
   capacity: number;
   image: PackageImageValue;
-  itinerary: string[];
+  itinerary: PackageItineraryDay[];
   inclusions: string[];
   exclusions: string[];
   isActive: boolean;

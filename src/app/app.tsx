@@ -1,6 +1,7 @@
 
 import { Navigate, Route, Routes } from "react-router-dom";
 
+// Public pages
 import HomePage from "../pages/public/HomePage";
 import PackagesPage from "../pages/public/PackagesPage";
 
@@ -12,7 +13,7 @@ import ForgotPasswordPage from "../pages/auth/ForgotPasswordPage";
 // Dashboard layout
 import DashboardLayout from "../layouts/DashboardLayout";
 
-// Admin pages
+// Admin and staff pages
 import DashboardPage from "../pages/admin/DashboardPage";
 import PackagesManagementPage from "../pages/admin/PackagesManagementPage";
 import PackageCreatePage from "../pages/admin/PackageCreatePage";
@@ -37,9 +38,7 @@ interface ProtectedRouteProps {
 
 /**
  * Protected Route
- *
- * Checks whether the user is authenticated
- * and has permission to access the requested page.
+ * Checks authentication and user permissions.
  */
 function ProtectedRoute({
   children,
@@ -47,7 +46,6 @@ function ProtectedRoute({
 }: ProtectedRouteProps) {
   const { user, isAuthenticated, isLoading } = useAuthContext();
 
-  // Wait until authentication status is determined
   if (isLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-slate-50">
@@ -62,12 +60,10 @@ function ProtectedRoute({
     );
   }
 
-  // Redirect unauthenticated users to login
   if (!isAuthenticated || !user) {
     return <Navigate to="/login" replace />;
   }
 
-  // Check user role permissions
   if (!allowedRoles.includes(user.role as UserRole)) {
     return <Navigate to="/403" replace />;
   }
@@ -76,23 +72,32 @@ function ProtectedRoute({
 }
 
 /**
- * Main Application Routes
+ * Admin Only Route
+ */
+function AdminOnly({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <ProtectedRoute allowedRoles={["admin"]}>
+      {children}
+    </ProtectedRoute>
+  );
+}
+
+/**
+ * Main Application
  */
 function App() {
   return (
     <Routes>
-      {/* ===================================== */}
-      {/* Public Routes                         */}
-      {/* ===================================== */}
-
+      {/* Public Routes */}
       <Route path="/" element={<HomePage />} />
 
       <Route path="/packages" element={<PackagesPage />} />
 
-      {/* ===================================== */}
-      {/* Authentication Routes                 */}
-      {/* ===================================== */}
-
+      {/* Authentication Routes */}
       <Route path="/login" element={<LoginPage />} />
 
       <Route path="/signup" element={<SignupPage />} />
@@ -102,18 +107,12 @@ function App() {
         element={<ForgotPasswordPage />}
       />
 
-      {/* ===================================== */}
-      {/* Error Routes                          */}
-      {/* ===================================== */}
-
+      {/* Error Routes */}
       <Route path="/403" element={<Error403Page />} />
 
       <Route path="/404" element={<Error404Page />} />
 
-      {/* ===================================== */}
-      {/* Protected Admin and Staff Routes      */}
-      {/* ===================================== */}
-
+      {/* Admin and Staff Dashboard */}
       <Route
         path="/admin"
         element={
@@ -122,7 +121,7 @@ function App() {
           </ProtectedRoute>
         }
       >
-        {/* Admin Dashboard */}
+        {/* Dashboard */}
         <Route index element={<DashboardPage />} />
 
         {/* Package Management */}
@@ -131,22 +130,33 @@ function App() {
           element={<PackagesManagementPage />}
         />
 
+        {/* Create Package - Admin Only */}
         <Route
           path="packages/new"
-          element={<PackageCreatePage />}
+          element={
+            <AdminOnly>
+              <PackageCreatePage />
+            </AdminOnly>
+          }
         />
 
+        {/* Edit Package - Admin Only */}
         <Route
           path="packages/:id/edit"
-          element={<PackageEditPage />}
+          element={
+            <AdminOnly>
+              <PackageEditPage />
+            </AdminOnly>
+          }
         />
 
-        {/* Booking Management */}
+        {/* Booking Management - Admin and Staff */}
         <Route
           path="bookings"
           element={<BookingsPage />}
         />
 
+        {/* Booking Details - Admin and Staff */}
         <Route
           path="bookings/:id"
           element={<BookingDetailsPage />}
@@ -156,17 +166,14 @@ function App() {
         <Route
           path="staff"
           element={
-            <ProtectedRoute allowedRoles={["admin"]}>
+            <AdminOnly>
               <StaffManagementPage />
-            </ProtectedRoute>
+            </AdminOnly>
           }
         />
       </Route>
 
-      {/* ===================================== */}
-      {/* Unknown Routes                        */}
-      {/* ===================================== */}
-
+      {/* Unknown Routes */}
       <Route
         path="*"
         element={<Navigate to="/404" replace />}

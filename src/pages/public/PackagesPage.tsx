@@ -6,81 +6,23 @@ import Header from "../../components/layout/Header";
 import Footer from "../../components/layout/Footer";
 import PageContainer from "../../components/ui/PageContainer";
 import Pagination from "../../components/ui/Pagination";
+import ErrorState from "../../components/feedback/ErrorState";
 
 import PackageSearchBar from "../../features/packages/components/PackageSearchBar";
 import FilterPanel, {
-  type PackageFilters,
+  type PackageFilters as UIFilters,
 } from "../../features/packages/components/FilterPanel";
 import SortSelect, {
   type PackageSortOption,
 } from "../../features/packages/components/SortSelect";
 import PackageGrid from "../../features/packages/components/PackageGrid";
-import type { TourPackage } from "../../features/packages/components/TourPackageCard";
 
-const packages: TourPackage[] = [
-  {
-    id: "hunza-001",
-    title: "Hunza Valley Adventure",
-    destination: "Hunza",
-    duration: "5 Days / 4 Nights",
-    price: 45000,
-    currency: "PKR",
-    description:
-      "Discover the beautiful valleys and historic places of Hunza.",
-  },
-  {
-    id: "skardu-001",
-    title: "Skardu & Shangrila Escape",
-    destination: "Skardu",
-    duration: "6 Days / 5 Nights",
-    price: 55000,
-    currency: "PKR",
-    description:
-      "Explore lakes, mountains, and the beautiful landscapes of Skardu.",
-  },
-  {
-    id: "fairy-001",
-    title: "Fairy Meadows Experience",
-    destination: "Fairy Meadows",
-    duration: "4 Days / 3 Nights",
-    price: 38000,
-    currency: "PKR",
-    description:
-      "Enjoy the alpine scenery and views of Nanga Parbat.",
-  },
-  {
-    id: "khaplu-001",
-    title: "Khaplu Cultural Journey",
-    destination: "Khaplu",
-    duration: "5 Days / 4 Nights",
-    price: 48000,
-    currency: "PKR",
-    description:
-      "Experience the heritage, architecture, and culture of Baltistan.",
-  },
-  {
-    id: "deosai-001",
-    title: "Deosai Plains Expedition",
-    destination: "Deosai",
-    duration: "3 Days / 2 Nights",
-    price: 32000,
-    currency: "PKR",
-    description:
-      "Explore the high-altitude plains and beautiful alpine lakes.",
-  },
-  {
-    id: "ghizer-001",
-    title: "Ghizer Valley Retreat",
-    destination: "Ghizer",
-    duration: "4 Days / 3 Nights",
-    price: 35000,
-    currency: "PKR",
-    description:
-      "Discover rivers, lakes, and peaceful mountain villages.",
-  },
-];
+import usePackages from "../../features/packages/hooks/usePackages";
 
-const initialFilters: PackageFilters = {
+import type { TourPackage as CardPackage } from "../../features/packages/components/TourPackageCard";
+import type { TourPackage as ApiPackage } from "../../features/packages/types/package.types";
+
+const initialFilters: UIFilters = {
   destination: "",
   duration: "",
   minPrice: "",
@@ -94,6 +36,20 @@ function getDurationDays(duration: string): number {
   return match ? Number(match[1]) : 0;
 }
 
+function getPackageDuration(start: string, end: string): string {
+  const startDate = new Date(`${start.slice(0, 10)}T00:00:00Z`);
+  const endDate = new Date(`${end.slice(0, 10)}T00:00:00Z`);
+
+  const difference = Math.round(
+    (endDate.getTime() - startDate.getTime()) /
+      (1000 * 60 * 60 * 24)
+  );
+
+  const days = Math.max(1, difference + 1);
+
+  return `${days} Days / ${Math.max(0, days - 1)} Nights`;
+}
+
 function matchesDuration(
   duration: string,
   selectedDuration: string
@@ -105,30 +61,48 @@ function matchesDuration(
   switch (selectedDuration) {
     case "1-3":
       return days >= 1 && days <= 3;
-
     case "4-7":
       return days >= 4 && days <= 7;
-
     case "8-14":
       return days >= 8 && days <= 14;
-
     case "15+":
       return days >= 15;
-
     default:
       return true;
   }
+}
+
+function mapPackageToCard(item: ApiPackage): CardPackage {
+  return {
+    id: item.id,
+    title: item.name,
+    destination: item.destination,
+    duration: getPackageDuration(
+      item.departureDate,
+      item.endDate
+    ),
+    price: item.price,
+    currency: item.currency,
+    description: item.shortSummary,
+  };
 }
 
 function PackagesPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
+  const {
+    packages: apiPackages,
+    isLoading,
+    isError,
+    refetch,
+  } = usePackages({});
+
   const [search, setSearch] = useState(
     searchParams.get("search") ?? ""
   );
 
-  const [filters, setFilters] = useState<PackageFilters>({
+  const [filters, setFilters] = useState<UIFilters>({
     ...initialFilters,
     destination: searchParams.get("destination") ?? "",
   });
@@ -138,9 +112,14 @@ function PackagesPage() {
 
   const [page, setPage] = useState(1);
 
+  const packages = useMemo(
+    () => apiPackages.map(mapPackageToCard),
+    [apiPackages]
+  );
+
   const destinations = useMemo(
     () => [...new Set(packages.map((item) => item.destination))],
-    []
+    [packages]
   );
 
   const filteredPackages = useMemo(() => {
@@ -215,12 +194,10 @@ function PackagesPage() {
     }
 
     return result;
-  }, [search, filters, sort]);
+  }, [packages, search, filters, sort]);
 
-  // Pagination
   const total = filteredPackages.length;
   const totalPages = Math.ceil(total / PAGE_SIZE);
-
   const currentPage = Math.min(page, Math.max(totalPages, 1));
 
   const paginatedPackages = filteredPackages.slice(
@@ -228,7 +205,7 @@ function PackagesPage() {
     currentPage * PAGE_SIZE
   );
 
-  const handleFilterChange = (nextFilters: PackageFilters) => {
+  const handleFilterChange = (nextFilters: UIFilters) => {
     setFilters(nextFilters);
     setPage(1);
   };
@@ -245,22 +222,11 @@ function PackagesPage() {
     setPage(1);
   };
 
-  const handleOpenPackage = (packageId: string) => {
-    navigate(`/packages/${packageId}`);
-  };
-
-  const handleBookPackage = (packageId: string) => {
-    navigate(`/packages/${packageId}`, {
-      state: { openBooking: true },
-    });
-  };
-
   return (
     <>
       <Header activePath="/packages" />
 
       <main className="min-h-screen bg-slate-50">
-        {/* Hero Section */}
         <section className="bg-linear-to-r from-blue-950 to-blue-800 px-4 py-14 text-white sm:px-6 lg:py-16">
           <PageContainer>
             <p className="text-sm font-semibold uppercase tracking-wider text-teal-300">
@@ -278,75 +244,80 @@ function PackagesPage() {
           </PageContainer>
         </section>
 
-        {/* Main Content */}
         <PageContainer className="py-8 sm:py-10 lg:py-12">
           <div className="space-y-8">
-            {/* Search Bar */}
-            <section className="w-full">
-              <PackageSearchBar
-                value={search}
-                onChange={handleSearchChange}
-                placeholder="Search by package or destination..."
+            <PackageSearchBar
+              value={search}
+              onChange={handleSearchChange}
+              placeholder="Search by package or destination..."
+            />
+
+            <FilterPanel
+              filters={filters}
+              destinations={destinations}
+              onChange={handleFilterChange}
+              onReset={handleReset}
+            />
+
+            {isError ? (
+              <ErrorState
+                title="Unable to load tour packages"
+                description="We couldn't retrieve packages from the server. Please try again."
+                retry={() => {
+                  void refetch();
+                }}
               />
-            </section>
+            ) : (
+              <section className="min-w-0">
+                <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <h2 className="text-xl font-bold text-slate-900 sm:text-2xl">
+                      Available Packages
+                    </h2>
 
-            {/* Full Width Filter Panel */}
-            <section className="w-full min-w-0">
-              <FilterPanel
-                filters={filters}
-                destinations={destinations}
-                onChange={handleFilterChange}
-                onReset={handleReset}
-              />
-            </section>
+                    <p className="mt-1 text-sm text-slate-500">
+                      {isLoading
+                        ? "Loading packages..."
+                        : `${filteredPackages.length} package(s) found`}
+                    </p>
+                  </div>
 
-            {/* Package Results */}
-            <section className="min-w-0">
-              {/* Results Header */}
-              <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <h2 className="text-xl font-bold text-slate-900 sm:text-2xl">
-                    Available Packages
-                  </h2>
-
-                  <p className="mt-1 text-sm text-slate-500">
-                    {total} package(s) found
-                  </p>
+                  <div className="w-full sm:max-w-xs">
+                    <SortSelect
+                      value={sort}
+                      onChange={(value) => {
+                        setSort(value);
+                        setPage(1);
+                      }}
+                    />
+                  </div>
                 </div>
 
-                <div className="w-full sm:max-w-xs">
-                  <SortSelect
-                    value={sort}
-                    onChange={(value) => {
-                      setSort(value);
-                      setPage(1);
-                    }}
-                  />
-                </div>
-              </div>
-
-              {/* Package Grid */}
-              <div className="min-w-0">
                 <PackageGrid
                   packages={paginatedPackages}
-                  loading={false}
-                  onOpen={handleOpenPackage}
-                  onBook={handleBookPackage}
+                  loading={isLoading}
+                  onOpen={(packageId) =>
+                    navigate(`/packages/${packageId}`)
+                  }
+                  onBook={(packageId) =>
+                    navigate(`/packages/${packageId}`, {
+                      state: { openBooking: true },
+                    })
+                  }
                 />
-              </div>
 
-              {/* Pagination */}
-              {total > PAGE_SIZE && (
-                <div className="mt-8">
-                  <Pagination
-                    page={currentPage}
-                    pageSize={PAGE_SIZE}
-                    total={total}
-                    onPageChange={setPage}
-                  />
-                </div>
-              )}
-            </section>
+                {!isLoading && total > PAGE_SIZE && (
+                  <div className="mt-8">
+                    <Pagination
+                      page={currentPage}
+                      pageSize={PAGE_SIZE}
+                      total={total}
+                      onPageChange={setPage}
+                    />
+                  </div>
+                )}
+              </section>
+            )}
           </div>
         </PageContainer>
       </main>

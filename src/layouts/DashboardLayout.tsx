@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import { Outlet, useLocation } from "react-router-dom";
+import { Outlet, useLocation, useNavigate } from "react-router-dom";
 
 import Sidebar, {
   type SidebarItem,
@@ -44,7 +44,7 @@ const pageTitles: Record<string, string> = {
   "/admin/staff": "Staff Management",
 };
 
-// Get the current page title
+// Get current page title
 function getPageTitle(pathname: string): string {
   if (pageTitles[pathname]) {
     return pageTitles[pathname];
@@ -63,8 +63,9 @@ function getPageTitle(pathname: string): string {
 
 function DashboardLayout() {
   const location = useLocation();
+  const navigate = useNavigate();
 
-  const { user, isLoading } = useAuthContext();
+  const { user, isLoading, logout } = useAuthContext();
 
   const [collapsed, setCollapsed] = useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
@@ -89,6 +90,17 @@ function DashboardLayout() {
     return true;
   });
 
+  // Logout
+  const handleLogout = async () => {
+    try {
+      await logout();
+    } catch (error) {
+      console.error("Logout failed:", error);
+    } finally {
+      navigate("/login", { replace: true });
+    }
+  };
+
   // Authentication loading state.
   if (isLoading) {
     return (
@@ -104,10 +116,8 @@ function DashboardLayout() {
     );
   }
 
-  // Dashboard layout.
   return (
     <div className="min-h-screen bg-slate-50">
-
       {/* Desktop Sidebar */}
       <aside className="fixed inset-y-0 left-0 z-40 hidden lg:block">
         <Sidebar
@@ -131,7 +141,6 @@ function DashboardLayout() {
           collapsed ? "lg:ml-20" : "lg:ml-64"
         }`}
       >
-
         {/* Top Navigation Bar */}
         <Topbar
           title={pageTitle}
@@ -145,6 +154,7 @@ function DashboardLayout() {
             role: user?.role ?? "User",
             avatarUrl: user?.avatarUrl,
           }}
+          onLogout={handleLogout}
           onMenuClick={() => {
             const isDesktop = window.matchMedia(
               "(min-width: 1024px)"
@@ -164,7 +174,6 @@ function DashboardLayout() {
             <Outlet />
           </div>
         </main>
-
       </div>
     </div>
   );
