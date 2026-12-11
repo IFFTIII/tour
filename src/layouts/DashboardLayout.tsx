@@ -11,7 +11,6 @@ import MobileDrawer from "../components/layout/MobileDrawer";
 
 import { useAuthContext } from "../context/AuthContext";
 
-// Dashboard navigation items
 const dashboardItems: SidebarItem[] = [
   {
     label: "Dashboard",
@@ -22,6 +21,11 @@ const dashboardItems: SidebarItem[] = [
     label: "Tour Packages",
     path: "/admin/packages",
     icon: <span aria-hidden="true">▣</span>,
+  },
+  {
+    label: "Departures",
+    path: "/admin/departures",
+    icon: <span aria-hidden="true">▧</span>,
   },
   {
     label: "Bookings",
@@ -35,16 +39,15 @@ const dashboardItems: SidebarItem[] = [
   },
 ];
 
-// Dashboard page titles
 const pageTitles: Record<string, string> = {
   "/admin": "Dashboard",
   "/admin/packages": "Tour Packages",
   "/admin/packages/new": "Create Package",
+  "/admin/departures": "Departure Management",
   "/admin/bookings": "Bookings",
   "/admin/staff": "Staff Management",
 };
 
-// Get current page title
 function getPageTitle(pathname: string): string {
   if (pageTitles[pathname]) {
     return pageTitles[pathname];
@@ -73,15 +76,14 @@ function DashboardLayout() {
   const currentPath = location.pathname;
   const pageTitle = getPageTitle(currentPath);
 
-  // Close mobile drawer whenever the route changes.
   useEffect(() => {
     setMobileDrawerOpen(false);
   }, [currentPath]);
 
-  // Show only navigation items the current role can access.
   const visibleItems = dashboardItems.filter((item) => {
     if (
-      item.path === "/admin/staff" &&
+      (item.path === "/admin/staff" ||
+        item.path === "/admin/departures") &&
       user?.role !== "admin"
     ) {
       return false;
@@ -90,7 +92,6 @@ function DashboardLayout() {
     return true;
   });
 
-  // Logout
   const handleLogout = async () => {
     try {
       await logout();
@@ -101,7 +102,6 @@ function DashboardLayout() {
     }
   };
 
-  // Authentication loading state.
   if (isLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-slate-50">
@@ -141,7 +141,6 @@ function DashboardLayout() {
           collapsed ? "lg:ml-20" : "lg:ml-64"
         }`}
       >
-        {/* Top Navigation Bar */}
         <Topbar
           title={pageTitle}
           breadcrumb={
@@ -157,7 +156,7 @@ function DashboardLayout() {
           onLogout={handleLogout}
           onMenuClick={() => {
             const isDesktop = window.matchMedia(
-              "(min-width: 1024px)"
+              "(min-width: 1024px)",
             ).matches;
 
             if (isDesktop) {
@@ -168,7 +167,6 @@ function DashboardLayout() {
           }}
         />
 
-        {/* Page Content */}
         <main className="min-h-[calc(100vh-64px)] p-4 sm:p-6 lg:p-8">
           <div className="mx-auto w-full max-w-[1600px]">
             <Outlet />

@@ -15,12 +15,12 @@ import type {
 function useCreateBooking() {
   const queryClient = useQueryClient();
 
-  const createBookingMutation = useMutation({
-    mutationFn: (
-      payload: CreateBookingPayload
-    ): Promise<Booking> => {
-      return bookingService.createBooking(payload);
-    },
+  const createBookingMutation = useMutation<
+    Booking,
+    Error,
+    CreateBookingPayload
+  >({
+    mutationFn: (payload) => bookingService.createBooking(payload),
 
     onSuccess: async () => {
       await queryClient.invalidateQueries({

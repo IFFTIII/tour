@@ -1,303 +1,379 @@
 
-import { useState } from "react";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
+import {
+  ArrowLeft,
+  CalendarDays,
+  CheckCircle2,
+  Clock,
+  MapPin,
+  Users,
+  XCircle,
+} from "lucide-react";
 
 import Header from "../../components/layout/Header";
 import Footer from "../../components/layout/Footer";
+import Button from "../../components/ui/Button";
+import Skeleton from "../../components/feedback/Skeleton";
+import ErrorState from "../../components/feedback/ErrorState";
 
-import ImageGallery, {
-  type GalleryImage,
-} from "../../features/packages/components/ImageGallery";
-import PackageSummary, {
-  type PackageSummaryData,
-} from "../../features/packages/components/PackageSummary";
-import Itinerary, {
-  type ItineraryDay,
-} from "../../features/packages/components/Itinerary";
-import InclusionsList from "../../features/packages/components/InclusionsList";
-import ExclusionsList from "../../features/packages/components/ExclusionsList";
-import Availability, {
-  type DepartureOption,
-} from "../../features/packages/components/Availability";
+import usePackage from "../../features/packages/hooks/usePackage";
 
-import BookingPanel from "../../features/bookings/components/BookingPanel";
-import useCreateBooking from "../../features/bookings/hooks/useCreateBooking";
+import type { TourPackage } from "../../features/packages/types/package.types";
 
-const galleryImages: GalleryImage[] = [
-  {
-    id: "hunza-image-1",
-    url: "https://images.unsplash.com/photo-1595658658481-d53d3f999875?w=1200",
-    alt: "Mountain landscape in northern Pakistan",
-  },
-  {
-    id: "hunza-image-2",
-    url: "https://images.unsplash.com/photo-1519681393784-d120267933ba?w=1200",
-    alt: "Snow-covered mountain peaks",
-  },
-  {
-    id: "hunza-image-3",
-    url: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1200",
-    alt: "Mountain valley scenery",
-  },
-];
+type TourPackageWithMongoId = TourPackage & {
+  _id?: string;
+};
 
-const itineraryDays: ItineraryDay[] = [
-  {
-    id: "day-1",
-    day: 1,
-    title: "Arrival in Gilgit",
-    description:
-      "Arrive in Gilgit, meet your tour representative, and transfer to your hotel.",
-    activities: ["Airport or bus station pickup", "Hotel check-in", "Local sightseeing"],
-    overnight: "Gilgit",
-  },
-  {
-    id: "day-2",
-    day: 2,
-    title: "Gilgit to Hunza",
-    description:
-      "Travel along the Karakoram Highway and enjoy the mountain scenery on your way to Hunza.",
-    activities: ["Rakaposhi viewpoint", "Scenic photography", "Visit Karimabad"],
-    overnight: "Hunza",
-  },
-  {
-    id: "day-3",
-    day: 3,
-    title: "Explore Hunza Valley",
-    description:
-      "Discover the cultural heritage and beautiful landscapes of Hunza.",
-    activities: ["Altit Fort", "Baltit Fort", "Eagle's Nest viewpoint"],
-    overnight: "Hunza",
-  },
-  {
-    id: "day-4",
-    day: 4,
-    title: "Attabad Lake and Passu",
-    description:
-      "Explore the turquoise waters of Attabad Lake and the iconic Passu landscape.",
-    activities: ["Attabad Lake", "Boating opportunity", "Passu Cones viewpoint"],
-    overnight: "Hunza",
-  },
-  {
-    id: "day-5",
-    day: 5,
-    title: "Departure",
-    description:
-      "Enjoy breakfast and transfer for your onward journey.",
-    activities: ["Breakfast", "Hotel checkout", "Departure transfer"],
-  },
-];
+function getPackageId(tourPackage: TourPackageWithMongoId): string {
+  return tourPackage.id || tourPackage._id || "";
+}
 
-const inclusions = [
-  "Accommodation on twin-sharing basis",
-  "Private transport as per itinerary",
-  "Professional local tour guide",
-  "Daily breakfast",
-  "All planned sightseeing",
-];
+function formatDate(date: string): string {
+  if (!date) return "Not specified";
 
-const exclusions = [
-  "Airfare and domestic flight tickets",
-  "Lunch and dinner",
-  "Personal expenses",
-  "Travel insurance",
-  "Activities not mentioned in the itinerary",
-];
+  const parsedDate = new Date(date);
 
-const departures: DepartureOption[] = [
-  {
-    id: "departure-2027-05-15",
-    date: "2027-05-15",
-    availableSeats: 10,
-  },
-  {
-    id: "departure-2027-06-10",
-    date: "2027-06-10",
-    availableSeats: 8,
-  },
-  {
-    id: "departure-2027-07-05",
-    date: "2027-07-05",
-    availableSeats: 12,
-  },
-];
+  if (Number.isNaN(parsedDate.getTime())) {
+    return "Not specified";
+  }
+
+  return parsedDate.toLocaleDateString("en-PK", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+}
+
+function formatPrice(price: number, currency: string): string {
+  try {
+    return new Intl.NumberFormat("en-PK", {
+      style: "currency",
+      currency,
+      maximumFractionDigits: 0,
+    }).format(price);
+  } catch {
+    return `${currency} ${price.toLocaleString("en-PK")}`;
+  }
+}
+
+function PackageDetailsContent({
+  tourPackage,
+}: {
+  tourPackage: TourPackage;
+}) {
+  const navigate = useNavigate();
+
+  const packageId = getPackageId(
+    tourPackage as TourPackageWithMongoId,
+  );
+
+  const isAvailable =
+    tourPackage.isActive && tourPackage.remainingSeats > 0;
+
+  const canBook = isAvailable && Boolean(packageId);
+
+  const handleBookNow = () => {
+    if (!canBook) return;
+
+    navigate(`/packages/${encodeURIComponent(packageId)}/book`);
+  };
+
+  return (
+    <>
+      <div className="mb-6">
+        <button
+          type="button"
+          onClick={() => navigate("/packages")}
+          className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 transition hover:text-blue-600"
+        >
+          <ArrowLeft size={17} />
+          Back to Packages
+        </button>
+      </div>
+
+      {/* Package image and heading */}
+      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        {tourPackage.image ? (
+          <img
+            src={tourPackage.image}
+            alt={tourPackage.name}
+            className="h-64 w-full object-cover sm:h-96"
+          />
+        ) : (
+          <div className="flex h-64 items-center justify-center bg-slate-100 text-slate-400 sm:h-96">
+            <MapPin size={48} />
+          </div>
+        )}
+
+        <div className="p-6 sm:p-8">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
+              {tourPackage.destination}
+            </span>
+
+            <span
+              className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                isAvailable
+                  ? "bg-green-50 text-green-700"
+                  : "bg-red-50 text-red-700"
+              }`}
+            >
+              {isAvailable ? "Available" : "Currently Unavailable"}
+            </span>
+          </div>
+
+          <h1 className="mt-4 text-3xl font-bold text-slate-900 sm:text-4xl">
+            {tourPackage.name}
+          </h1>
+
+          <p className="mt-3 text-base leading-7 text-slate-600">
+            {tourPackage.shortSummary}
+          </p>
+
+          <div className="mt-6 grid grid-cols-1 gap-4 border-t border-slate-100 pt-6 sm:grid-cols-3">
+            <div className="flex items-center gap-3">
+              <CalendarDays className="text-blue-600" size={21} />
+              <div>
+                <p className="text-xs text-slate-500">Departure</p>
+                <p className="text-sm font-semibold text-slate-800">
+                  {formatDate(tourPackage.departureDate)}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <CalendarDays className="text-blue-600" size={21} />
+              <div>
+                <p className="text-xs text-slate-500">Return</p>
+                <p className="text-sm font-semibold text-slate-800">
+                  {formatDate(tourPackage.endDate)}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <Users className="text-blue-600" size={21} />
+              <div>
+                <p className="text-xs text-slate-500">Available Seats</p>
+                <p className="text-sm font-semibold text-slate-800">
+                  {tourPackage.remainingSeats} / {tourPackage.capacity}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Description and booking summary */}
+      <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-3">
+        <div className="space-y-8 lg:col-span-2">
+          {/* Description */}
+          <section className="rounded-2xl border border-slate-200 bg-white p-6">
+            <h2 className="text-xl font-bold text-slate-900">
+              About This Tour
+            </h2>
+
+            <p className="mt-4 whitespace-pre-line text-sm leading-7 text-slate-600">
+              {tourPackage.description}
+            </p>
+          </section>
+
+          {/* Itinerary */}
+          <section className="rounded-2xl border border-slate-200 bg-white p-6">
+            <h2 className="text-xl font-bold text-slate-900">
+              Tour Itinerary
+            </h2>
+
+            {tourPackage.itinerary.length > 0 ? (
+              <div className="mt-6 space-y-6">
+                {tourPackage.itinerary.map((day) => (
+                  <div key={day.day} className="flex gap-4">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-50 text-sm font-bold text-blue-700">
+                      {day.day}
+                    </div>
+
+                    <div className="min-w-0 flex-1">
+                      <h3 className="font-semibold text-slate-900">
+                        {day.title}
+                      </h3>
+
+                      <p className="mt-2 whitespace-pre-line text-sm leading-6 text-slate-600">
+                        {day.description}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="mt-4 text-sm text-slate-500">
+                The itinerary has not been added yet.
+              </p>
+            )}
+          </section>
+
+          {/* Inclusions and exclusions */}
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+            <section className="rounded-2xl border border-slate-200 bg-white p-6">
+              <h2 className="flex items-center gap-2 font-bold text-slate-900">
+                <CheckCircle2 className="text-green-600" size={20} />
+                What's Included
+              </h2>
+
+              <ul className="mt-4 space-y-3">
+                {tourPackage.inclusions.map((item, index) => (
+                  <li
+                    key={`${index}-${item}`}
+                    className="flex gap-2 text-sm text-slate-600"
+                  >
+                    <CheckCircle2
+                      size={16}
+                      className="mt-0.5 shrink-0 text-green-600"
+                    />
+                    {item}
+                  </li>
+                ))}
+
+                {tourPackage.inclusions.length === 0 && (
+                  <li className="text-sm text-slate-500">
+                    No inclusions listed.
+                  </li>
+                )}
+              </ul>
+            </section>
+
+            <section className="rounded-2xl border border-slate-200 bg-white p-6">
+              <h2 className="flex items-center gap-2 font-bold text-slate-900">
+                <XCircle className="text-red-500" size={20} />
+                What's Excluded
+              </h2>
+
+              <ul className="mt-4 space-y-3">
+                {tourPackage.exclusions.map((item, index) => (
+                  <li
+                    key={`${index}-${item}`}
+                    className="flex gap-2 text-sm text-slate-600"
+                  >
+                    <XCircle
+                      size={16}
+                      className="mt-0.5 shrink-0 text-red-500"
+                    />
+                    {item}
+                  </li>
+                ))}
+
+                {tourPackage.exclusions.length === 0 && (
+                  <li className="text-sm text-slate-500">
+                    No exclusions listed.
+                  </li>
+                )}
+              </ul>
+            </section>
+          </div>
+        </div>
+
+        {/* Booking card */}
+        <aside className="h-fit rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:sticky lg:top-6">
+          <p className="text-sm text-slate-500">Tour Price</p>
+
+          <p className="mt-2 text-3xl font-bold text-slate-900">
+            {formatPrice(tourPackage.price, tourPackage.currency)}
+          </p>
+
+          <p className="mt-1 text-xs text-slate-500">
+            Per traveller
+          </p>
+
+          <div className="my-6 space-y-4 border-y border-slate-100 py-5">
+            <div className="flex items-center justify-between text-sm">
+              <span className="flex items-center gap-2 text-slate-500">
+                <CalendarDays size={17} />
+                Departure
+              </span>
+              <span className="font-medium text-slate-800">
+                {formatDate(tourPackage.departureDate)}
+              </span>
+            </div>
+
+            <div className="flex items-center justify-between text-sm">
+              <span className="flex items-center gap-2 text-slate-500">
+                <Clock size={17} />
+                Return
+              </span>
+              <span className="font-medium text-slate-800">
+                {formatDate(tourPackage.endDate)}
+              </span>
+            </div>
+
+            <div className="flex items-center justify-between text-sm">
+              <span className="flex items-center gap-2 text-slate-500">
+                <Users size={17} />
+                Seats left
+              </span>
+              <span className="font-medium text-slate-800">
+                {tourPackage.remainingSeats}
+              </span>
+            </div>
+          </div>
+
+          <Button
+            block
+            disabled={!canBook}
+            onClick={handleBookNow}
+          >
+            {isAvailable
+              ? packageId
+                ? "Book Now"
+                : "Package ID Unavailable"
+              : "Not Available"}
+          </Button>
+
+          <p className="mt-3 text-center text-xs leading-5 text-slate-500">
+            Submit your booking request. Our team will contact you to confirm
+            the details.
+          </p>
+        </aside>
+      </div>
+    </>
+  );
+}
 
 function PackageDetailsPage() {
   const { packageId } = useParams<{ packageId: string }>();
-  const navigate = useNavigate();
-  const location = useLocation();
 
-  const [selectedDepartureId, setSelectedDepartureId] = useState(
-    departures[0].id
-  );
-
-  const [bookingExpanded, setBookingExpanded] = useState(
-    Boolean(
-      (location.state as { openBooking?: boolean } | null)?.openBooking
-    )
-  );
-
-  const { createBooking, isCreating, error } = useCreateBooking();
-
-  // Sample package data until the package API hook is connected.
-  const tourPackage: PackageSummaryData = {
-    id: packageId ?? "hunza-001",
-    title: "Hunza Valley Adventure",
-    destination: "Hunza, Gilgit-Baltistan",
-    duration: "5 Days / 4 Nights",
-    price: 45000,
-    currency: "PKR",
-    category: "Adventure Tour",
-    groupSize: "2–12 People",
-    description:
-      "Discover the breathtaking beauty of Hunza Valley, explore historic forts, enjoy spectacular mountain views, and experience the hospitality and culture of northern Pakistan.",
-    highlights: [
-      "Explore the historic Baltit and Altit Forts",
-      "Enjoy panoramic views from Eagle's Nest",
-      "Visit Attabad Lake and Passu",
-      "Experience the culture of Hunza Valley",
-    ],
-  };
-
-  const selectedDeparture = departures.find(
-    (departure) => departure.id === selectedDepartureId
-  ) ?? departures[0];
-
-  const handleBook = () => {
-    setBookingExpanded(true);
-  };
-
-  const handleSubmitBooking = async (booking: {
-    packageId: string;
-    departureDate: string;
-    fullName: string;
-    email: string;
-    phone: string;
-    travellers: number;
-    specialRequests?: string;
-  }) => {
-    try {
-      const createdBooking = await createBooking({
-        packageId: booking.packageId,
-        departureDate: booking.departureDate,
-        fullName: booking.fullName,
-        email: booking.email,
-        phone: booking.phone,
-        travellers: booking.travellers,
-        specialRequests: booking.specialRequests,
-      });
-
-      navigate(
-        `/booking/success/${encodeURIComponent(createdBooking.reference)}`
-      );
-    } catch {
-      // The mutation exposes its error through the hook.
-      // Keep the form open so the visitor can retry.
-    }
-  };
+  const {
+    data: tourPackage,
+    isLoading,
+    isError,
+    refetch,
+  } = usePackage(packageId ?? "");
 
   return (
     <>
       <Header activePath="/packages" />
 
-      <main className="min-h-screen bg-slate-50">
-        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-          <button
-            type="button"
-            onClick={() => navigate("/packages")}
-            className="mb-6 text-sm font-medium text-blue-700 hover:text-blue-900"
-          >
-            ← Back to Packages
-          </button>
-
-          <ImageGallery
-            images={galleryImages}
-            title={tourPackage.title}
-          />
-
-          <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_360px]">
-            <div className="min-w-0 space-y-8">
-              <PackageSummary
-                package={tourPackage}
-                onBook={handleBook}
-              />
-
-              <Itinerary
-                days={itineraryDays}
-                title="Tour Itinerary"
-                initiallyExpanded
-              />
-
-              <div className="grid gap-6 md:grid-cols-2">
-                <InclusionsList
-                  items={inclusions}
-                  title="What's Included"
-                />
-
-                <ExclusionsList
-                  items={exclusions}
-                  title="What's Not Included"
-                />
-              </div>
-
-              <Availability
-                departures={departures}
-                selectedDepartureId={selectedDepartureId}
-                onDepartureChange={setSelectedDepartureId}
-                onBook={(departure) => {
-                  setSelectedDepartureId(departure.id);
-                  setBookingExpanded(true);
-                }}
-                loading={isCreating}
-              />
+      <main className="min-h-screen bg-slate-50 px-4 py-10 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl">
+          {isLoading && (
+            <div className="space-y-6">
+              <Skeleton variant="rectangular" className="h-10 w-48" />
+              <Skeleton variant="card" className="h-96" />
+              <Skeleton variant="card" className="h-64" />
             </div>
+          )}
 
-            <aside className="space-y-5">
-              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                <p className="text-sm text-slate-500">
-                  Starting price per person
-                </p>
+          {!isLoading && (isError || !tourPackage) && (
+            <ErrorState
+              title="Unable to load tour package"
+              description="This package could not be found or is currently unavailable. Please try again."
+              retry={() => {
+                void refetch();
+              }}
+            />
+          )}
 
-                <p className="mt-2 text-3xl font-bold text-slate-900">
-                  {tourPackage.currency}{" "}
-                  {tourPackage.price.toLocaleString("en-PK")}
-                </p>
-
-                <p className="mt-2 text-sm text-slate-500">
-                  {tourPackage.duration}
-                </p>
-
-                <button
-                  type="button"
-                  onClick={handleBook}
-                  className="mt-5 w-full rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700"
-                >
-                  Request Booking
-                </button>
-              </div>
-
-              {bookingExpanded && (
-                <div id="booking-panel">
-                  <BookingPanel
-                    packageId={tourPackage.id}
-                    packageTitle={tourPackage.title}
-                    departureDate={selectedDeparture.date}
-                    pricePerPerson={tourPackage.price}
-                    currency={tourPackage.currency}
-                    submitting={isCreating}
-                    onSubmit={handleSubmitBooking}
-                  />
-
-                  {error && (
-                    <p className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">
-                      Unable to submit your booking. Please check your
-                      connection and try again.
-                    </p>
-                  )}
-                </div>
-              )}
-            </aside>
-          </div>
+          {!isLoading && !isError && tourPackage && (
+            <PackageDetailsContent tourPackage={tourPackage} />
+          )}
         </div>
       </main>
 

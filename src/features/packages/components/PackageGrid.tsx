@@ -2,7 +2,7 @@
 import type { ReactNode } from "react";
 
 import EmptyState from "../../../components/feedback/EmptyState";
-import Skeleton from "../../../../src/components/feedback/Skeleton";
+import Skeleton from "../../../components/feedback/Skeleton";
 
 import TourPackageCard, {
   type TourPackage,
@@ -23,13 +23,13 @@ function PackageGrid({
   onOpen,
   onBook,
 }: PackageGridProps) {
-  // Loading State
+  // Loading state
   if (loading) {
     return (
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {Array.from({ length: 6 }).map((_, index) => (
           <div
-            key={index}
+            key={`package-skeleton-${index}`}
             className="overflow-hidden rounded-2xl border border-slate-200 bg-white"
           >
             <Skeleton
@@ -53,7 +53,7 @@ function PackageGrid({
     );
   }
 
-  // Empty State
+  // Empty state
   if (packages.length === 0) {
     return (
       empty ?? (
@@ -65,7 +65,7 @@ function PackageGrid({
     );
   }
 
-  // Packages Grid
+  // Packages grid
   return (
     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {packages.map((tourPackage) => (

@@ -12,6 +12,7 @@ import BookingForm, {
 
 import useCreateBooking from "../../features/bookings/hooks/useCreateBooking";
 import usePackage from "../../features/packages/hooks/usePackage";
+import { useDepartures } from "../../features/departures/hooks/useDepartures";
 
 import type { CreateBookingPayload } from "../../features/bookings/types/booking.types";
 
@@ -19,7 +20,7 @@ function getErrorMessage(error: unknown): string {
   if (axios.isAxiosError(error)) {
     return (
       error.response?.data?.message ||
-      "Unable to submit your booking request. Please try again."
+      "Unable to complete your request. Please try again."
     );
   }
 
@@ -38,21 +39,54 @@ function formatPrice(price: number, currency: string): string {
   }).format(price);
 }
 
+function formatDate(date: string): string {
+  return new Date(date).toLocaleDateString("en-PK", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
 function BookingPage() {
   const navigate = useNavigate();
   const { packageId } = useParams<{ packageId: string }>();
 
+  const [selectedDepartureId, setSelectedDepartureId] = useState("");
   const [submissionError, setSubmissionError] = useState("");
 
+  // Fetch selected package.
   const {
     data: tourPackage,
-    isLoading,
-    isError,
-    error,
-    refetch,
+    isLoading: isPackageLoading,
+    isError: isPackageError,
+    error: packageError,
+    refetch: refetchPackage,
   } = usePackage(packageId ?? "");
 
+  // Fetch available scheduled departures for this package.
+  const {
+    departures,
+    isLoading: isDeparturesLoading,
+    isError: isDeparturesError,
+    error: departuresError,
+    refetch: refetchDepartures,
+  } = useDepartures({
+    packageId: packageId ?? "",
+    status: "scheduled",
+    sortOrder: "asc",
+  });
+
   const { createBooking, isCreating } = useCreateBooking();
+
+  const selectedDeparture = departures.find(
+    (departure) => departure.id === selectedDepartureId,
+  );
+
+  const isAvailable =
+    Boolean(tourPackage?.isActive) &&
+    Boolean(selectedDeparture) &&
+    selectedDeparture?.status === "scheduled" &&
+    selectedDeparture.remainingSeats > 0;
 
   const handleSubmit = async (values: BookingFormValues) => {
     if (!tourPackage || !packageId) {
@@ -62,14 +96,33 @@ function BookingPage() {
 
     if (!tourPackage.isActive) {
       setSubmissionError(
-        "This tour package is currently unavailable for booking."
+        "This tour package is currently unavailable for booking.",
       );
       return;
     }
 
-    if (values.travellers > tourPackage.remainingSeats) {
+    if (!selectedDeparture) {
+      setSubmissionError("Please select a departure date before continuing.");
+      return;
+    }
+
+    if (selectedDeparture.status !== "scheduled") {
       setSubmissionError(
-        `Only ${tourPackage.remainingSeats} seats are currently available.`
+        "The selected departure is no longer available.",
+      );
+      return;
+    }
+
+    if (selectedDeparture.remainingSeats <= 0) {
+      setSubmissionError(
+        "There are no available seats for this departure.",
+      );
+      return;
+    }
+
+    if (values.travellers > selectedDeparture.remainingSeats) {
+      setSubmissionError(
+        `Only ${selectedDeparture.remainingSeats} seats are available for this departure.`,
       );
       return;
     }
@@ -78,13 +131,15 @@ function BookingPage() {
 
     const payload: CreateBookingPayload = {
       packageId,
-      departureDate: tourPackage.departureDate,
+      departureId: selectedDeparture.id,
       fullName: values.fullName.trim(),
       email: values.email.trim().toLowerCase(),
       phone: values.phone.trim(),
       travellers: values.travellers,
       ...(values.specialRequests.trim()
-        ? { specialRequests: values.specialRequests.trim() }
+        ? {
+            specialRequests: values.specialRequests.trim(),
+          }
         : {}),
     };
 
@@ -93,14 +148,15 @@ function BookingPage() {
 
       navigate(
         `/booking/success/${encodeURIComponent(booking.reference)}`,
-        { replace: true }
+        { replace: true },
       );
     } catch (submitError) {
       setSubmissionError(getErrorMessage(submitError));
     }
   };
 
-  if (isLoading) {
+  // Loading state.
+  if (isPackageLoading || isDeparturesLoading) {
     return (
       <>
         <Header activePath="/packages" />
@@ -108,8 +164,9 @@ function BookingPage() {
         <main className="flex min-h-[70vh] items-center justify-center bg-slate-50 px-4">
           <div className="text-center">
             <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-blue-600 border-t-transparent" />
+
             <p className="mt-4 text-sm text-slate-600">
-              Loading tour package...
+              Loading booking information...
             </p>
           </div>
         </main>
@@ -119,7 +176,25 @@ function BookingPage() {
     );
   }
 
-  if (isError || !tourPackage) {
+  // Package or departure loading error.
+  if (
+    isPackageError ||
+    !tourPackage ||
+    isDeparturesError
+  ) {
+    const errorMessage = isPackageError
+      ? getErrorMessage(packageError)
+      : isDeparturesError
+        ? getErrorMessage(departuresError)
+        : "The selected tour package could not be found.";
+
+    const handleRetry = async () => {
+      await Promise.all([
+        refetchPackage(),
+        refetchDepartures(),
+      ]);
+    };
+
     return (
       <>
         <Header activePath="/packages" />
@@ -127,17 +202,17 @@ function BookingPage() {
         <main className="flex min-h-[70vh] items-center justify-center bg-slate-50 px-4 py-12">
           <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
             <h1 className="text-xl font-bold text-slate-900">
-              Unable to Load Package
+              Unable to Load Booking Information
             </h1>
 
             <p className="mt-3 text-sm text-slate-600">
-              {getErrorMessage(error)}
+              {errorMessage}
             </p>
 
             <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
               <button
                 type="button"
-                onClick={() => void refetch()}
+                onClick={() => void handleRetry()}
                 className="rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700"
               >
                 Try Again
@@ -159,8 +234,11 @@ function BookingPage() {
     );
   }
 
-  const isAvailable =
-    tourPackage.isActive && tourPackage.remainingSeats > 0;
+  const hasAvailableDepartures = departures.some(
+    (departure) =>
+      departure.status === "scheduled" &&
+      departure.remainingSeats > 0,
+  );
 
   return (
     <>
@@ -182,17 +260,122 @@ function BookingPage() {
             </h1>
 
             <p className="mt-2 text-slate-600">
-              Submit your information to request a reservation. Our team will
-              review your request and contact you.
+              Select your preferred departure date and submit your
+              information to request a reservation.
             </p>
           </div>
 
           <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[1fr_380px]">
+            {/* Booking form */}
             <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-              <BookingForm
-                onSubmit={handleSubmit}
-                submitting={isCreating}
-              />
+              <div className="mb-7">
+                <h2 className="text-lg font-bold text-slate-900">
+                  Select Your Departure
+                </h2>
+
+                <p className="mt-1 text-sm text-slate-500">
+                  Choose an available departure date for this tour.
+                </p>
+
+                <label
+                  htmlFor="departure"
+                  className="mb-2 mt-5 block text-sm font-semibold text-slate-700"
+                >
+                  Available Departure Dates
+                </label>
+
+                <select
+                  id="departure"
+                  value={selectedDepartureId}
+                  onChange={(event) => {
+                    setSelectedDepartureId(event.target.value);
+                    setSubmissionError("");
+                  }}
+                  disabled={!tourPackage.isActive || !hasAvailableDepartures}
+                  className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-100"
+                >
+                  <option value="">
+                    Select a departure date
+                  </option>
+
+                  {departures.map((departure) => (
+                    <option
+                      key={departure.id}
+                      value={departure.id}
+                      disabled={
+                        departure.status !== "scheduled" ||
+                        departure.remainingSeats <= 0
+                      }
+                    >
+                      {formatDate(departure.departureDate)}
+                      {" — "}
+                      {departure.remainingSeats} seats available
+                    </option>
+                  ))}
+                </select>
+
+                {!tourPackage.isActive && (
+                  <p className="mt-2 text-sm text-red-600">
+                    This tour package is currently inactive.
+                  </p>
+                )}
+
+                {tourPackage.isActive && !hasAvailableDepartures && (
+                  <p className="mt-2 text-sm text-red-600">
+                    No scheduled departures currently have available seats.
+                    Please check again later.
+                  </p>
+                )}
+
+                {selectedDeparture && (
+                  <div className="mt-4 rounded-xl border border-blue-100 bg-blue-50 p-4">
+                    <p className="text-sm font-semibold text-blue-900">
+                      Selected Departure
+                    </p>
+
+                    <div className="mt-3 flex justify-between gap-4 text-sm">
+                      <span className="text-blue-700">
+                        Departure
+                      </span>
+
+                      <span className="font-semibold text-blue-950">
+                        {formatDate(selectedDeparture.departureDate)}
+                      </span>
+                    </div>
+
+                    <div className="mt-2 flex justify-between gap-4 text-sm">
+                      <span className="text-blue-700">
+                        Return / End Date
+                      </span>
+
+                      <span className="font-semibold text-blue-950">
+                        {formatDate(selectedDeparture.endDate)}
+                      </span>
+                    </div>
+
+                    <div className="mt-2 flex justify-between gap-4 text-sm">
+                      <span className="text-blue-700">
+                        Available Seats
+                      </span>
+
+                      <span className="font-semibold text-blue-950">
+                        {selectedDeparture.remainingSeats}
+                      </span>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="border-t border-slate-100 pt-7">
+                <h2 className="mb-5 text-lg font-bold text-slate-900">
+                  Your Information
+                </h2>
+
+                <BookingForm
+                  onSubmit={handleSubmit}
+                  submitting={isCreating}
+                />
+              </div>
 
               {submissionError && (
                 <div
@@ -204,6 +387,7 @@ function BookingPage() {
               )}
             </section>
 
+            {/* Package summary */}
             <aside className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
               {tourPackage.image ? (
                 <img
@@ -234,32 +418,39 @@ function BookingPage() {
 
                 <div className="space-y-3 border-t border-slate-100 pt-4">
                   <div className="flex justify-between gap-4 text-sm">
-                    <span className="text-slate-500">Departure Date</span>
-                    <span className="font-medium text-slate-900">
-                      {new Date(
-                        tourPackage.departureDate
-                      ).toLocaleDateString("en-PK", {
-                        day: "numeric",
-                        month: "short",
-                        year: "numeric",
-                      })}
+                    <span className="text-slate-500">
+                      Departure Date
+                    </span>
+
+                    <span className="text-right font-medium text-slate-900">
+                      {selectedDeparture
+                        ? formatDate(selectedDeparture.departureDate)
+                        : "Not selected"}
                     </span>
                   </div>
 
                   <div className="flex justify-between gap-4 text-sm">
-                    <span className="text-slate-500">Price Per Person</span>
+                    <span className="text-slate-500">
+                      Price Per Person
+                    </span>
+
                     <span className="font-semibold text-slate-900">
                       {formatPrice(
                         tourPackage.price,
-                        tourPackage.currency
+                        tourPackage.currency,
                       )}
                     </span>
                   </div>
 
                   <div className="flex justify-between gap-4 text-sm">
-                    <span className="text-slate-500">Available Seats</span>
+                    <span className="text-slate-500">
+                      Available Seats
+                    </span>
+
                     <span className="font-medium text-slate-900">
-                      {tourPackage.remainingSeats}
+                      {selectedDeparture
+                        ? selectedDeparture.remainingSeats
+                        : "Select a departure"}
                     </span>
                   </div>
                 </div>
@@ -272,8 +463,8 @@ function BookingPage() {
                   }`}
                 >
                   {isAvailable
-                    ? "This package is currently available. Final availability will be checked when your request is processed."
-                    : "This package is currently unavailable for booking."}
+                    ? "This departure is available. Final seat availability will be checked when your request is processed."
+                    : "Select an available departure to continue with your booking."}
                 </div>
 
                 <div className="border-t border-slate-100 pt-4">
@@ -282,10 +473,10 @@ function BookingPage() {
                   </p>
 
                   <p className="mt-2 text-xs leading-5 text-slate-500">
-                    Submitting this form creates a booking request, not a
-                    confirmed reservation. No online payment is collected at
-                    this stage. Our booking team will contact you after
-                    reviewing your request.
+                    Submitting this form creates a booking request,
+                    not a confirmed reservation. No online payment is
+                    collected at this stage. Our booking team will
+                    contact you after reviewing your request.
                   </p>
                 </div>
               </div>

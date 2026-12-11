@@ -39,12 +39,14 @@ function BookingDetailsPage() {
   } = useUpdateBookingStatus();
 
   const handleApprove = async () => {
-    if (!id) return;
+    if (!id || !booking || booking.status !== "pending") {
+      return;
+    }
 
     try {
       await updateBookingStatus({
         bookingId: id,
-        status: "Approved",
+        status: "approved",
       });
 
       await refetch();
@@ -54,12 +56,14 @@ function BookingDetailsPage() {
   };
 
   const handleReject = async (reason: string) => {
-    if (!id) return;
+    if (!id || !booking || booking.status !== "pending") {
+      return;
+    }
 
     try {
       await updateBookingStatus({
         bookingId: id,
-        status: "Rejected",
+        status: "rejected",
         rejectionReason: reason,
       });
 
@@ -85,7 +89,9 @@ function BookingDetailsPage() {
       <ErrorState
         title="Booking not found"
         description="The booking could not be loaded. It may have been removed or the reference may be incorrect."
-        retry={refetch}
+        retry={() => {
+          void refetch();
+        }}
       />
     );
   }

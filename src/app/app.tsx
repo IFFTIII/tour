@@ -4,6 +4,9 @@ import { Navigate, Route, Routes } from "react-router-dom";
 // Public pages
 import HomePage from "../pages/public/HomePage";
 import PackagesPage from "../pages/public/PackagesPage";
+import PackageDetailsPage from "../pages/public/PackageDetailsPage";
+import BookingPage from "../pages/public/BookingPage";
+import BookingSuccessPage from "../pages/public/BookingSuccessPage";
 
 // Authentication pages
 import LoginPage from "../pages/auth/LoginPage";
@@ -21,6 +24,7 @@ import PackageEditPage from "../pages/admin/PackageEditPage";
 import BookingsPage from "../pages/admin/BookingsPage";
 import BookingDetailsPage from "../pages/admin/BookingDetailsPage";
 import StaffManagementPage from "../pages/admin/StaffManagementPage";
+import DeparturesManagementPage from "../pages/admin/DeparturesManagementPage";
 
 // Authentication context
 import { useAuthContext } from "../context/AuthContext";
@@ -36,10 +40,6 @@ interface ProtectedRouteProps {
   allowedRoles: UserRole[];
 }
 
-/**
- * Protected Route
- * Checks authentication and user permissions.
- */
 function ProtectedRoute({
   children,
   allowedRoles,
@@ -71,9 +71,6 @@ function ProtectedRoute({
   return <>{children}</>;
 }
 
-/**
- * Admin Only Route
- */
 function AdminOnly({
   children,
 }: {
@@ -86,20 +83,32 @@ function AdminOnly({
   );
 }
 
-/**
- * Main Application
- */
 function App() {
   return (
     <Routes>
-      {/* Public Routes */}
+      {/* Public routes */}
       <Route path="/" element={<HomePage />} />
 
       <Route path="/packages" element={<PackagesPage />} />
 
-      {/* Authentication Routes */}
-      <Route path="/login" element={<LoginPage />} />
+      <Route
+        path="/packages/:packageId"
+        element={<PackageDetailsPage />}
+      />
 
+      {/* Customer booking routes */}
+      <Route
+        path="/packages/:packageId/book"
+        element={<BookingPage />}
+      />
+
+      <Route
+        path="/booking/success/:reference"
+        element={<BookingSuccessPage />}
+      />
+
+      {/* Authentication routes */}
+      <Route path="/login" element={<LoginPage />} />
       <Route path="/signup" element={<SignupPage />} />
 
       <Route
@@ -107,12 +116,11 @@ function App() {
         element={<ForgotPasswordPage />}
       />
 
-      {/* Error Routes */}
+      {/* Error routes */}
       <Route path="/403" element={<Error403Page />} />
-
       <Route path="/404" element={<Error404Page />} />
 
-      {/* Admin and Staff Dashboard */}
+      {/* Admin and staff dashboard */}
       <Route
         path="/admin"
         element={
@@ -121,16 +129,13 @@ function App() {
           </ProtectedRoute>
         }
       >
-        {/* Dashboard */}
         <Route index element={<DashboardPage />} />
 
-        {/* Package Management */}
         <Route
           path="packages"
           element={<PackagesManagementPage />}
         />
 
-        {/* Create Package - Admin Only */}
         <Route
           path="packages/new"
           element={
@@ -140,7 +145,6 @@ function App() {
           }
         />
 
-        {/* Edit Package - Admin Only */}
         <Route
           path="packages/:id/edit"
           element={
@@ -150,19 +154,22 @@ function App() {
           }
         />
 
-        {/* Booking Management - Admin and Staff */}
         <Route
-          path="bookings"
-          element={<BookingsPage />}
+          path="departures"
+          element={
+            <AdminOnly>
+              <DeparturesManagementPage />
+            </AdminOnly>
+          }
         />
 
-        {/* Booking Details - Admin and Staff */}
+        <Route path="bookings" element={<BookingsPage />} />
+
         <Route
           path="bookings/:id"
           element={<BookingDetailsPage />}
         />
 
-        {/* Staff Management - Admin Only */}
         <Route
           path="staff"
           element={
@@ -173,7 +180,7 @@ function App() {
         />
       </Route>
 
-      {/* Unknown Routes */}
+      {/* Unknown routes */}
       <Route
         path="*"
         element={<Navigate to="/404" replace />}

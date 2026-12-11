@@ -18,11 +18,20 @@ export const packageKeys = {
     [...packageKeys.details(), id] as const,
 };
 
+function isValidPackageId(packageId?: string): boolean {
+  return Boolean(
+    packageId && /^[a-fA-F0-9]{24}$/.test(packageId),
+  );
+}
+
 function usePackage(packageId: string) {
   return useQuery({
     queryKey: packageKeys.detail(packageId),
+
     queryFn: () => packageService.getPackage(packageId),
-    enabled: Boolean(packageId),
+
+    enabled: isValidPackageId(packageId),
+
     staleTime: 1000 * 60 * 5,
   });
 }

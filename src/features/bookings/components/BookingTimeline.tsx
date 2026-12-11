@@ -1,5 +1,5 @@
 
-import type { Booking } from "../schemas/booking.types";
+import type { Booking } from "../types/booking.types";
 import BookingStatusBadge from "./BookingStatusBadge";
 
 interface BookingTimelineProps {
@@ -27,6 +27,10 @@ function BookingTimeline({ booking }: BookingTimelineProps) {
     new Date(booking.updatedAt).getTime() >
     new Date(booking.createdAt).getTime();
 
+  const isPending = booking.status === "pending";
+
+  const showStatusUpdate = hasBeenUpdated || !isPending;
+
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
       <h3 className="text-lg font-semibold text-slate-900">
@@ -40,7 +44,7 @@ function BookingTimeline({ booking }: BookingTimelineProps) {
               <span className="h-2.5 w-2.5 rounded-full bg-blue-600" />
             </span>
 
-            {(hasBeenUpdated || booking.status !== "Pending") && (
+            {showStatusUpdate && (
               <span className="mt-2 h-full w-px bg-slate-200" />
             )}
           </div>
@@ -49,13 +53,14 @@ function BookingTimeline({ booking }: BookingTimelineProps) {
             <p className="font-semibold text-slate-800">
               Booking submitted
             </p>
+
             <p className="mt-1 text-sm text-slate-500">
               {formatDateTime(booking.createdAt)}
             </p>
           </div>
         </div>
 
-        {(hasBeenUpdated || booking.status !== "Pending") && (
+        {showStatusUpdate && (
           <div className="flex gap-4">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100">
               <span className="h-2.5 w-2.5 rounded-full bg-slate-500" />
@@ -77,7 +82,7 @@ function BookingTimeline({ booking }: BookingTimelineProps) {
           </div>
         )}
 
-        {booking.status === "Pending" && !hasBeenUpdated && (
+        {isPending && !hasBeenUpdated && (
           <div className="ml-12 rounded-lg bg-amber-50 p-3">
             <p className="text-sm font-medium text-amber-800">
               Your booking is awaiting review.

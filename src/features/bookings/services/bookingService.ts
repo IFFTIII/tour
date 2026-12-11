@@ -4,17 +4,13 @@ import axios from "axios";
 import type {
   Booking,
   BookingFilters,
-  BookingListResponse,
-  BookingResponse,
   BookingStatus,
   CreateBookingPayload,
-  BookingStatsResponse,
   BookingStats,
 } from "../types/booking.types";
 
 const API_URL = (
-  import.meta.env.VITE_API_URL ||
-  "http://localhost:5000/api"
+  import.meta.env.VITE_API_URL || "http://localhost:5000/api"
 ).replace(/\/+$/, "");
 
 const bookingApi = axios.create({
@@ -27,49 +23,147 @@ const bookingApi = axios.create({
   timeout: 15000,
 });
 
-// Build clean query parameters for the backend.
+interface ApiResponse<T> {
+  success: boolean;
+  message?: string;
+  data: T;
+  pagination?: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+}
+
+interface RawPackageReference {
+  _id?: string;
+  id?: string;
+  name?: string;
+}
+
+interface RawDepartureReference {
+  _id?: string;
+  id?: string;
+  departureDate?: string;
+  endDate?: string;
+}
+
+type RawBooking = Omit<
+  Booking,
+  | "id"
+  | "packageId"
+  | "packageTitle"
+  | "departureId"
+  | "departureDate"
+  | "endDate"
+  | "status"
+> & {
+  _id?: string;
+  id?: string;
+  packageId: string | RawPackageReference;
+  packageTitle?: string;
+  departureId: string | RawDepartureReference;
+  departureDate?: string;
+  endDate?: string;
+  status: string;
+};
+
+function getReferenceId(
+  reference: string | { _id?: string; id?: string },
+): string {
+  if (typeof reference === "string") {
+    return reference;
+  }
+
+  return reference.id || reference._id || "";
+}
+
+function normalizeStatus(status: string): BookingStatus {
+  const normalized = status.toLowerCase();
+
+  if (
+    normalized === "pending" ||
+    normalized === "approved" ||
+    normalized === "rejected"
+  ) {
+    return normalized;
+  }
+
+  throw new Error(`Unsupported booking status received: ${status}`);
+}
+
+function normalizeBooking(rawBooking: RawBooking): Booking {
+  const packageReference = rawBooking.packageId;
+  const departureReference = rawBooking.departureId;
+
+  const packageId = getReferenceId(packageReference);
+  const departureId = getReferenceId(departureReference);
+
+  const packageTitle =
+    typeof packageReference === "string"
+      ? rawBooking.packageTitle || "Package unavailable"
+      : packageReference.name || rawBooking.packageTitle || "Package unavailable";
+
+  const departureDate =
+    typeof departureReference === "string"
+      ? rawBooking.departureDate || ""
+      : departureReference.departureDate || rawBooking.departureDate || "";
+
+  const endDate =
+    typeof departureReference === "string"
+      ? rawBooking.endDate
+      : departureReference.endDate || rawBooking.endDate;
+
+  const id = rawBooking.id || rawBooking._id;
+
+  if (!id) {
+    throw new Error("Booking response is missing its database ID.");
+  }
+
+  if (!packageId || !departureId) {
+    throw new Error(
+      `Booking ${id} is missing its package or departure reference.`
+    );
+  }
+
+  return {
+    ...rawBooking,
+    id,
+    packageId,
+    packageTitle,
+    departureId,
+    departureDate,
+    ...(endDate ? { endDate } : {}),
+    status: normalizeStatus(rawBooking.status),
+  };
+}
+
 const buildBookingParams = (
   filters: BookingFilters
 ): Record<string, string> => {
   const params: Record<string, string> = {};
 
-  // Search filter.
   const search = filters.search?.trim();
 
   if (search) {
     params.search = search;
   }
 
-  // Status filter.
-  const status = String(filters.status ?? "")
-    .trim()
-    .toLowerCase();
+  const status = String(filters.status ?? "").trim().toLowerCase();
 
-  if (
-    status === "pending" ||
-    status === "approved" ||
-    status === "rejected"
-  ) {
+  if (["pending", "approved", "rejected"].includes(status)) {
     params.status = status;
   }
 
-  // Start date.
   const startDate = filters.startDate?.trim();
 
-  if (
-    startDate &&
-    !Number.isNaN(Date.parse(startDate))
-  ) {
+  if (startDate && !Number.isNaN(Date.parse(startDate))) {
     params.startDate = startDate;
   }
 
-  // End date.
   const endDate = filters.endDate?.trim();
 
-  if (
-    endDate &&
-    !Number.isNaN(Date.parse(endDate))
-  ) {
+  if (endDate && !Number.isNaN(Date.parse(endDate))) {
     params.endDate = endDate;
   }
 
@@ -78,64 +172,55 @@ const buildBookingParams = (
 
 const bookingService = {
   // Get all bookings with optional filters.
-  async getBookings(
-    filters: BookingFilters
-  ): Promise<Booking[]> {
-    const params = buildBookingParams(filters);
+  async getBookings(filters: BookingFilters): Promise<Booking[]> {
+    const response = await bookingApi.get<ApiResponse<RawBooking[]>>("/", {
+      params: buildBookingParams(filters),
+    });
 
-    const response = await bookingApi.get<BookingListResponse>(
-      "/",
-      {
-        params,
-      }
-    );
-
-    return response.data.data;
+    return response.data.data.map(normalizeBooking);
   },
 
-  // Get a single booking by ID.
+  // Get one booking by its database ID.
   async getBooking(id: string): Promise<Booking> {
-    const response = await bookingApi.get<BookingResponse>(
-      `/${id}`
+    const response = await bookingApi.get<ApiResponse<RawBooking>>(
+      `/${encodeURIComponent(id)}`
     );
 
-    return response.data.data;
+    return normalizeBooking(response.data.data);
   },
 
-  // Create a new booking.
-  async createBooking(
-    payload: CreateBookingPayload
-  ): Promise<Booking> {
-    const response = await bookingApi.post<BookingResponse>(
+  // Submit a new public booking request.
+  async createBooking(payload: CreateBookingPayload): Promise<Booking> {
+    const response = await bookingApi.post<ApiResponse<RawBooking>>(
       "/",
       payload
     );
 
-    return response.data.data;
+    return normalizeBooking(response.data.data);
   },
 
-  // Update booking status.
+  // Approve or reject a booking.
   async updateBookingStatus(
     bookingId: string,
     status: BookingStatus,
     rejectionReason?: string
   ): Promise<Booking> {
-    const response = await bookingApi.patch<BookingResponse>(
-      `/${bookingId}/status`,
+    const response = await bookingApi.patch<ApiResponse<RawBooking>>(
+      `/${encodeURIComponent(bookingId)}/status`,
       {
-        status: String(status).toLowerCase(),
+        status,
         ...(rejectionReason?.trim()
           ? { rejectionReason: rejectionReason.trim() }
           : {}),
       }
     );
 
-    return response.data.data;
+    return normalizeBooking(response.data.data);
   },
 
   // Get booking statistics.
   async getBookingStats(): Promise<BookingStats> {
-    const response = await bookingApi.get<BookingStatsResponse>(
+    const response = await bookingApi.get<ApiResponse<BookingStats>>(
       "/stats"
     );
 

@@ -1,5 +1,5 @@
 
-import type { Booking } from "../schemas/booking.types";
+import type { Booking } from "../types/booking.types";
 import BookingStatusBadge from "./BookingStatusBadge";
 
 interface BookingTableProps {
@@ -52,6 +52,7 @@ function BookingTable({
         <h3 className="text-base font-semibold text-slate-800">
           No bookings found
         </h3>
+
         <p className="mt-2 text-sm text-slate-500">
           Booking requests will appear here when customers submit them.
         </p>
@@ -72,6 +73,7 @@ function BookingTable({
               <th className="px-5 py-4 font-semibold">Travellers</th>
               <th className="px-5 py-4 font-semibold">Total Price</th>
               <th className="px-5 py-4 font-semibold">Status</th>
+
               {onView && (
                 <th className="px-5 py-4 text-right font-semibold">
                   Action
@@ -94,13 +96,14 @@ function BookingTable({
                   <p className="font-medium text-slate-800">
                     {booking.fullName}
                   </p>
+
                   <p className="mt-1 text-xs text-slate-500">
                     {booking.email}
                   </p>
                 </td>
 
                 <td className="px-5 py-4 text-slate-700">
-                  {booking.packageTitle}
+                  {booking.packageTitle || "Package unavailable"}
                 </td>
 
                 <td className="whitespace-nowrap px-5 py-4 text-slate-600">

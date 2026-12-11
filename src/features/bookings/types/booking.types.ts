@@ -1,8 +1,8 @@
 
 export type BookingStatus =
-  | "Pending"
-  | "Approved"
-  | "Rejected";
+  | "pending"
+  | "approved"
+  | "rejected";
 
 export interface BookingFormValues {
   fullName: string;
@@ -15,7 +15,7 @@ export interface BookingFormValues {
 
 export interface CreateBookingPayload {
   packageId: string;
-  departureDate: string;
+  departureId: string;
   fullName: string;
   email: string;
   phone: string;
@@ -26,19 +26,29 @@ export interface CreateBookingPayload {
 export interface Booking {
   id: string;
   reference: string;
+
   packageId: string;
   packageTitle: string;
+
+  departureId: string;
   departureDate: string;
+  endDate?: string;
+
   fullName: string;
   email: string;
   phone: string;
+
   travellers: number;
   specialRequests?: string;
+
   totalPrice: number;
   currency: string;
+
   status: BookingStatus;
+
   createdAt: string;
   updatedAt: string;
+
   rejectionReason?: string;
 }
 
@@ -48,10 +58,18 @@ export interface BookingResponse {
   data: Booking;
 }
 
+export interface BookingPagination {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+}
+
 export interface BookingListResponse {
   success: boolean;
   message?: string;
   data: Booking[];
+  pagination?: BookingPagination;
 }
 
 export interface BookingFilters {
@@ -70,5 +88,6 @@ export interface BookingStats {
 
 export interface BookingStatsResponse {
   success: boolean;
+  message?: string;
   data: BookingStats;
 }
