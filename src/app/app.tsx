@@ -21,7 +21,7 @@ import DashboardPage from "../pages/admin/DashboardPage";
 import PackagesManagementPage from "../pages/admin/PackagesManagementPage";
 import PackageCreatePage from "../pages/admin/PackageCreatePage";
 import PackageEditPage from "../pages/admin/PackageEditPage";
-import BookingsPage from "../pages/admin/BookingsPage";
+import BookingsManagementPage from "../pages/admin/BookingsManagementPage";
 import BookingDetailsPage from "../pages/admin/BookingDetailsPage";
 import StaffManagementPage from "../pages/admin/StaffManagementPage";
 import DeparturesManagementPage from "../pages/admin/DeparturesManagementPage";
@@ -163,7 +163,11 @@ function App() {
           }
         />
 
-        <Route path="bookings" element={<BookingsPage />} />
+        {/* Booking management with Approve and Reject actions */}
+        <Route
+          path="bookings"
+          element={<BookingsManagementPage />}
+        />
 
         <Route
           path="bookings/:id"

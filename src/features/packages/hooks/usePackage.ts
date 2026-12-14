@@ -20,20 +20,38 @@ export const packageKeys = {
 
 function isValidPackageId(packageId?: string): boolean {
   return Boolean(
-    packageId && /^[a-fA-F0-9]{24}$/.test(packageId),
+    packageId && /^[a-fA-F0-9]{24}$/.test(packageId)
   );
 }
 
-function usePackage(packageId: string) {
-  return useQuery({
+/**
+ * Fetch a single package for admin editing.
+ * Retrieves both active and inactive packages.
+ */
+export function usePackage(packageId: string) {
+  const query = useQuery({
     queryKey: packageKeys.detail(packageId),
 
-    queryFn: () => packageService.getPackage(packageId),
+    queryFn: () => packageService.getAdminPackage(packageId),
 
     enabled: isValidPackageId(packageId),
 
-    staleTime: 1000 * 60 * 5,
+    staleTime: 0,
+
+    retry: 1,
   });
+
+  return {
+    data: query.data,
+    package: query.data,
+
+    isLoading: query.isLoading,
+    isFetching: query.isFetching,
+    isError: query.isError,
+    error: query.error,
+
+    refetch: query.refetch,
+  };
 }
 
 export default usePackage;

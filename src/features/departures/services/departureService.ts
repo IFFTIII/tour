@@ -8,7 +8,6 @@ import type {
   DepartureListResponse,
   DeparturePackage,
   CreateDeparturePayload,
-  UpdateDeparturePayload,
   DepartureStatus,
 } from "../types/departure.types";
 

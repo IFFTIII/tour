@@ -22,6 +22,35 @@ const packageApi = axios.create({
 });
 
 /**
+ * Normalize MongoDB package documents for the frontend.
+ * MongoDB returns _id, while the frontend uses id.
+ */
+const normalizePackage = (value: unknown): TourPackage => {
+  const item = value as Record<string, unknown>;
+
+  const packageId = item.id ?? item._id;
+
+  return {
+    ...item,
+    id: packageId ? String(packageId) : "",
+  } as TourPackage;
+};
+
+/**
+ * Normalize package lists returned by the backend.
+ */
+const normalizePackageList = (
+  value: PackageListResponse
+): PackageListResponse => {
+  return {
+    ...value,
+    packages: Array.isArray(value.packages)
+      ? value.packages.map(normalizePackage)
+      : [],
+  };
+};
+
+/**
  * Prepare package data before sending it to the backend.
  * The backend currently accepts image URLs, not uploaded files.
  */
@@ -72,7 +101,7 @@ const preparePackagePayload = (values: PackageFormValues) => {
 const packageService = {
   /**
    * Get public active packages.
-   * Endpoint: GET /api/packages
+   * GET /api/packages
    */
   async getPackages(
     filters?: PackageFilters
@@ -83,13 +112,13 @@ const packageService = {
       params: filters,
     });
 
-    return response.data.data;
+    return normalizePackageList(response.data.data);
   },
 
   /**
    * Get all packages for admin management.
    * Includes active and inactive packages.
-   * Endpoint: GET /api/packages/admin/all
+   * GET /api/packages/admin/all
    */
   async getAdminPackages(
     filters?: PackageFilters
@@ -100,24 +129,37 @@ const packageService = {
       params: filters,
     });
 
-    return response.data.data;
+    return normalizePackageList(response.data.data);
   },
 
   /**
    * Get a single public package.
-   * Endpoint: GET /api/packages/:packageId
+   * GET /api/packages/:packageId
    */
   async getPackage(packageId: string): Promise<TourPackage> {
     const response = await packageApi.get<
       PackageApiResponse<TourPackage>
     >(`/${packageId}`);
 
-    return response.data.data;
+    return normalizePackage(response.data.data);
+  },
+
+  /**
+   * Get a single package for admin editing.
+   * Includes inactive packages.
+   * GET /api/packages/admin/:packageId
+   */
+  async getAdminPackage(packageId: string): Promise<TourPackage> {
+    const response = await packageApi.get<
+      PackageApiResponse<TourPackage>
+    >(`/admin/${packageId}`);
+
+    return normalizePackage(response.data.data);
   },
 
   /**
    * Create a package.
-   * Endpoint: POST /api/packages
+   * POST /api/packages
    */
   async createPackage(
     values: PackageFormValues
@@ -128,12 +170,12 @@ const packageService = {
       PackageApiResponse<TourPackage>
     >("/", payload);
 
-    return response.data.data;
+    return normalizePackage(response.data.data);
   },
 
   /**
    * Update an existing package.
-   * Endpoint: PATCH /api/packages/:packageId
+   * PATCH /api/packages/:packageId
    */
   async updatePackage(
     packageId: string,
@@ -145,12 +187,12 @@ const packageService = {
       PackageApiResponse<TourPackage>
     >(`/${packageId}`, payload);
 
-    return response.data.data;
+    return normalizePackage(response.data.data);
   },
 
   /**
    * Activate or deactivate a package.
-   * Endpoint: PATCH /api/packages/:packageId/status
+   * PATCH /api/packages/:packageId/status
    */
   async updatePackageStatus(
     packageId: string,
@@ -162,7 +204,7 @@ const packageService = {
       isActive,
     });
 
-    return response.data.data;
+    return normalizePackage(response.data.data);
   },
 };
 
