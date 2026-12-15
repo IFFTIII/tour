@@ -20,9 +20,9 @@ const tabs: {
   countKey: keyof StatusTabsProps["counts"];
 }[] = [
   { label: "All Bookings", value: "All", countKey: "total" },
-  { label: "Pending", value: "Pending", countKey: "pending" },
-  { label: "Approved", value: "Approved", countKey: "approved" },
-  { label: "Rejected", value: "Rejected", countKey: "rejected" },
+  { label: "Pending", value: "pending", countKey: "pending" },
+  { label: "Approved", value: "approved", countKey: "approved" },
+  { label: "Rejected", value: "rejected", countKey: "rejected" },
 ];
 
 function StatusTabs({

@@ -3,55 +3,48 @@ import { useQuery } from "@tanstack/react-query";
 
 import dashboardService from "../services/dashboardService";
 
-import type {
-  DashboardDateFilters,
-} from "../types/dashboard.types";
-
 export const dashboardKeys = {
   all: ["dashboard"] as const,
-
-  stats: (filters?: DashboardDateFilters) =>
-    [...dashboardKeys.all, "stats", filters] as const,
-
-  chart: (filters?: DashboardDateFilters) =>
-    [...dashboardKeys.all, "chart", filters] as const,
+  overview: () => [...dashboardKeys.all, "overview"] as const,
 };
 
-export function useDashboardStats(
-  filters?: DashboardDateFilters
-) {
-  const statsQuery = useQuery({
-    queryKey: dashboardKeys.stats(filters),
-    queryFn: () => dashboardService.getDashboardStats(filters),
+export function useDashboardStats() {
+  const query = useQuery({
+    queryKey: dashboardKeys.overview(),
+    queryFn: dashboardService.getDashboardOverview,
     staleTime: 1000 * 60 * 2,
     retry: 1,
   });
 
-  const chartQuery = useQuery({
-    queryKey: dashboardKeys.chart(filters),
-    queryFn: () => dashboardService.getBookingChart(filters),
-    staleTime: 1000 * 60 * 2,
-    retry: 1,
-  });
+  const overview = query.data;
 
   return {
-    stats: statsQuery.data,
-    chartData: chartQuery.data ?? [],
+    stats: overview
+      ? {
+          totalBookings: overview.bookings.total,
+          pendingBookings: overview.bookings.pending,
+          approvedBookings: overview.bookings.approved,
+          rejectedBookings: overview.bookings.rejected,
+          activePackages: overview.activePackages,
+          totalRevenue: overview.approvedBookingRevenue,
+        }
+      : undefined,
 
-    isLoading: statsQuery.isPending || chartQuery.isPending,
-    isStatsLoading: statsQuery.isPending,
-    isChartLoading: chartQuery.isPending,
+    chartData:
+      overview?.monthlyBookings.map((item) => ({
+        month: item.month,
+        bookings: item.total,
+        approved: 0,
+      })) ?? [],
 
-    isError: statsQuery.isError || chartQuery.isError,
-    statsError: statsQuery.error,
-    chartError: chartQuery.error,
+    isLoading: query.isPending,
+    isStatsLoading: query.isPending,
+    isChartLoading: query.isPending,
+    isError: query.isError,
+    statsError: query.error,
+    chartError: query.error,
 
-    refetch: async () => {
-      await Promise.all([
-        statsQuery.refetch(),
-        chartQuery.refetch(),
-      ]);
-    },
+    refetch: query.refetch,
   };
 }
 

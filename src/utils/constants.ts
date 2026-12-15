@@ -23,15 +23,15 @@ export const USER_ROLES: UserRole[] = [
 ];
 
 export const BOOKING_STATUSES: BookingStatus[] = [
-  "Pending",
-  "Approved",
-  "Rejected",
+  "pending",
+  "approved",
+  "rejected",
 ];
 
 export const BOOKING_STATUS_LABELS: Record<BookingStatus, string> = {
-  Pending: "Pending",
-  Approved: "Approved",
-  Rejected: "Rejected",
+  pending: "Pending",
+  approved: "Approved",
+  rejected: "Rejected",
 };
 
 export const DEFAULT_PAGE_SIZE = 10;

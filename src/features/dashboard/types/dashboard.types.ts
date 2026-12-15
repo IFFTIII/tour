@@ -4,30 +4,47 @@ export interface DashboardDateFilters {
   endDate: string;
 }
 
-export interface DashboardStats {
-  totalBookings: number;
-  pendingBookings: number;
-  approvedBookings: number;
-  rejectedBookings: number;
-  activePackages: number;
-  totalRevenue: number;
-  currency: string;
-}
-
-export interface DashboardChartData {
-  month: string;
-  bookings: number;
+export interface DashboardBookingStats {
+  total: number;
+  pending: number;
   approved: number;
+  rejected: number;
 }
 
-export interface DashboardStatsResponse {
-  success: boolean;
-  message?: string;
-  data: DashboardStats;
+export interface DashboardMonthlyBooking {
+  month: string;
+  total: number;
 }
 
-export interface DashboardChartResponse {
+export interface DashboardRecentBooking {
+  _id: string;
+  reference: string;
+  fullName: string;
+  email: string;
+  travellers: number;
+  totalPrice: number;
+  currency: "PKR" | "USD" | "EUR";
+  status: "pending" | "approved" | "rejected";
+  createdAt: Date;
+  packageId?: {
+    _id: string;
+    name: string;
+    destination: string;
+  } | null;
+}
+
+export interface DashboardOverview {
+  bookings: DashboardBookingStats;
+  activePackages: number;
+  totalDepartures: number;
+  totalCustomers: number;
+  approvedBookingRevenue: number;
+  monthlyBookings: DashboardMonthlyBooking[];
+  recentBookings: DashboardRecentBooking[];
+}
+
+export interface DashboardResponse {
   success: boolean;
   message?: string;
-  data: DashboardChartData[];
+  data: DashboardOverview;
 }

@@ -1,8 +1,19 @@
 
-import type { BookingFilters as BookingFiltersType } from "../schemas/booking.types";
+import type {
+  BookingFilters as BookingFiltersType,
+  BookingStatus,
+} from "../types/booking.types";
+
 import TextInput from "../../../components/ui/TextInput";
 import Select from "../../../components/ui/Select";
 import Button from "../../../components/ui/Button";
+
+const statusOptions = [
+  { label: "All Statuses", value: "" },
+  { label: "Pending", value: "pending" },
+  { label: "Approved", value: "approved" },
+  { label: "Rejected", value: "rejected" },
+];
 
 interface BookingFiltersProps {
   filters: BookingFiltersType;
@@ -10,12 +21,13 @@ interface BookingFiltersProps {
   onReset: () => void;
 }
 
-const statusOptions = [
-  { label: "All Statuses", value: "" },
-  { label: "Pending", value: "Pending" },
-  { label: "Approved", value: "Approved" },
-  { label: "Rejected", value: "Rejected" },
-];
+function isBookingStatus(value: string): value is BookingStatus {
+  return (
+    value === "pending" ||
+    value === "approved" ||
+    value === "rejected"
+  );
+}
 
 function BookingFilters({
   filters,
@@ -23,10 +35,22 @@ function BookingFilters({
   onReset,
 }: BookingFiltersProps) {
   const updateFilter = (
-    field: keyof BookingFiltersType,
+    field: "search" | "startDate" | "endDate",
     value: string
   ) => {
-    onChange({ ...filters, [field]: value });
+    onChange({
+      ...filters,
+      [field]: value,
+    });
+  };
+
+  const handleStatusChange = (value: string) => {
+    if (value === "" || isBookingStatus(value)) {
+      onChange({
+        ...filters,
+        status: value,
+      });
+    }
   };
 
   return (
@@ -36,6 +60,7 @@ function BookingFilters({
           <h3 className="text-base font-semibold text-slate-900">
             Filter Bookings
           </h3>
+
           <p className="mt-1 text-sm text-slate-500">
             Search and narrow down booking records.
           </p>
@@ -58,7 +83,7 @@ function BookingFilters({
           label="Booking Status"
           value={filters.status}
           options={statusOptions}
-          onChange={(value) => updateFilter("status", value)}
+          onChange={handleStatusChange}
         />
 
         <TextInput

@@ -15,7 +15,7 @@ function ReviewActions({
   onApprove,
   onReject,
 }: ReviewActionsProps) {
-  if (status !== "Pending") {
+  if (status !== "pending") {
     return (
       <p className="text-sm font-medium text-slate-500">
         This booking has already been reviewed.

@@ -6,6 +6,7 @@ import {
 
 import bookingService from "../services/bookingService";
 import { bookingKeys } from "./useBookings";
+import { dashboardKeys } from "../../dashboard/hooks/useDashboardStats";
 
 import type {
   Booking,
@@ -34,14 +35,21 @@ function useUpdateBookingStatus() {
 
     onSuccess: async (updatedBooking) => {
       await Promise.all([
+        // Refresh booking lists and related booking queries.
         queryClient.invalidateQueries({
           queryKey: bookingKeys.all,
         }),
 
+        // Update the individual booking immediately.
         queryClient.setQueryData(
           bookingKeys.detail(updatedBooking.id),
           updatedBooking
         ),
+
+        // Refresh dashboard statistics and booking chart.
+        queryClient.invalidateQueries({
+          queryKey: dashboardKeys.all,
+        }),
       ]);
     },
   });

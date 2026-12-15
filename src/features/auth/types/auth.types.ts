@@ -14,6 +14,13 @@ export interface LoginCredentials {
   password: string;
 }
 
+export interface AdminSetupCredentials {
+  name: string;
+  email: string;
+  password: string;
+  setupSecret: string;
+}
+
 export interface AuthResponse {
   success: boolean;
   message: string;

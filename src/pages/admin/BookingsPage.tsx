@@ -44,15 +44,15 @@ function BookingsPage() {
       total: bookingList.length,
 
       pending: bookingList.filter(
-        (booking) => booking.status === "Pending"
+        (booking) => booking.status === "pending"
       ).length,
 
       approved: bookingList.filter(
-        (booking) => booking.status === "Approved"
+        (booking) => booking.status === "approved"
       ).length,
 
       rejected: bookingList.filter(
-        (booking) => booking.status === "Rejected"
+        (booking) => booking.status === "rejected"
       ).length,
     };
   }, [bookingList]);

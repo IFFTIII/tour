@@ -2,6 +2,7 @@
 import apiClient from "../../../services/apiClient";
 
 import type {
+  AdminSetupCredentials,
   AuthResponse,
   CurrentUserResponse,
   LoginCredentials,
@@ -14,6 +15,17 @@ export const authService = {
   ): Promise<AuthResponse> {
     const response = await apiClient.post<AuthResponse>(
       "/auth/login",
+      credentials
+    );
+
+    return response.data;
+  },
+
+  async setupFirstAdmin(
+    credentials: AdminSetupCredentials
+  ): Promise<AuthResponse> {
+    const response = await apiClient.post<AuthResponse>(
+      "/auth/setup-admin",
       credentials
     );
 

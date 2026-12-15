@@ -12,6 +12,7 @@ import BookingSuccessPage from "../pages/public/BookingSuccessPage";
 import LoginPage from "../pages/auth/LoginPage";
 import SignupPage from "../pages/auth/SignupPage";
 import ForgotPasswordPage from "../pages/auth/ForgotPasswordPage";
+import InitialAdminSetupPage from "../pages/auth/InitialAdminSetupPage";
 
 // Dashboard layout
 import DashboardLayout from "../layouts/DashboardLayout";
@@ -116,6 +117,12 @@ function App() {
         element={<ForgotPasswordPage />}
       />
 
+      {/* Initial administrator setup */}
+      <Route
+        path="/setup-admin"
+        element={<InitialAdminSetupPage />}
+      />
+
       {/* Error routes */}
       <Route path="/403" element={<Error403Page />} />
       <Route path="/404" element={<Error404Page />} />
@@ -163,7 +170,7 @@ function App() {
           }
         />
 
-        {/* Booking management with Approve and Reject actions */}
+        {/* Booking management */}
         <Route
           path="bookings"
           element={<BookingsManagementPage />}

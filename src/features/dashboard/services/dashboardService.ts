@@ -2,11 +2,8 @@
 import axios from "axios";
 
 import type {
-  DashboardChartData,
-  DashboardChartResponse,
-  DashboardDateFilters,
-  DashboardStats,
-  DashboardStatsResponse,
+  DashboardOverview,
+  DashboardResponse,
 } from "../types/dashboard.types";
 
 const API_URL =
@@ -21,28 +18,8 @@ const dashboardApi = axios.create({
 });
 
 const dashboardService = {
-  async getDashboardStats(
-    filters?: DashboardDateFilters
-  ): Promise<DashboardStats> {
-    const response = await dashboardApi.get<DashboardStatsResponse>(
-      "/stats",
-      {
-        params: filters,
-      }
-    );
-
-    return response.data.data;
-  },
-
-  async getBookingChart(
-    filters?: DashboardDateFilters
-  ): Promise<DashboardChartData[]> {
-    const response = await dashboardApi.get<DashboardChartResponse>(
-      "/bookings-chart",
-      {
-        params: filters,
-      }
-    );
+  async getDashboardOverview(): Promise<DashboardOverview> {
+    const response = await dashboardApi.get<DashboardResponse>("/");
 
     return response.data.data;
   },
