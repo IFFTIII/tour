@@ -48,6 +48,40 @@ const initialForm: DepartureFormState = {
   notes: "",
 };
 
+function getErrorMessage(
+  error: unknown,
+  fallback: string,
+): string {
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "response" in error
+  ) {
+    const response = (
+      error as {
+        response?: {
+          data?: {
+            message?: unknown;
+          };
+        };
+      }
+    ).response;
+
+    if (
+      typeof response?.data?.message === "string" &&
+      response.data.message.trim()
+    ) {
+      return response.data.message;
+    }
+  }
+
+  if (error instanceof Error) {
+    return error.message;
+  }
+
+  return fallback;
+}
+
 function getPackageId(packageData: TourPackage): string {
   const rawPackage = packageData as TourPackage & {
     _id?: string;
@@ -136,7 +170,6 @@ function DeparturesManagementPage() {
 
   const [formError, setFormError] = useState("");
 
-  // Load all departures for admin.
   const departuresQuery = useQuery({
     queryKey: [...departureQueryKey, "admin"],
     queryFn: () =>
@@ -148,7 +181,6 @@ function DeparturesManagementPage() {
     staleTime: 1000 * 60,
   });
 
-  // Load active packages.
   const packagesQuery = useQuery({
     queryKey: ["packages", "departure-options"],
     queryFn: () =>
@@ -165,7 +197,6 @@ function DeparturesManagementPage() {
   const packages = (packagesQuery.data?.packages ?? [])
     .filter((item) => getPackageId(item));
 
-  // Create departure.
   const createMutation = useMutation({
     mutationFn: (payload: CreateDeparturePayload) =>
       departureService.createDeparture(payload),
@@ -180,14 +211,11 @@ function DeparturesManagementPage() {
 
     onError: (error: unknown) => {
       setFormError(
-        error instanceof Error
-          ? error.message
-          : "Unable to create departure.",
+        getErrorMessage(error, "Unable to create departure."),
       );
     },
   });
 
-  // Update departure.
   const updateMutation = useMutation({
     mutationFn: ({
       departureId,
@@ -208,14 +236,11 @@ function DeparturesManagementPage() {
 
     onError: (error: unknown) => {
       setFormError(
-        error instanceof Error
-          ? error.message
-          : "Unable to update departure.",
+        getErrorMessage(error, "Unable to update departure."),
       );
     },
   });
 
-  // Update departure status.
   const statusMutation = useMutation({
     mutationFn: ({
       departureId,
@@ -236,7 +261,6 @@ function DeparturesManagementPage() {
     },
   });
 
-  // Delete departure.
   const deleteMutation = useMutation({
     mutationFn: (departureId: string) =>
       departureService.deleteDeparture(departureId),
@@ -382,6 +406,18 @@ function DeparturesManagementPage() {
         : 0),
     0,
   );
+
+  const operationError = deleteMutation.isError
+    ? getErrorMessage(
+        deleteMutation.error,
+        "Unable to delete departure.",
+      )
+    : statusMutation.isError
+      ? getErrorMessage(
+          statusMutation.error,
+          "Unable to update departure status.",
+        )
+      : "";
 
   return (
     <div className="space-y-6">
@@ -828,19 +864,17 @@ function DeparturesManagementPage() {
                             >
                               Complete
                             </button>
-                          </>
-                        )}
 
-                        {departure.remainingSeats === departure.capacity && (
-                          <button
-                            type="button"
-                            title="Delete departure"
-                            onClick={() => handleDelete(departure)}
-                            disabled={deleteMutation.isPending}
-                            className="rounded-lg p-2 text-red-600 hover:bg-red-50 disabled:opacity-50"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </button>
+                            <button
+                              type="button"
+                              title="Delete departure"
+                              onClick={() => handleDelete(departure)}
+                              disabled={deleteMutation.isPending}
+                              className="rounded-lg p-2 text-red-600 hover:bg-red-50 disabled:opacity-50"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </button>
+                          </>
                         )}
                       </div>
                     </td>
@@ -852,14 +886,12 @@ function DeparturesManagementPage() {
         )}
       </div>
 
-      {(deleteMutation.isError ||
-        statusMutation.isError) && (
-        <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
-          {deleteMutation.error instanceof Error
-            ? deleteMutation.error.message
-            : statusMutation.error instanceof Error
-              ? statusMutation.error.message
-              : "The requested operation failed."}
+      {operationError && (
+        <div
+          role="alert"
+          className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700"
+        >
+          {operationError}
         </div>
       )}
     </div>

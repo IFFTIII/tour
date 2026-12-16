@@ -1,6 +1,9 @@
 
 import { Navigate, Route, Routes } from "react-router-dom";
 
+// Scroll management
+import ScrollManager from "../components/layout/ScrollManager";
+
 // Public pages
 import HomePage from "../pages/public/HomePage";
 import PackagesPage from "../pages/public/PackagesPage";
@@ -86,117 +89,121 @@ function AdminOnly({
 
 function App() {
   return (
-    <Routes>
-      {/* Public routes */}
-      <Route path="/" element={<HomePage />} />
+    <>
+      <ScrollManager />
 
-      <Route path="/packages" element={<PackagesPage />} />
+      <Routes>
+        {/* Public routes */}
+        <Route path="/" element={<HomePage />} />
 
-      <Route
-        path="/packages/:packageId"
-        element={<PackageDetailsPage />}
-      />
-
-      {/* Customer booking routes */}
-      <Route
-        path="/packages/:packageId/book"
-        element={<BookingPage />}
-      />
-
-      <Route
-        path="/booking/success/:reference"
-        element={<BookingSuccessPage />}
-      />
-
-      {/* Authentication routes */}
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/signup" element={<SignupPage />} />
-
-      <Route
-        path="/forgot-password"
-        element={<ForgotPasswordPage />}
-      />
-
-      {/* Initial administrator setup */}
-      <Route
-        path="/setup-admin"
-        element={<InitialAdminSetupPage />}
-      />
-
-      {/* Error routes */}
-      <Route path="/403" element={<Error403Page />} />
-      <Route path="/404" element={<Error404Page />} />
-
-      {/* Admin and staff dashboard */}
-      <Route
-        path="/admin"
-        element={
-          <ProtectedRoute allowedRoles={["admin", "staff"]}>
-            <DashboardLayout />
-          </ProtectedRoute>
-        }
-      >
-        <Route index element={<DashboardPage />} />
+        <Route path="/packages" element={<PackagesPage />} />
 
         <Route
-          path="packages"
-          element={<PackagesManagementPage />}
+          path="/packages/:packageId"
+          element={<PackageDetailsPage />}
+        />
+
+        {/* Customer booking routes */}
+        <Route
+          path="/packages/:packageId/book"
+          element={<BookingPage />}
         />
 
         <Route
-          path="packages/new"
+          path="/booking/success/:reference"
+          element={<BookingSuccessPage />}
+        />
+
+        {/* Authentication routes */}
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/signup" element={<SignupPage />} />
+
+        <Route
+          path="/forgot-password"
+          element={<ForgotPasswordPage />}
+        />
+
+        {/* Initial administrator setup */}
+        <Route
+          path="/setup-admin"
+          element={<InitialAdminSetupPage />}
+        />
+
+        {/* Error routes */}
+        <Route path="/403" element={<Error403Page />} />
+        <Route path="/404" element={<Error404Page />} />
+
+        {/* Admin and staff dashboard */}
+        <Route
+          path="/admin"
           element={
-            <AdminOnly>
-              <PackageCreatePage />
-            </AdminOnly>
+            <ProtectedRoute allowedRoles={["admin", "staff"]}>
+              <DashboardLayout />
+            </ProtectedRoute>
           }
-        />
+        >
+          <Route index element={<DashboardPage />} />
 
+          <Route
+            path="packages"
+            element={<PackagesManagementPage />}
+          />
+
+          <Route
+            path="packages/new"
+            element={
+              <AdminOnly>
+                <PackageCreatePage />
+              </AdminOnly>
+            }
+          />
+
+          <Route
+            path="packages/:id/edit"
+            element={
+              <AdminOnly>
+                <PackageEditPage />
+              </AdminOnly>
+            }
+          />
+
+          <Route
+            path="departures"
+            element={
+              <AdminOnly>
+                <DeparturesManagementPage />
+              </AdminOnly>
+            }
+          />
+
+          {/* Booking management */}
+          <Route
+            path="bookings"
+            element={<BookingsManagementPage />}
+          />
+
+          <Route
+            path="bookings/:id"
+            element={<BookingDetailsPage />}
+          />
+
+          <Route
+            path="staff"
+            element={
+              <AdminOnly>
+                <StaffManagementPage />
+              </AdminOnly>
+            }
+          />
+        </Route>
+
+        {/* Unknown routes */}
         <Route
-          path="packages/:id/edit"
-          element={
-            <AdminOnly>
-              <PackageEditPage />
-            </AdminOnly>
-          }
+          path="*"
+          element={<Navigate to="/404" replace />}
         />
-
-        <Route
-          path="departures"
-          element={
-            <AdminOnly>
-              <DeparturesManagementPage />
-            </AdminOnly>
-          }
-        />
-
-        {/* Booking management */}
-        <Route
-          path="bookings"
-          element={<BookingsManagementPage />}
-        />
-
-        <Route
-          path="bookings/:id"
-          element={<BookingDetailsPage />}
-        />
-
-        <Route
-          path="staff"
-          element={
-            <AdminOnly>
-              <StaffManagementPage />
-            </AdminOnly>
-          }
-        />
-      </Route>
-
-      {/* Unknown routes */}
-      <Route
-        path="*"
-        element={<Navigate to="/404" replace />}
-      />
-    </Routes>
+      </Routes>
+    </>
   );
 }
 

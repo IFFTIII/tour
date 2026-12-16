@@ -2,7 +2,8 @@
 export type BookingStatus =
   | "pending"
   | "approved"
-  | "rejected";
+  | "rejected"
+  | "cancelled";
 
 export interface BookingFormValues {
   fullName: string;
@@ -50,6 +51,15 @@ export interface Booking {
   updatedAt: string;
 
   rejectionReason?: string;
+
+  cancellationReason?: string;
+  cancelledAt?: string;
+  cancelledBy?: string | {
+    id?: string;
+    _id?: string;
+    name?: string;
+    email?: string;
+  };
 }
 
 export interface BookingResponse {
@@ -84,6 +94,7 @@ export interface BookingStats {
   pending: number;
   approved: number;
   rejected: number;
+  cancelled: number;
 }
 
 export interface BookingStatsResponse {

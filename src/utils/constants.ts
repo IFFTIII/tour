@@ -26,12 +26,14 @@ export const BOOKING_STATUSES: BookingStatus[] = [
   "pending",
   "approved",
   "rejected",
+  "cancelled",
 ];
 
 export const BOOKING_STATUS_LABELS: Record<BookingStatus, string> = {
   pending: "Pending",
   approved: "Approved",
   rejected: "Rejected",
+  cancelled: "Cancelled",
 };
 
 export const DEFAULT_PAGE_SIZE = 10;

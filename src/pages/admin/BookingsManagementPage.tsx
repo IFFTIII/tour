@@ -1,5 +1,5 @@
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   useMutation,
@@ -8,6 +8,7 @@ import {
 } from "@tanstack/react-query";
 
 import ErrorState from "../../components/feedback/ErrorState";
+import RejectBookingDialog from "../../features/bookings/components/RejectBookingDialog";
 import bookingService from "../../features/bookings/services/bookingService";
 
 import type {
@@ -21,6 +22,12 @@ type StatusFilter = "all" | BookingStatus;
 interface UpdateBookingVariables {
   bookingId: string;
   status: "approved" | "rejected";
+  rejectionReason?: string;
+}
+
+interface CancelBookingVariables {
+  bookingId: string;
+  cancellationReason: string;
 }
 
 function BookingsManagementPage() {
@@ -30,6 +37,18 @@ function BookingsManagementPage() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] =
     useState<StatusFilter>("all");
+
+  const [rejectingBooking, setRejectingBooking] =
+    useState<Booking | null>(null);
+
+  const [cancellingBooking, setCancellingBooking] =
+    useState<Booking | null>(null);
+
+  const [cancellationReason, setCancellationReason] =
+    useState("");
+
+  const [cancellationError, setCancellationError] =
+    useState("");
 
   const filters = useMemo<BookingFilters>(
     () => ({
@@ -53,30 +72,61 @@ function BookingsManagementPage() {
     retry: 1,
   });
 
+  const invalidateBookingData = async () => {
+    await Promise.all([
+      queryClient.invalidateQueries({
+        queryKey: ["bookings"],
+      }),
+      queryClient.invalidateQueries({
+        queryKey: ["booking-stats"],
+      }),
+      queryClient.invalidateQueries({
+        queryKey: ["bookingStats"],
+      }),
+      queryClient.invalidateQueries({
+        queryKey: ["dashboard"],
+      }),
+    ]);
+  };
+
   const statusMutation = useMutation<
     Booking,
     Error,
     UpdateBookingVariables
   >({
-    mutationFn: ({ bookingId, status }) =>
-      bookingService.updateBookingStatus(bookingId, status),
+    mutationFn: ({ bookingId, status, rejectionReason }) =>
+      bookingService.updateBookingStatus(
+        bookingId,
+        status,
+        rejectionReason
+      ),
+
+    onSuccess: async (updatedBooking) => {
+      if (updatedBooking.status === "rejected") {
+        setRejectingBooking(null);
+      }
+
+      await invalidateBookingData();
+    },
+  });
+
+  const cancelMutation = useMutation<
+    Booking,
+    Error,
+    CancelBookingVariables
+  >({
+    mutationFn: ({ bookingId, cancellationReason }) =>
+      bookingService.cancelBooking(
+        bookingId,
+        cancellationReason
+      ),
 
     onSuccess: async () => {
-      await queryClient.invalidateQueries({
-        queryKey: ["bookings"],
-      });
+      setCancellingBooking(null);
+      setCancellationReason("");
+      setCancellationError("");
 
-      await queryClient.invalidateQueries({
-        queryKey: ["booking-stats"],
-      });
-
-      await queryClient.invalidateQueries({
-        queryKey: ["bookingStats"],
-      });
-
-      await queryClient.invalidateQueries({
-        queryKey: ["dashboard"],
-      });
+      await invalidateBookingData();
     },
   });
 
@@ -86,6 +136,13 @@ function BookingsManagementPage() {
 
   const isPendingBooking = (booking: Booking): boolean => {
     return String(booking.status).toLowerCase() === "pending";
+  };
+
+  const canCancelBooking = (booking: Booking): boolean => {
+    return (
+      booking.status === "pending" ||
+      booking.status === "approved"
+    );
   };
 
   const getStatusClass = (status: string): string => {
@@ -98,6 +155,9 @@ function BookingsManagementPage() {
 
       case "pending":
         return "bg-amber-100 text-amber-700";
+
+      case "cancelled":
+        return "bg-slate-200 text-slate-700";
 
       default:
         return "bg-slate-100 text-slate-700";
@@ -125,17 +185,104 @@ function BookingsManagementPage() {
       return;
     }
 
+    // Rejection must collect a reason before calling the API.
+    if (status === "rejected") {
+      setRejectingBooking(booking);
+      return;
+    }
+
     const confirmed = window.confirm(
-      status === "approved"
-        ? `Are you sure you want to approve booking ${booking.reference}?`
-        : `Are you sure you want to reject booking ${booking.reference}?`
+      `Are you sure you want to approve booking ${booking.reference}?`
     );
 
     if (!confirmed) return;
 
     statusMutation.mutate({
       bookingId,
-      status,
+      status: "approved",
+    });
+  };
+
+  const handleRejectBooking = (reason: string) => {
+    if (
+      !rejectingBooking ||
+      !isPendingBooking(rejectingBooking)
+    ) {
+      return;
+    }
+
+    const bookingId = getBookingId(rejectingBooking);
+    const rejectionReason = reason.trim();
+
+    if (!bookingId || !rejectionReason) {
+      return;
+    }
+
+    statusMutation.mutate({
+      bookingId,
+      status: "rejected",
+      rejectionReason,
+    });
+  };
+
+  const handleOpenCancellation = (booking: Booking) => {
+    if (!canCancelBooking(booking) || !getBookingId(booking)) {
+      return;
+    }
+
+    setCancellationReason("");
+    setCancellationError("");
+    cancelMutation.reset();
+    setCancellingBooking(booking);
+  };
+
+  const handleCloseCancellation = () => {
+    if (cancelMutation.isPending) {
+      return;
+    }
+
+    setCancellingBooking(null);
+    setCancellationReason("");
+    setCancellationError("");
+    cancelMutation.reset();
+  };
+
+  const handleCancelBooking = (
+    event: FormEvent<HTMLFormElement>
+  ) => {
+    event.preventDefault();
+
+    if (!cancellingBooking) {
+      return;
+    }
+
+    const bookingId = getBookingId(cancellingBooking);
+    const reason = cancellationReason.trim();
+
+    if (!bookingId) {
+      setCancellationError("Booking ID is missing.");
+      return;
+    }
+
+    if (reason.length < 3) {
+      setCancellationError(
+        "Please provide a cancellation reason of at least 3 characters."
+      );
+      return;
+    }
+
+    if (reason.length > 1000) {
+      setCancellationError(
+        "Cancellation reason cannot exceed 1000 characters."
+      );
+      return;
+    }
+
+    setCancellationError("");
+
+    cancelMutation.mutate({
+      bookingId,
+      cancellationReason: reason,
     });
   };
 
@@ -155,7 +302,7 @@ function BookingsManagementPage() {
           {Array.from({ length: 5 }).map((_, index) => (
             <div
               key={index}
-              className="mb-4 h-14 animate-pulse rounded-lg bg-slate-100 last:mb-0"
+              className="mb-4 h-14 rounded-lg bg-slate-100 last:mb-0"
             />
           ))}
         </div>
@@ -183,7 +330,7 @@ function BookingsManagementPage() {
         </h1>
 
         <p className="mt-1 text-sm text-slate-500">
-          Review, approve, and manage customer booking requests.
+          Review, approve, cancel, and manage customer booking requests.
         </p>
       </div>
 
@@ -194,6 +341,16 @@ function BookingsManagementPage() {
         >
           {statusMutation.error.message ||
             "Unable to update booking status. Please try again."}
+        </div>
+      )}
+
+      {cancelMutation.isError && (
+        <div
+          role="alert"
+          className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+        >
+          {cancelMutation.error.message ||
+            "Unable to cancel this booking. Please try again."}
         </div>
       )}
 
@@ -236,6 +393,7 @@ function BookingsManagementPage() {
             <option value="pending">Pending</option>
             <option value="approved">Approved</option>
             <option value="rejected">Rejected</option>
+            <option value="cancelled">Cancelled</option>
           </select>
         </div>
       </div>
@@ -280,11 +438,21 @@ function BookingsManagementPage() {
               <tbody className="divide-y divide-slate-100">
                 {bookings.map((booking, index) => {
                   const bookingId = getBookingId(booking);
+
                   const isUpdating =
                     statusMutation.isPending &&
                     statusMutation.variables?.bookingId === bookingId;
 
+                  const isCancelling =
+                    cancelMutation.isPending &&
+                    cancelMutation.variables?.bookingId === bookingId;
+
                   const isPending = isPendingBooking(booking);
+                  const isCancellable = canCancelBooking(booking);
+
+                  const isBusy =
+                    statusMutation.isPending ||
+                    cancelMutation.isPending;
 
                   return (
                     <tr
@@ -299,6 +467,7 @@ function BookingsManagementPage() {
                         <p className="font-medium text-slate-800">
                           {booking.fullName}
                         </p>
+
                         <p className="mt-1 text-xs text-slate-500">
                           {booking.email}
                         </p>
@@ -328,9 +497,7 @@ function BookingsManagementPage() {
                             <>
                               <button
                                 type="button"
-                                disabled={
-                                  statusMutation.isPending || !bookingId
-                                }
+                                disabled={isBusy || !bookingId}
                                 onClick={() =>
                                   handleStatusUpdate(booking, "approved")
                                 }
@@ -344,9 +511,7 @@ function BookingsManagementPage() {
 
                               <button
                                 type="button"
-                                disabled={
-                                  statusMutation.isPending || !bookingId
-                                }
+                                disabled={isBusy || !bookingId}
                                 onClick={() =>
                                   handleStatusUpdate(booking, "rejected")
                                 }
@@ -358,6 +523,19 @@ function BookingsManagementPage() {
                                   : "Reject"}
                               </button>
                             </>
+                          )}
+
+                          {isCancellable && (
+                            <button
+                              type="button"
+                              disabled={isBusy || !bookingId}
+                              onClick={() =>
+                                handleOpenCancellation(booking)
+                              }
+                              className="whitespace-nowrap rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                              {isCancelling ? "Cancelling..." : "Cancel"}
+                            </button>
                           )}
 
                           <button
@@ -377,6 +555,109 @@ function BookingsManagementPage() {
           </div>
         )}
       </div>
+
+      <RejectBookingDialog
+        open={Boolean(rejectingBooking)}
+        bookingReference={rejectingBooking?.reference || ""}
+        loading={statusMutation.isPending}
+        onConfirm={handleRejectBooking}
+        onCancel={() => setRejectingBooking(null)}
+      />
+
+      {cancellingBooking && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          role="presentation"
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="cancel-booking-title"
+            className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl"
+          >
+            <h2
+              id="cancel-booking-title"
+              className="text-lg font-bold text-slate-900"
+            >
+              Cancel booking
+            </h2>
+
+            <p className="mt-2 text-sm text-slate-600">
+              You are cancelling booking{" "}
+              <span className="font-semibold text-slate-900">
+                {cancellingBooking.reference}
+              </span>
+              . This action cannot be undone.
+            </p>
+
+            <form
+              onSubmit={handleCancelBooking}
+              className="mt-5 space-y-4"
+            >
+              <div>
+                <label
+                  htmlFor="cancellation-reason"
+                  className="mb-2 block text-sm font-medium text-slate-700"
+                >
+                  Cancellation reason
+                </label>
+
+                <textarea
+                  id="cancellation-reason"
+                  value={cancellationReason}
+                  onChange={(event) => {
+                    setCancellationReason(event.target.value);
+                    setCancellationError("");
+                  }}
+                  rows={4}
+                  maxLength={1000}
+                  required
+                  disabled={cancelMutation.isPending}
+                  placeholder="Explain why this booking is being cancelled..."
+                  className="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100"
+                />
+
+                <p className="mt-1 text-right text-xs text-slate-400">
+                  {cancellationReason.length}/1000
+                </p>
+              </div>
+
+              {cancellationError && (
+                <p
+                  role="alert"
+                  className="text-sm text-red-600"
+                >
+                  {cancellationError}
+                </p>
+              )}
+
+              <div className="flex justify-end gap-3">
+                <button
+                  type="button"
+                  disabled={cancelMutation.isPending}
+                  onClick={handleCloseCancellation}
+                  className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  Keep booking
+                </button>
+
+                <button
+                  type="submit"
+                  disabled={
+                    cancelMutation.isPending ||
+                    cancellationReason.trim().length < 3
+                  }
+                  className="rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {cancelMutation.isPending
+                    ? "Cancelling..."
+                    : "Confirm cancellation"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

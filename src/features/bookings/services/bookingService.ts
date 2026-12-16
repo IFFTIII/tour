@@ -69,7 +69,7 @@ type RawBooking = Omit<
 };
 
 function getReferenceId(
-  reference: string | { _id?: string; id?: string },
+  reference: string | { _id?: string; id?: string }
 ): string {
   if (typeof reference === "string") {
     return reference;
@@ -84,12 +84,15 @@ function normalizeStatus(status: string): BookingStatus {
   if (
     normalized === "pending" ||
     normalized === "approved" ||
-    normalized === "rejected"
+    normalized === "rejected" ||
+    normalized === "cancelled"
   ) {
     return normalized;
   }
 
-  throw new Error(`Unsupported booking status received: ${status}`);
+  throw new Error(
+    `Unsupported booking status received: ${status}`
+  );
 }
 
 function normalizeBooking(rawBooking: RawBooking): Booking {
@@ -102,12 +105,16 @@ function normalizeBooking(rawBooking: RawBooking): Booking {
   const packageTitle =
     typeof packageReference === "string"
       ? rawBooking.packageTitle || "Package unavailable"
-      : packageReference.name || rawBooking.packageTitle || "Package unavailable";
+      : packageReference.name ||
+        rawBooking.packageTitle ||
+        "Package unavailable";
 
   const departureDate =
     typeof departureReference === "string"
       ? rawBooking.departureDate || ""
-      : departureReference.departureDate || rawBooking.departureDate || "";
+      : departureReference.departureDate ||
+        rawBooking.departureDate ||
+        "";
 
   const endDate =
     typeof departureReference === "string"
@@ -117,7 +124,9 @@ function normalizeBooking(rawBooking: RawBooking): Booking {
   const id = rawBooking.id || rawBooking._id;
 
   if (!id) {
-    throw new Error("Booking response is missing its database ID.");
+    throw new Error(
+      "Booking response is missing its database ID."
+    );
   }
 
   if (!packageId || !departureId) {
@@ -149,9 +158,15 @@ const buildBookingParams = (
     params.search = search;
   }
 
-  const status = String(filters.status ?? "").trim().toLowerCase();
+  const status = String(filters.status ?? "")
+    .trim()
+    .toLowerCase();
 
-  if (["pending", "approved", "rejected"].includes(status)) {
+  if (
+    ["pending", "approved", "rejected", "cancelled"].includes(
+      status
+    )
+  ) {
     params.status = status;
   }
 
@@ -173,7 +188,9 @@ const buildBookingParams = (
 const bookingService = {
   // Get all bookings with optional filters.
   async getBookings(filters: BookingFilters): Promise<Booking[]> {
-    const response = await bookingApi.get<ApiResponse<RawBooking[]>>("/", {
+    const response = await bookingApi.get<
+      ApiResponse<RawBooking[]>
+    >("/", {
       params: buildBookingParams(filters),
     });
 
@@ -182,19 +199,20 @@ const bookingService = {
 
   // Get one booking by its database ID.
   async getBooking(id: string): Promise<Booking> {
-    const response = await bookingApi.get<ApiResponse<RawBooking>>(
-      `/${encodeURIComponent(id)}`
-    );
+    const response = await bookingApi.get<
+      ApiResponse<RawBooking>
+    >(`/${encodeURIComponent(id)}`);
 
     return normalizeBooking(response.data.data);
   },
 
   // Submit a new public booking request.
-  async createBooking(payload: CreateBookingPayload): Promise<Booking> {
-    const response = await bookingApi.post<ApiResponse<RawBooking>>(
-      "/",
-      payload
-    );
+  async createBooking(
+    payload: CreateBookingPayload
+  ): Promise<Booking> {
+    const response = await bookingApi.post<
+      ApiResponse<RawBooking>
+    >("/", payload);
 
     return normalizeBooking(response.data.data);
   },
@@ -202,10 +220,12 @@ const bookingService = {
   // Approve or reject a booking.
   async updateBookingStatus(
     bookingId: string,
-    status: BookingStatus,
+    status: "approved" | "rejected",
     rejectionReason?: string
   ): Promise<Booking> {
-    const response = await bookingApi.patch<ApiResponse<RawBooking>>(
+    const response = await bookingApi.patch<
+      ApiResponse<RawBooking>
+    >(
       `/${encodeURIComponent(bookingId)}/status`,
       {
         status,
@@ -218,11 +238,42 @@ const bookingService = {
     return normalizeBooking(response.data.data);
   },
 
+  // Cancel a pending or approved booking.
+  async cancelBooking(
+    bookingId: string,
+    cancellationReason: string
+  ): Promise<Booking> {
+    const trimmedReason = cancellationReason.trim();
+
+    if (trimmedReason.length < 3) {
+      throw new Error(
+        "Cancellation reason must contain at least 3 characters."
+      );
+    }
+
+    if (trimmedReason.length > 1000) {
+      throw new Error(
+        "Cancellation reason cannot exceed 1000 characters."
+      );
+    }
+
+    const response = await bookingApi.patch<
+      ApiResponse<RawBooking>
+    >(
+      `/${encodeURIComponent(bookingId)}/cancel`,
+      {
+        cancellationReason: trimmedReason,
+      }
+    );
+
+    return normalizeBooking(response.data.data);
+  },
+
   // Get booking statistics.
   async getBookingStats(): Promise<BookingStats> {
-    const response = await bookingApi.get<ApiResponse<BookingStats>>(
-      "/stats"
-    );
+    const response = await bookingApi.get<
+      ApiResponse<BookingStats>
+    >("/stats");
 
     return response.data.data;
   },
