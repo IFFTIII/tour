@@ -5,6 +5,11 @@ export type BookingStatus =
   | "rejected"
   | "cancelled";
 
+export type DepartureNotificationStatus =
+  | "pending"
+  | "sent"
+  | "failed";
+
 export interface BookingFormValues {
   fullName: string;
   email: string;
@@ -22,6 +27,25 @@ export interface CreateBookingPayload {
   phone: string;
   travellers: number;
   specialRequests?: string;
+}
+
+export interface BookingUserReference {
+  id?: string;
+  _id?: string;
+  name?: string;
+  email?: string;
+}
+
+export interface DepartureCancellationDetails {
+  required: boolean;
+  reason?: string;
+  markedAt?: string | null;
+  markedBy?: string | BookingUserReference | null;
+  handledAt?: string | null;
+  handledBy?: string | BookingUserReference | null;
+  notificationStatus?: DepartureNotificationStatus;
+  notificationSentAt?: string | null;
+  notificationLastError?: string | null;
 }
 
 export interface Booking {
@@ -52,14 +76,14 @@ export interface Booking {
 
   rejectionReason?: string;
 
+  reviewedBy?: string | BookingUserReference | null;
+  reviewedAt?: string | null;
+
   cancellationReason?: string;
   cancelledAt?: string;
-  cancelledBy?: string | {
-    id?: string;
-    _id?: string;
-    name?: string;
-    email?: string;
-  };
+  cancelledBy?: string | BookingUserReference | null;
+
+  departureCancellation?: DepartureCancellationDetails | null;
 }
 
 export interface BookingResponse {
@@ -87,6 +111,11 @@ export interface BookingFilters {
   status: BookingStatus | "";
   startDate: string;
   endDate: string;
+  departureStartDate?: string;
+  departureEndDate?: string;
+  page?: number;
+  limit?: number;
+  sortOrder?: "asc" | "desc";
 }
 
 export interface BookingStats {

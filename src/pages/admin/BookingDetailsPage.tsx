@@ -19,6 +19,38 @@ import RejectBookingDialog from "../../features/bookings/components/RejectBookin
 
 import bookingService from "../../features/bookings/services/bookingService";
 import useUpdateBookingStatus from "../../features/bookings/hooks/useUpdateBookingStatus";
+import { bookingKeys } from "../../features/bookings/hooks/useBookings";
+import { dashboardKeys } from "../../features/dashboard/hooks/useDashboardStats";
+
+function formatCancellationDate(value?: string | null): string {
+  if (!value) {
+    return "Not recorded";
+  }
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return "Invalid date";
+  }
+
+  return date.toLocaleString();
+}
+
+function getNotificationStatusLabel(
+  status?: "pending" | "sent" | "failed"
+): string {
+  switch (status) {
+    case "sent":
+      return "Sent successfully";
+
+    case "failed":
+      return "Failed";
+
+    case "pending":
+    default:
+      return "Pending";
+  }
+}
 
 function BookingDetailsPage() {
   const navigate = useNavigate();
@@ -36,7 +68,7 @@ function BookingDetailsPage() {
     isError,
     refetch,
   } = useQuery({
-    queryKey: ["bookings", "detail", id],
+    queryKey: id ? bookingKeys.detail(id) : bookingKeys.details(),
     queryFn: () => bookingService.getBooking(id!),
     enabled: Boolean(id),
   });
@@ -44,6 +76,8 @@ function BookingDetailsPage() {
   const {
     updateBookingStatus,
     isUpdating,
+    isError: isStatusUpdateError,
+    error: statusUpdateError,
   } = useUpdateBookingStatus();
 
   const cancelMutation = useMutation({
@@ -57,7 +91,7 @@ function BookingDetailsPage() {
 
     onSuccess: async (updatedBooking) => {
       queryClient.setQueryData(
-        ["bookings", "detail", updatedBooking.id],
+        bookingKeys.detail(updatedBooking.id),
         updatedBooking
       );
 
@@ -67,27 +101,31 @@ function BookingDetailsPage() {
 
       await Promise.all([
         queryClient.invalidateQueries({
-          queryKey: ["bookings"],
+          queryKey: bookingKeys.all,
         }),
         queryClient.invalidateQueries({
-          queryKey: ["booking-stats"],
-        }),
-        queryClient.invalidateQueries({
-          queryKey: ["bookingStats"],
-        }),
-        queryClient.invalidateQueries({
-          queryKey: ["dashboard"],
+          queryKey: dashboardKeys.all,
         }),
       ]);
     },
   });
+
+  const departureCancellation = booking?.departureCancellation;
+
+  const isAffectedByDepartureCancellation =
+    departureCancellation?.required === true;
 
   const canCancelBooking =
     booking?.status === "pending" ||
     booking?.status === "approved";
 
   const handleApprove = async () => {
-    if (!id || !booking || booking.status !== "pending") {
+    if (
+      !id ||
+      !booking ||
+      booking.status !== "pending" ||
+      isAffectedByDepartureCancellation
+    ) {
       return;
     }
 
@@ -96,8 +134,6 @@ function BookingDetailsPage() {
         bookingId: id,
         status: "approved",
       });
-
-      await refetch();
     } catch (error) {
       console.error("Booking approval failed:", error);
     }
@@ -116,7 +152,6 @@ function BookingDetailsPage() {
       });
 
       setRejectDialogOpen(false);
-      await refetch();
     } catch (error) {
       console.error("Booking rejection failed:", error);
     }
@@ -212,6 +247,12 @@ function BookingDetailsPage() {
           <ReviewActions
             status={booking.status}
             loading={isUpdating || cancelMutation.isPending}
+            approvalDisabled={isAffectedByDepartureCancellation}
+            approvalDisabledReason={
+              isAffectedByDepartureCancellation
+                ? "This booking cannot be approved because its departure has been cancelled."
+                : undefined
+            }
             onApprove={handleApprove}
             onReject={() => setRejectDialogOpen(true)}
           />
@@ -233,14 +274,147 @@ function BookingDetailsPage() {
         </div>
       </div>
 
+      {isStatusUpdateError && (
+        <div
+          role="alert"
+          className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+        >
+          {statusUpdateError instanceof Error
+            ? statusUpdateError.message
+            : "Unable to update this booking. Please try again."}
+        </div>
+      )}
+
       {cancelMutation.isError && (
         <div
           role="alert"
           className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
         >
-          {cancelMutation.error.message ||
-            "Unable to cancel this booking. Please try again."}
+          {cancelMutation.error instanceof Error
+            ? cancelMutation.error.message
+            : "Unable to cancel this booking. Please try again."}
         </div>
+      )}
+
+      {departureCancellation && (
+        <section
+          aria-labelledby="departure-cancellation-heading"
+          className="rounded-xl border border-amber-200 bg-amber-50 p-5"
+        >
+          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
+            <div>
+              <h2
+                id="departure-cancellation-heading"
+                className="text-lg font-semibold text-amber-900"
+              >
+                Departure Cancellation
+              </h2>
+
+              <p className="mt-1 text-sm text-amber-800">
+                This booking was affected by a departure cancellation.
+                The booking status remains{" "}
+                <span className="font-semibold">
+                  {booking.status}
+                </span>
+                ; it has not been automatically cancelled.
+              </p>
+            </div>
+
+            <span
+              className={`inline-flex w-fit rounded-full px-3 py-1 text-xs font-semibold ${
+                departureCancellation.required
+                  ? "bg-amber-200 text-amber-900"
+                  : "bg-green-100 text-green-800"
+              }`}
+            >
+              {departureCancellation.required
+                ? "Handling required"
+                : "Handling completed"}
+            </span>
+          </div>
+
+          <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <p className="text-xs font-medium uppercase tracking-wide text-amber-700">
+                Cancellation reason
+              </p>
+              <p className="mt-1 whitespace-pre-wrap text-sm text-slate-800">
+                {departureCancellation.reason || "No reason recorded."}
+              </p>
+            </div>
+
+            <div>
+              <p className="text-xs font-medium uppercase tracking-wide text-amber-700">
+                Marked at
+              </p>
+              <p className="mt-1 text-sm text-slate-800">
+                {formatCancellationDate(departureCancellation.markedAt)}
+              </p>
+            </div>
+
+            <div>
+              <p className="text-xs font-medium uppercase tracking-wide text-amber-700">
+                Customer notification
+              </p>
+              <p className="mt-1 text-sm font-semibold text-slate-800">
+                {getNotificationStatusLabel(
+                  departureCancellation.notificationStatus
+                )}
+              </p>
+
+              {departureCancellation.notificationSentAt && (
+                <p className="mt-1 text-xs text-slate-500">
+                  Sent at:{" "}
+                  {formatCancellationDate(
+                    departureCancellation.notificationSentAt
+                  )}
+                </p>
+              )}
+
+              {departureCancellation.notificationStatus === "failed" &&
+                departureCancellation.notificationLastError && (
+                  <p className="mt-2 `wrap-break-word text-xs text-red-700">
+                    Notification error:{" "}
+                    {departureCancellation.notificationLastError}
+                  </p>
+                )}
+            </div>
+
+            <div>
+              <p className="text-xs font-medium uppercase tracking-wide text-amber-700">
+                Handling details
+              </p>
+
+              {departureCancellation.required ? (
+                <p className="mt-1 text-sm text-amber-800">
+                  This booking still requires admin handling.
+                </p>
+              ) : (
+                <>
+                  <p className="mt-1 text-sm text-slate-800">
+                    Handled at:{" "}
+                    {formatCancellationDate(
+                      departureCancellation.handledAt
+                    )}
+                  </p>
+                  {departureCancellation.handledBy && (
+                    <p className="mt-1 text-xs text-slate-500">
+                      A handling user has been recorded.
+                    </p>
+                  )}
+                </>
+              )}
+            </div>
+          </div>
+
+          {departureCancellation.required && (
+            <p className="mt-4 border-t border-amber-200 pt-3 text-sm text-amber-800">
+              Review this customer's situation and contact them regarding
+              the next steps. Do not treat the notification as confirmation
+              of a refund or individual booking cancellation.
+            </p>
+          )}
+        </section>
       )}
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">

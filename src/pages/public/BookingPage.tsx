@@ -11,7 +11,7 @@ import BookingForm, {
 } from "../../features/bookings/components/BookingForm";
 
 import useCreateBooking from "../../features/bookings/hooks/useCreateBooking";
-import usePackage from "../../features/packages/hooks/usePackage";
+import usePublicPackage from "../../features/packages/hooks/usePublicPackage";
 import { useDepartures } from "../../features/departures/hooks/useDepartures";
 
 import type { CreateBookingPayload } from "../../features/bookings/types/booking.types";
@@ -54,16 +54,16 @@ function BookingPage() {
   const [selectedDepartureId, setSelectedDepartureId] = useState("");
   const [submissionError, setSubmissionError] = useState("");
 
-  // Fetch selected package.
+  // Fetch the package through the public API.
   const {
     data: tourPackage,
     isLoading: isPackageLoading,
     isError: isPackageError,
     error: packageError,
     refetch: refetchPackage,
-  } = usePackage(packageId ?? "");
+  } = usePublicPackage(packageId ?? "");
 
-  // Fetch available scheduled departures for this package.
+  // Fetch scheduled departures for this package.
   const {
     departures,
     isLoading: isDeparturesLoading,
@@ -84,8 +84,8 @@ function BookingPage() {
 
   const isAvailable =
     Boolean(tourPackage?.isActive) &&
-    Boolean(selectedDeparture) &&
-    selectedDeparture?.status === "scheduled" &&
+    selectedDeparture !== undefined &&
+    selectedDeparture.status === "scheduled" &&
     selectedDeparture.remainingSeats > 0;
 
   const handleSubmit = async (values: BookingFormValues) => {
@@ -107,16 +107,12 @@ function BookingPage() {
     }
 
     if (selectedDeparture.status !== "scheduled") {
-      setSubmissionError(
-        "The selected departure is no longer available.",
-      );
+      setSubmissionError("The selected departure is no longer available.");
       return;
     }
 
     if (selectedDeparture.remainingSeats <= 0) {
-      setSubmissionError(
-        "There are no available seats for this departure.",
-      );
+      setSubmissionError("There are no available seats for this departure.");
       return;
     }
 
@@ -177,11 +173,7 @@ function BookingPage() {
   }
 
   // Package or departure loading error.
-  if (
-    isPackageError ||
-    !tourPackage ||
-    isDeparturesError
-  ) {
+  if (isPackageError || !tourPackage || isDeparturesError) {
     const errorMessage = isPackageError
       ? getErrorMessage(packageError)
       : isDeparturesError
@@ -189,10 +181,7 @@ function BookingPage() {
         : "The selected tour package could not be found.";
 
     const handleRetry = async () => {
-      await Promise.all([
-        refetchPackage(),
-        refetchDepartures(),
-      ]);
+      await Promise.all([refetchPackage(), refetchDepartures()]);
     };
 
     return (
@@ -205,9 +194,7 @@ function BookingPage() {
               Unable to Load Booking Information
             </h1>
 
-            <p className="mt-3 text-sm text-slate-600">
-              {errorMessage}
-            </p>
+            <p className="mt-3 text-sm text-slate-600">{errorMessage}</p>
 
             <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
               <button
@@ -249,7 +236,7 @@ function BookingPage() {
           <div className="mb-8">
             <button
               type="button"
-              onClick={() => navigate(`/packages/${packageId}`)}
+              onClick={() => navigate(`/packages/${encodeURIComponent(packageId ?? "")}`)}
               className="text-sm font-medium text-blue-600 transition hover:text-blue-800"
             >
               ← Back to Package Details
@@ -294,9 +281,7 @@ function BookingPage() {
                   disabled={!tourPackage.isActive || !hasAvailableDepartures}
                   className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-100"
                 >
-                  <option value="">
-                    Select a departure date
-                  </option>
+                  <option value="">Select a departure date</option>
 
                   {departures.map((departure) => (
                     <option
@@ -334,30 +319,21 @@ function BookingPage() {
                     </p>
 
                     <div className="mt-3 flex justify-between gap-4 text-sm">
-                      <span className="text-blue-700">
-                        Departure
-                      </span>
-
+                      <span className="text-blue-700">Departure</span>
                       <span className="font-semibold text-blue-950">
                         {formatDate(selectedDeparture.departureDate)}
                       </span>
                     </div>
 
                     <div className="mt-2 flex justify-between gap-4 text-sm">
-                      <span className="text-blue-700">
-                        Return / End Date
-                      </span>
-
+                      <span className="text-blue-700">Return / End Date</span>
                       <span className="font-semibold text-blue-950">
                         {formatDate(selectedDeparture.endDate)}
                       </span>
                     </div>
 
                     <div className="mt-2 flex justify-between gap-4 text-sm">
-                      <span className="text-blue-700">
-                        Available Seats
-                      </span>
-
+                      <span className="text-blue-700">Available Seats</span>
                       <span className="font-semibold text-blue-950">
                         {selectedDeparture.remainingSeats}
                       </span>
@@ -418,10 +394,7 @@ function BookingPage() {
 
                 <div className="space-y-3 border-t border-slate-100 pt-4">
                   <div className="flex justify-between gap-4 text-sm">
-                    <span className="text-slate-500">
-                      Departure Date
-                    </span>
-
+                    <span className="text-slate-500">Departure Date</span>
                     <span className="text-right font-medium text-slate-900">
                       {selectedDeparture
                         ? formatDate(selectedDeparture.departureDate)
@@ -430,23 +403,14 @@ function BookingPage() {
                   </div>
 
                   <div className="flex justify-between gap-4 text-sm">
-                    <span className="text-slate-500">
-                      Price Per Person
-                    </span>
-
+                    <span className="text-slate-500">Price Per Person</span>
                     <span className="font-semibold text-slate-900">
-                      {formatPrice(
-                        tourPackage.price,
-                        tourPackage.currency,
-                      )}
+                      {formatPrice(tourPackage.price, tourPackage.currency)}
                     </span>
                   </div>
 
                   <div className="flex justify-between gap-4 text-sm">
-                    <span className="text-slate-500">
-                      Available Seats
-                    </span>
-
+                    <span className="text-slate-500">Available Seats</span>
                     <span className="font-medium text-slate-900">
                       {selectedDeparture
                         ? selectedDeparture.remainingSeats
@@ -473,10 +437,10 @@ function BookingPage() {
                   </p>
 
                   <p className="mt-2 text-xs leading-5 text-slate-500">
-                    Submitting this form creates a booking request,
-                    not a confirmed reservation. No online payment is
-                    collected at this stage. Our booking team will
-                    contact you after reviewing your request.
+                    Submitting this form creates a booking request, not a
+                    confirmed reservation. No online payment is collected at
+                    this stage. Our booking team will contact you after
+                    reviewing your request.
                   </p>
                 </div>
               </div>

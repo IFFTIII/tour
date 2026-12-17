@@ -16,17 +16,9 @@ import Button from "../../components/ui/Button";
 import Skeleton from "../../components/feedback/Skeleton";
 import ErrorState from "../../components/feedback/ErrorState";
 
-import usePackage from "../../features/packages/hooks/usePackage";
+import usePublicPackage from "../../features/packages/hooks/usePublicPackage";
 
 import type { TourPackage } from "../../features/packages/types/package.types";
-
-type TourPackageWithMongoId = TourPackage & {
-  _id?: string;
-};
-
-function getPackageId(tourPackage: TourPackageWithMongoId): string {
-  return tourPackage.id || tourPackage._id || "";
-}
 
 function formatDate(date: string): string {
   if (!date) return "Not specified";
@@ -63,9 +55,7 @@ function PackageDetailsContent({
 }) {
   const navigate = useNavigate();
 
-  const packageId = getPackageId(
-    tourPackage as TourPackageWithMongoId,
-  );
+  const packageId = tourPackage.id || "";
 
   const isAvailable =
     tourPackage.isActive && tourPackage.remainingSeats > 0;
@@ -279,9 +269,7 @@ function PackageDetailsContent({
             {formatPrice(tourPackage.price, tourPackage.currency)}
           </p>
 
-          <p className="mt-1 text-xs text-slate-500">
-            Per traveller
-          </p>
+          <p className="mt-1 text-xs text-slate-500">Per traveller</p>
 
           <div className="my-6 space-y-4 border-y border-slate-100 py-5">
             <div className="flex items-center justify-between text-sm">
@@ -315,11 +303,7 @@ function PackageDetailsContent({
             </div>
           </div>
 
-          <Button
-            block
-            disabled={!canBook}
-            onClick={handleBookNow}
-          >
+          <Button block disabled={!canBook} onClick={handleBookNow}>
             {isAvailable
               ? packageId
                 ? "Book Now"
@@ -345,7 +329,7 @@ function PackageDetailsPage() {
     isLoading,
     isError,
     refetch,
-  } = usePackage(packageId ?? "");
+  } = usePublicPackage(packageId ?? "");
 
   return (
     <>

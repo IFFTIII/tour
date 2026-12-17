@@ -6,7 +6,10 @@ import bookingService from "../services/bookingService";
 import type {
   Booking,
   BookingFilters,
+  BookingPagination,
 } from "../types/booking.types";
+
+import type { BookingListResult } from "../services/bookingService";
 
 export const bookingKeys = {
   all: ["bookings"] as const,
@@ -24,6 +27,7 @@ export const bookingKeys = {
 
 interface UseBookingsResult {
   bookings: Booking[];
+  pagination: BookingPagination | undefined;
   isLoading: boolean;
   isError: boolean;
   error: Error | null;
@@ -33,7 +37,7 @@ interface UseBookingsResult {
 function useBookings(
   filters: BookingFilters
 ): UseBookingsResult {
-  const bookingsQuery = useQuery<Booking[], Error>({
+  const bookingsQuery = useQuery<BookingListResult, Error>({
     queryKey: bookingKeys.list(filters),
 
     queryFn: () => bookingService.getBookings(filters),
@@ -44,7 +48,9 @@ function useBookings(
   });
 
   return {
-    bookings: bookingsQuery.data ?? [],
+    bookings: bookingsQuery.data?.bookings ?? [],
+
+    pagination: bookingsQuery.data?.pagination,
 
     isLoading: bookingsQuery.isPending,
 

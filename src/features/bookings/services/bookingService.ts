@@ -4,6 +4,7 @@ import axios from "axios";
 import type {
   Booking,
   BookingFilters,
+  BookingPagination,
   BookingStatus,
   CreateBookingPayload,
   BookingStats,
@@ -27,12 +28,12 @@ interface ApiResponse<T> {
   success: boolean;
   message?: string;
   data: T;
-  pagination?: {
-    page: number;
-    limit: number;
-    total: number;
-    totalPages: number;
-  };
+  pagination?: BookingPagination;
+}
+
+export interface BookingListResult {
+  bookings: Booking[];
+  pagination: BookingPagination;
 }
 
 interface RawPackageReference {
@@ -182,22 +183,79 @@ const buildBookingParams = (
     params.endDate = endDate;
   }
 
+  const departureStartDate = filters.departureStartDate?.trim();
+
+  if (
+    departureStartDate &&
+    !Number.isNaN(Date.parse(departureStartDate))
+  ) {
+    params.departureStartDate = departureStartDate;
+  }
+
+  const departureEndDate = filters.departureEndDate?.trim();
+
+  if (
+    departureEndDate &&
+    !Number.isNaN(Date.parse(departureEndDate))
+  ) {
+    params.departureEndDate = departureEndDate;
+  }
+
+  if (
+    typeof filters.page === "number" &&
+    Number.isInteger(filters.page) &&
+    filters.page > 0
+  ) {
+    params.page = String(filters.page);
+  }
+
+  if (
+    typeof filters.limit === "number" &&
+    Number.isInteger(filters.limit) &&
+    filters.limit > 0
+  ) {
+    params.limit = String(filters.limit);
+  }
+
+  if (
+    filters.sortOrder === "asc" ||
+    filters.sortOrder === "desc"
+  ) {
+    params.sortOrder = filters.sortOrder;
+  }
+
   return params;
 };
 
 const bookingService = {
-  // Get all bookings with optional filters.
-  async getBookings(filters: BookingFilters): Promise<Booking[]> {
+  async getBookings(
+    filters: BookingFilters
+  ): Promise<BookingListResult> {
     const response = await bookingApi.get<
       ApiResponse<RawBooking[]>
     >("/", {
       params: buildBookingParams(filters),
     });
 
-    return response.data.data.map(normalizeBooking);
+    const bookings = response.data.data.map(normalizeBooking);
+
+    const requestedPage = filters.page ?? 1;
+    const requestedLimit = filters.limit ?? (bookings.length || 1);
+
+    const pagination: BookingPagination =
+      response.data.pagination ?? {
+        page: requestedPage,
+        limit: requestedLimit,
+        total: bookings.length,
+        totalPages: bookings.length > 0 ? 1 : 0,
+      };
+
+    return {
+      bookings,
+      pagination,
+    };
   },
 
-  // Get one booking by its database ID.
   async getBooking(id: string): Promise<Booking> {
     const response = await bookingApi.get<
       ApiResponse<RawBooking>
@@ -206,7 +264,6 @@ const bookingService = {
     return normalizeBooking(response.data.data);
   },
 
-  // Submit a new public booking request.
   async createBooking(
     payload: CreateBookingPayload
   ): Promise<Booking> {
@@ -217,7 +274,6 @@ const bookingService = {
     return normalizeBooking(response.data.data);
   },
 
-  // Approve or reject a booking.
   async updateBookingStatus(
     bookingId: string,
     status: "approved" | "rejected",
@@ -238,7 +294,6 @@ const bookingService = {
     return normalizeBooking(response.data.data);
   },
 
-  // Cancel a pending or approved booking.
   async cancelBooking(
     bookingId: string,
     cancellationReason: string
@@ -269,7 +324,6 @@ const bookingService = {
     return normalizeBooking(response.data.data);
   },
 
-  // Get booking statistics.
   async getBookingStats(): Promise<BookingStats> {
     const response = await bookingApi.get<
       ApiResponse<BookingStats>

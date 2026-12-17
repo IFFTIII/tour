@@ -25,6 +25,7 @@ export function useDashboardStats() {
           pendingBookings: overview.bookings.pending,
           approvedBookings: overview.bookings.approved,
           rejectedBookings: overview.bookings.rejected,
+          cancelledBookings: overview.bookings.cancelled,
           activePackages: overview.activePackages,
           totalRevenue: overview.approvedBookingRevenue,
         }
@@ -34,7 +35,8 @@ export function useDashboardStats() {
       overview?.monthlyBookings.map((item) => ({
         month: item.month,
         bookings: item.total,
-        approved: 0,
+        approved: item.approved,
+        cancelled: item.cancelled,
       })) ?? [],
 
     isLoading: query.isPending,

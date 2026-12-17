@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Textarea from "../../../components/ui/Textarea";
 import ConfirmDialog from "../../../components/ui/ConfirmDialog";
 
@@ -21,7 +21,18 @@ function RejectBookingDialog({
   const [reason, setReason] = useState("");
   const [error, setError] = useState("");
 
+  useEffect(() => {
+    if (open) {
+      setReason("");
+      setError("");
+    }
+  }, [open]);
+
   const handleReject = () => {
+    if (loading) {
+      return;
+    }
+
     const trimmedReason = reason.trim();
 
     if (!trimmedReason) {
@@ -38,6 +49,10 @@ function RejectBookingDialog({
   };
 
   const handleCancel = () => {
+    if (loading) {
+      return;
+    }
+
     setReason("");
     setError("");
     onCancel();

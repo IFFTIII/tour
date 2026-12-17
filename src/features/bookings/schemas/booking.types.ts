@@ -1,8 +1,11 @@
 
 export type {
   BookingStatus,
+  DepartureNotificationStatus,
   BookingFormValues,
   CreateBookingPayload,
+  BookingUserReference,
+  DepartureCancellationDetails,
   Booking,
   BookingResponse,
   BookingPagination,

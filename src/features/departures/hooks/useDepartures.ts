@@ -18,22 +18,17 @@ export const departureKeys = {
     [...departureKeys.details(), departureId] as const,
 };
 
-function isValidPackageId(packageId?: string): boolean {
-  return Boolean(
-    packageId && /^[a-fA-F0-9]{24}$/.test(packageId),
-  );
+function isValidObjectId(id?: string): boolean {
+  return Boolean(id && /^[a-fA-F0-9]{24}$/.test(id));
 }
 
-export function useDepartures(
-  filters: DepartureFilters = {},
-) {
-  const hasValidPackageId = isValidPackageId(filters.packageId);
+export function useDepartures(filters: DepartureFilters = {}) {
+  const hasValidPackageId = isValidObjectId(filters.packageId);
 
   const query = useQuery({
     queryKey: departureKeys.list(filters),
 
-    queryFn: () =>
-      departureService.getDepartures(filters),
+    queryFn: () => departureService.getDepartures(filters),
 
     enabled: hasValidPackageId,
 
@@ -57,10 +52,9 @@ export function useDeparture(departureId: string) {
   const query = useQuery({
     queryKey: departureKeys.detail(departureId),
 
-    queryFn: () =>
-      departureService.getDepartureById(departureId),
+    queryFn: () => departureService.getDepartureById(departureId),
 
-    enabled: isValidPackageId(departureId),
+    enabled: isValidObjectId(departureId),
 
     staleTime: 1000 * 60 * 2,
   });

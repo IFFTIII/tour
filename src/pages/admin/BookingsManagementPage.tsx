@@ -18,6 +18,7 @@ import type {
 } from "../../features/bookings/types/booking.types";
 
 type StatusFilter = "all" | BookingStatus;
+type SortOrder = "asc" | "desc";
 
 interface UpdateBookingVariables {
   bookingId: string;
@@ -30,6 +31,8 @@ interface CancelBookingVariables {
   cancellationReason: string;
 }
 
+const PAGE_SIZE = 10;
+
 function BookingsManagementPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -38,39 +41,65 @@ function BookingsManagementPage() {
   const [statusFilter, setStatusFilter] =
     useState<StatusFilter>("all");
 
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+  const [departureStartDate, setDepartureStartDate] = useState("");
+  const [departureEndDate, setDepartureEndDate] = useState("");
+
+  const [sortOrder, setSortOrder] = useState<SortOrder>("desc");
+  const [page, setPage] = useState(1);
+
   const [rejectingBooking, setRejectingBooking] =
     useState<Booking | null>(null);
 
   const [cancellingBooking, setCancellingBooking] =
     useState<Booking | null>(null);
 
-  const [cancellationReason, setCancellationReason] =
-    useState("");
-
-  const [cancellationError, setCancellationError] =
-    useState("");
+  const [cancellationReason, setCancellationReason] = useState("");
+  const [cancellationError, setCancellationError] = useState("");
 
   const filters = useMemo<BookingFilters>(
     () => ({
       search: search.trim(),
       status: statusFilter === "all" ? "" : statusFilter,
-      startDate: "",
-      endDate: "",
+      startDate,
+      endDate,
+      departureStartDate,
+      departureEndDate,
+      page,
+      limit: PAGE_SIZE,
+      sortOrder,
     }),
-    [search, statusFilter]
+    [
+      search,
+      statusFilter,
+      startDate,
+      endDate,
+      departureStartDate,
+      departureEndDate,
+      page,
+      sortOrder,
+    ]
   );
 
   const {
-    data: bookings = [],
+    data: bookingResult,
     isLoading,
     isError,
     refetch,
-  } = useQuery<Booking[]>({
+  } = useQuery({
     queryKey: ["bookings", "list", filters],
     queryFn: () => bookingService.getBookings(filters),
     staleTime: 0,
     retry: 1,
   });
+
+  const bookings = bookingResult?.bookings ?? [];
+  const pagination = bookingResult?.pagination;
+
+  const totalBookings = pagination?.total ?? bookings.length;
+  const totalPages = Math.max(pagination?.totalPages ?? 0, 1);
+  const currentPage = pagination?.page ?? page;
 
   const invalidateBookingData = async () => {
     await Promise.all([
@@ -138,6 +167,12 @@ function BookingsManagementPage() {
     return String(booking.status).toLowerCase() === "pending";
   };
 
+  const isAffectedByDepartureCancellation = (
+    booking: Booking
+  ): boolean => {
+    return booking.departureCancellation?.required === true;
+  };
+
   const canCancelBooking = (booking: Booking): boolean => {
     return (
       booking.status === "pending" ||
@@ -164,6 +199,50 @@ function BookingsManagementPage() {
     }
   };
 
+  const getNotificationStatusLabel = (
+    status?: "pending" | "sent" | "failed"
+  ): string => {
+    switch (status) {
+      case "sent":
+        return "Sent";
+
+      case "failed":
+        return "Failed";
+
+      case "pending":
+      default:
+        return "Pending";
+    }
+  };
+
+  const getNotificationStatusClass = (
+    status?: "pending" | "sent" | "failed"
+  ): string => {
+    switch (status) {
+      case "sent":
+        return "bg-green-100 text-green-700";
+
+      case "failed":
+        return "bg-red-100 text-red-700";
+
+      case "pending":
+      default:
+        return "bg-amber-100 text-amber-700";
+    }
+  };
+
+  const formatDate = (date: string): string => {
+    if (!date) return "—";
+
+    const parsedDate = new Date(date);
+
+    if (Number.isNaN(parsedDate.getTime())) {
+      return "—";
+    }
+
+    return parsedDate.toLocaleDateString();
+  };
+
   const handleViewBooking = (booking: Booking) => {
     const bookingId = getBookingId(booking);
 
@@ -185,7 +264,13 @@ function BookingsManagementPage() {
       return;
     }
 
-    // Rejection must collect a reason before calling the API.
+    if (
+      status === "approved" &&
+      isAffectedByDepartureCancellation(booking)
+    ) {
+      return;
+    }
+
     if (status === "rejected") {
       setRejectingBooking(booking);
       return;
@@ -286,6 +371,17 @@ function BookingsManagementPage() {
     });
   };
 
+  const handleClearFilters = () => {
+    setSearch("");
+    setStatusFilter("all");
+    setStartDate("");
+    setEndDate("");
+    setDepartureStartDate("");
+    setDepartureEndDate("");
+    setSortOrder("desc");
+    setPage(1);
+  };
+
   if (isLoading) {
     return (
       <div className="space-y-6">
@@ -354,58 +450,184 @@ function BookingsManagementPage() {
         </div>
       )}
 
-      <div className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row">
-        <div className="flex-1">
-          <label
-            htmlFor="booking-search"
-            className="mb-2 block text-sm font-medium text-slate-700"
-          >
-            Search bookings
-          </label>
+      {/* Booking filters */}
+      <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-4">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <div>
+            <label
+              htmlFor="booking-search"
+              className="mb-2 block text-sm font-medium text-slate-700"
+            >
+              Search bookings
+            </label>
 
-          <input
-            id="booking-search"
-            type="search"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search by reference, customer name..."
-            className="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-          />
+            <input
+              id="booking-search"
+              type="search"
+              value={search}
+              onChange={(event) => {
+                setSearch(event.target.value);
+                setPage(1);
+              }}
+              placeholder="Reference, customer name, or email..."
+              className="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="booking-status"
+              className="mb-2 block text-sm font-medium text-slate-700"
+            >
+              Booking status
+            </label>
+
+            <select
+              id="booking-status"
+              value={statusFilter}
+              onChange={(event) => {
+                setStatusFilter(event.target.value as StatusFilter);
+                setPage(1);
+              }}
+              className="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            >
+              <option value="all">All bookings</option>
+              <option value="pending">Pending</option>
+              <option value="approved">Approved</option>
+              <option value="rejected">Rejected</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+          </div>
         </div>
 
-        <div className="w-full sm:w-52">
-          <label
-            htmlFor="booking-status"
-            className="mb-2 block text-sm font-medium text-slate-700"
-          >
-            Booking status
-          </label>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <label
+              htmlFor="booking-start-date"
+              className="mb-2 block text-sm font-medium text-slate-700"
+            >
+              Booking date from
+            </label>
 
-          <select
-            id="booking-status"
-            value={statusFilter}
-            onChange={(event) =>
-              setStatusFilter(event.target.value as StatusFilter)
-            }
-            className="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            <input
+              id="booking-start-date"
+              type="date"
+              value={startDate}
+              max={endDate || undefined}
+              onChange={(event) => {
+                setStartDate(event.target.value);
+                setPage(1);
+              }}
+              className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="booking-end-date"
+              className="mb-2 block text-sm font-medium text-slate-700"
+            >
+              Booking date to
+            </label>
+
+            <input
+              id="booking-end-date"
+              type="date"
+              value={endDate}
+              min={startDate || undefined}
+              onChange={(event) => {
+                setEndDate(event.target.value);
+                setPage(1);
+              }}
+              className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="departure-start-date"
+              className="mb-2 block text-sm font-medium text-slate-700"
+            >
+              Departure date from
+            </label>
+
+            <input
+              id="departure-start-date"
+              type="date"
+              value={departureStartDate}
+              max={departureEndDate || undefined}
+              onChange={(event) => {
+                setDepartureStartDate(event.target.value);
+                setPage(1);
+              }}
+              className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="departure-end-date"
+              className="mb-2 block text-sm font-medium text-slate-700"
+            >
+              Departure date to
+            </label>
+
+            <input
+              id="departure-end-date"
+              type="date"
+              value={departureEndDate}
+              min={departureStartDate || undefined}
+              onChange={(event) => {
+                setDepartureEndDate(event.target.value);
+                setPage(1);
+              }}
+              className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            />
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="w-full sm:w-52">
+            <label
+              htmlFor="booking-sort"
+              className="mb-2 block text-sm font-medium text-slate-700"
+            >
+              Sort by booking date
+            </label>
+
+            <select
+              id="booking-sort"
+              value={sortOrder}
+              onChange={(event) => {
+                setSortOrder(event.target.value as SortOrder);
+                setPage(1);
+              }}
+              className="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            >
+              <option value="desc">Newest first</option>
+              <option value="asc">Oldest first</option>
+            </select>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleClearFilters}
+            className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
           >
-            <option value="all">All bookings</option>
-            <option value="pending">Pending</option>
-            <option value="approved">Approved</option>
-            <option value="rejected">Rejected</option>
-            <option value="cancelled">Cancelled</option>
-          </select>
+            Clear filters
+          </button>
         </div>
       </div>
 
+      {/* Booking list */}
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+        <div className="flex flex-col gap-2 border-b border-slate-200 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
           <h2 className="font-semibold text-slate-900">
             Booking Requests
           </h2>
 
           <span className="text-sm text-slate-500">
-            {bookings.length} bookings
+            {totalBookings} total bookings
           </span>
         </div>
 
@@ -421,14 +643,22 @@ function BookingsManagementPage() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-250 text-left text-sm">
+            <table className="w-full min-w-275 text-left text-sm">
               <thead className="bg-slate-50 text-xs uppercase text-slate-500">
                 <tr>
                   <th className="px-5 py-4 font-semibold">Reference</th>
                   <th className="px-5 py-4 font-semibold">Customer</th>
                   <th className="px-5 py-4 font-semibold">Contact</th>
                   <th className="px-5 py-4 font-semibold">Travellers</th>
+                  <th className="px-5 py-4 font-semibold">Booking date</th>
+                  <th className="px-5 py-4 font-semibold">Departure</th>
                   <th className="px-5 py-4 font-semibold">Status</th>
+                  <th className="px-5 py-4 font-semibold">
+                    Departure handling
+                  </th>
+                  <th className="px-5 py-4 font-semibold">
+                    Customer notification
+                  </th>
                   <th className="px-5 py-4 text-right font-semibold">
                     Actions
                   </th>
@@ -449,15 +679,21 @@ function BookingsManagementPage() {
 
                   const isPending = isPendingBooking(booking);
                   const isCancellable = canCancelBooking(booking);
+                  const isAffected =
+                    isAffectedByDepartureCancellation(booking);
 
                   const isBusy =
                     statusMutation.isPending ||
                     cancelMutation.isPending;
 
+                  const cancellation = booking.departureCancellation;
+
                   return (
                     <tr
                       key={bookingId || booking.reference || index}
-                      className="transition hover:bg-slate-50"
+                      className={`transition hover:bg-slate-50 ${
+                        isAffected ? "bg-amber-50/40" : ""
+                      }`}
                     >
                       <td className="whitespace-nowrap px-5 py-4 font-medium text-slate-900">
                         {booking.reference}
@@ -481,6 +717,14 @@ function BookingsManagementPage() {
                         {booking.travellers}
                       </td>
 
+                      <td className="whitespace-nowrap px-5 py-4 text-slate-600">
+                        {formatDate(booking.createdAt)}
+                      </td>
+
+                      <td className="whitespace-nowrap px-5 py-4 text-slate-600">
+                        {formatDate(booking.departureDate)}
+                      </td>
+
                       <td className="px-5 py-4">
                         <span
                           className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold capitalize ${getStatusClass(
@@ -492,12 +736,70 @@ function BookingsManagementPage() {
                       </td>
 
                       <td className="px-5 py-4">
+                        {cancellation ? (
+                          <div className="space-y-1">
+                            <span
+                              className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
+                                cancellation.required
+                                  ? "bg-amber-100 text-amber-800"
+                                  : "bg-green-100 text-green-700"
+                              }`}
+                            >
+                              {cancellation.required
+                                ? "Handling required"
+                                : "Handled"}
+                            </span>
+
+                            {cancellation.reason && (
+                              <p
+                                className="max-w-48 truncate text-xs text-slate-500"
+                                title={cancellation.reason}
+                              >
+                                {cancellation.reason}
+                              </p>
+                            )}
+                          </div>
+                        ) : (
+                          <span className="text-xs text-slate-400">
+                            —
+                          </span>
+                        )}
+                      </td>
+
+                      <td className="px-5 py-4">
+                        {cancellation ? (
+                          <span
+                            className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${getNotificationStatusClass(
+                              cancellation.notificationStatus
+                            )}`}
+                          >
+                            {getNotificationStatusLabel(
+                              cancellation.notificationStatus
+                            )}
+                          </span>
+                        ) : (
+                          <span className="text-xs text-slate-400">
+                            —
+                          </span>
+                        )}
+                      </td>
+
+                      <td className="px-5 py-4">
                         <div className="flex items-center justify-end gap-2">
                           {isPending && (
                             <>
                               <button
                                 type="button"
-                                disabled={isBusy || !bookingId}
+                                disabled={
+                                  isBusy ||
+                                  !bookingId ||
+                                  isAffected
+                                }
+                                title={
+                                  isAffected
+                                    ? "Cannot approve: departure has been cancelled."
+                                    : undefined
+                                }
                                 onClick={() =>
                                   handleStatusUpdate(booking, "approved")
                                 }
@@ -552,6 +854,47 @@ function BookingsManagementPage() {
                 })}
               </tbody>
             </table>
+          </div>
+        )}
+
+        {/* Pagination */}
+        {totalBookings > 0 && (
+          <div className="flex flex-col gap-3 border-t border-slate-200 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-slate-500">
+              Showing page {currentPage} of {totalPages}
+              {" · "}
+              {totalBookings} bookings
+            </p>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={currentPage <= 1}
+                onClick={() =>
+                  setPage((previous) => Math.max(previous - 1, 1))
+                }
+                className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Previous
+              </button>
+
+              <span className="min-w-16 text-center text-sm font-medium text-slate-700">
+                {currentPage} / {totalPages}
+              </span>
+
+              <button
+                type="button"
+                disabled={currentPage >= totalPages}
+                onClick={() =>
+                  setPage((previous) =>
+                    Math.min(previous + 1, totalPages)
+                  )
+                }
+                className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Next
+              </button>
+            </div>
           </div>
         )}
       </div>

@@ -5,6 +5,7 @@ export interface BookingChartData {
   month: string;
   bookings: number;
   approved: number;
+  cancelled: number;
 }
 
 interface BookingChartProps {
@@ -18,9 +19,13 @@ function BookingChart({
 }: BookingChartProps) {
   const maxValue = Math.max(
     ...data.map((item) =>
-      Math.max(item.bookings, item.approved)
+      Math.max(
+        item.bookings,
+        item.approved,
+        item.cancelled,
+      ),
     ),
-    1
+    1,
   );
 
   if (loading) {
@@ -81,10 +86,17 @@ function BookingChart({
             Approved Bookings
           </span>
         </div>
+
+        <div className="flex items-center gap-2">
+          <span className="h-3 w-3 rounded-sm bg-rose-500" />
+          <span className="text-xs text-slate-600">
+            Cancelled Bookings
+          </span>
+        </div>
       </div>
 
-      <div className="flex h-64 gap-3">
-        <div className="flex flex-col justify-between pb-7 text-right text-xs text-slate-400">
+      <div className="flex h-64 min-w-0 gap-3 pb-7">
+        <div className="flex shrink-0 flex-col justify-between pb-0 text-right text-xs text-slate-400">
           <span>{maxValue}</span>
           <span>{Math.round(maxValue * 0.75)}</span>
           <span>{Math.round(maxValue * 0.5)}</span>
@@ -92,8 +104,8 @@ function BookingChart({
           <span>0</span>
         </div>
 
-        <div className="relative flex min-w-0 flex-1 items-end justify-around gap-2 border-b border-l border-slate-200 pb-0">
-          <div className="pointer-events-none absolute inset-0 flex flex-col justify-between pb-0">
+        <div className="relative flex min-w-0 flex-1 items-end justify-around gap-2 border-b border-l border-slate-200">
+          <div className="pointer-events-none absolute inset-0 flex flex-col justify-between">
             {[0, 1, 2, 3].map((line) => (
               <div
                 key={line}
@@ -123,6 +135,15 @@ function BookingChart({
                   style={{
                     height: `${(item.approved / maxValue) * 100}%`,
                     minHeight: item.approved > 0 ? "3px" : "0",
+                  }}
+                />
+
+                <div
+                  title={`${item.cancelled} cancelled bookings`}
+                  className="w-full max-w-5 rounded-t-md bg-rose-500 transition-all hover:bg-rose-600"
+                  style={{
+                    height: `${(item.cancelled / maxValue) * 100}%`,
+                    minHeight: item.cancelled > 0 ? "3px" : "0",
                   }}
                 />
               </div>

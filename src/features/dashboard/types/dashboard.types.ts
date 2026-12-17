@@ -9,11 +9,14 @@ export interface DashboardBookingStats {
   pending: number;
   approved: number;
   rejected: number;
+  cancelled: number;
 }
 
 export interface DashboardMonthlyBooking {
   month: string;
   total: number;
+  approved: number;
+  cancelled: number;
 }
 
 export interface DashboardRecentBooking {
@@ -24,7 +27,7 @@ export interface DashboardRecentBooking {
   travellers: number;
   totalPrice: number;
   currency: "PKR" | "USD" | "EUR";
-  status: "pending" | "approved" | "rejected";
+  status: "pending" | "approved" | "rejected" | "cancelled";
   createdAt: Date;
   packageId?: {
     _id: string;
