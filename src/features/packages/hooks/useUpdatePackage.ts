@@ -1,10 +1,8 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-
 import packageService from "../services/packageService";
-
-import type { PackageFormValues } from "../components/PackageForm";
+import type { PackageFormValues } from "../types/package.types";
 import { packageKeys } from "./usePackage";
 
 export interface UpdatePackageVariables {
@@ -16,10 +14,7 @@ function useUpdatePackage() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({
-      packageId,
-      values,
-    }: UpdatePackageVariables) =>
+    mutationFn: ({ packageId, values }: UpdatePackageVariables) =>
       packageService.updatePackage(packageId, values),
 
     onSuccess: async (updatedPackage) => {

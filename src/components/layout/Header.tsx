@@ -2,6 +2,8 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
+import { useAuthContext } from "../../context/AuthContext";
+
 interface HeaderUser {
   name: string;
 }
@@ -22,11 +24,24 @@ const navigationLinks = [
 
 function Header({
   activePath,
-  user = null,
   onLogin,
 }: HeaderProps) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const navigate = useNavigate();
+
+  const { user } = useAuthContext();
+
+  const isCustomer = user?.role === "customer";
+  const isAdminOrStaff =
+    user?.role === "admin" || user?.role === "staff";
+
+  const accountPath = isCustomer
+    ? "/my-bookings"
+    : "/admin";
+
+  const accountLabel = isCustomer
+    ? "My Bookings"
+    : "Admin Dashboard";
 
   const isActive = (path: string) => {
     if (path.includes("#")) {
@@ -37,7 +52,10 @@ function Header({
       return activePath === "/";
     }
 
-    return activePath === path || activePath.startsWith(`${path}/`);
+    return (
+      activePath === path ||
+      activePath.startsWith(`${path}/`)
+    );
   };
 
   const closeMobileMenu = () => {
@@ -59,10 +77,32 @@ function Header({
     navigate("/signup");
   };
 
+  const renderAccountLink = (mobile = false) => {
+    if (!user || (!isCustomer && !isAdminOrStaff)) {
+      return null;
+    }
+
+    return (
+      <Link
+        to={accountPath}
+        onClick={mobile ? closeMobileMenu : undefined}
+        aria-current={
+          isActive(accountPath) ? "page" : undefined
+        }
+        className={
+          mobile
+            ? "block rounded-xl bg-blue-600 px-4 py-3 text-center text-sm font-semibold text-white hover:bg-blue-700"
+            : "rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
+        }
+      >
+        {accountLabel}
+      </Link>
+    );
+  };
+
   return (
     <header className="sticky top-0 z-40 w-full border-b border-slate-200 bg-white/90 shadow-sm backdrop-blur-xl">
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-
         {/* Logo / Brand */}
         <Link
           to="/"
@@ -107,7 +147,9 @@ function Header({
             <Link
               key={link.path}
               to={link.path}
-              aria-current={isActive(link.path) ? "page" : undefined}
+              aria-current={
+                isActive(link.path) ? "page" : undefined
+              }
               className={`
                 rounded-lg px-3 py-2 text-sm font-medium
                 transition-colors duration-200
@@ -126,15 +168,9 @@ function Header({
         {/* Desktop Account Actions */}
         <div className="hidden items-center gap-3 lg:flex">
           {user ? (
-            <Link
-              to="/admin"
-              className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
-            >
-              {user.name}
-            </Link>
+            renderAccountLink()
           ) : (
             <>
-              {/* Signup Button */}
               <button
                 type="button"
                 onClick={handleSignup}
@@ -143,7 +179,6 @@ function Header({
                 Sign Up
               </button>
 
-              {/* Login Button */}
               <button
                 type="button"
                 onClick={handleLogin}
@@ -211,7 +246,9 @@ function Header({
                 key={link.path}
                 to={link.path}
                 onClick={closeMobileMenu}
-                aria-current={isActive(link.path) ? "page" : undefined}
+                aria-current={
+                  isActive(link.path) ? "page" : undefined
+                }
                 className={`
                   rounded-lg px-4 py-3 text-sm font-medium
                   transition-colors
@@ -229,16 +266,9 @@ function Header({
             {/* Mobile Account Actions */}
             <div className="mt-2 border-t border-slate-200 pt-3">
               {user ? (
-                <Link
-                  to="/admin"
-                  onClick={closeMobileMenu}
-                  className="block rounded-xl bg-blue-600 px-4 py-3 text-center text-sm font-semibold text-white hover:bg-blue-700"
-                >
-                  {user.name}
-                </Link>
+                renderAccountLink(true)
               ) : (
                 <div className="grid grid-cols-2 gap-3">
-                  {/* Signup */}
                   <button
                     type="button"
                     onClick={handleSignup}
@@ -247,7 +277,6 @@ function Header({
                     Sign Up
                   </button>
 
-                  {/* Login */}
                   <button
                     type="button"
                     onClick={handleLogin}

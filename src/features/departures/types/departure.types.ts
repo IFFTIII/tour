@@ -71,7 +71,14 @@ export interface UpdateDeparturePayload {
   values: Partial<Omit<CreateDeparturePayload, "packageId">>;
 }
 
-export interface UpdateDepartureStatusPayload {
-  departureId: string;
-  status: DepartureStatus;
-}
+export type UpdateDepartureStatusPayload =
+  | {
+      departureId: string;
+      status: "cancelled";
+      cancellationReason: string;
+    }
+  | {
+      departureId: string;
+      status: "scheduled" | "completed";
+      cancellationReason?: never;
+    };

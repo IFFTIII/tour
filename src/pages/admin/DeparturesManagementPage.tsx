@@ -22,6 +22,7 @@ import type {
   CreateDeparturePayload,
   Departure,
   DepartureStatus,
+  UpdateDepartureStatusPayload,
 } from "../../features/departures/types/departure.types";
 
 import type {
@@ -170,6 +171,15 @@ function DeparturesManagementPage() {
 
   const [formError, setFormError] = useState("");
 
+  const [cancellingDeparture, setCancellingDeparture] =
+    useState<Departure | null>(null);
+
+  const [cancellationReason, setCancellationReason] =
+    useState("");
+
+  const [cancellationError, setCancellationError] =
+    useState("");
+
   const departuresQuery = useQuery({
     queryKey: [...departureQueryKey, "admin"],
     queryFn: () =>
@@ -241,23 +251,30 @@ function DeparturesManagementPage() {
     },
   });
 
+  // Uses the discriminated status payload type.
   const statusMutation = useMutation({
-    mutationFn: ({
-      departureId,
-      status,
-    }: {
-      departureId: string;
-      status: DepartureStatus;
-    }) =>
-      departureService.updateDepartureStatus(
-        departureId,
-        status,
-      ),
+    mutationFn: (payload: UpdateDepartureStatusPayload) =>
+      departureService.updateDepartureStatus(payload),
 
     onSuccess: async () => {
       await queryClient.invalidateQueries({
         queryKey: departureQueryKey,
       });
+
+      setCancellingDeparture(null);
+      setCancellationReason("");
+      setCancellationError("");
+    },
+
+    onError: (error: unknown) => {
+      if (cancellingDeparture) {
+        setCancellationError(
+          getErrorMessage(
+            error,
+            "Unable to cancel departure.",
+          ),
+        );
+      }
     },
   });
 
@@ -332,9 +349,13 @@ function DeparturesManagementPage() {
       return;
     }
 
-    if (!Number.isInteger(capacity) || capacity < 1) {
+    if (
+      !Number.isInteger(capacity) ||
+      capacity < 1 ||
+      capacity > 10000
+    ) {
       setFormError(
-        "Capacity must be a whole number greater than zero.",
+        "Capacity must be a whole number between 1 and 10000.",
       );
       return;
     }
@@ -369,10 +390,76 @@ function DeparturesManagementPage() {
     }
   }
 
+  function openCancellationDialog(departure: Departure) {
+    if (
+      departure.status !== "scheduled" ||
+      statusMutation.isPending
+    ) {
+      return;
+    }
+
+    setCancellingDeparture(departure);
+    setCancellationReason("");
+    setCancellationError("");
+  }
+
+  function closeCancellationDialog() {
+    if (statusMutation.isPending) {
+      return;
+    }
+
+    setCancellingDeparture(null);
+    setCancellationReason("");
+    setCancellationError("");
+  }
+
+  function handleCancellationSubmit(
+    event: React.FormEvent<HTMLFormElement>,
+  ) {
+    event.preventDefault();
+
+    const reason = cancellationReason.trim();
+
+    if (reason.length < 5) {
+      setCancellationError(
+        "Please provide a cancellation reason of at least 5 characters.",
+      );
+      return;
+    }
+
+    if (reason.length > 1000) {
+      setCancellationError(
+        "Cancellation reason cannot exceed 1000 characters.",
+      );
+      return;
+    }
+
+    if (!cancellingDeparture) {
+      return;
+    }
+
+    setCancellationError("");
+
+    statusMutation.mutate({
+      departureId: cancellingDeparture.id,
+      status: "cancelled",
+      cancellationReason: reason,
+    });
+  }
+
   function handleStatusChange(
     departure: Departure,
     status: DepartureStatus,
   ) {
+    if (statusMutation.isPending) {
+      return;
+    }
+
+    if (status === "cancelled") {
+      openCancellationDialog(departure);
+      return;
+    }
+
     const confirmed = window.confirm(
       `Change this departure status to ${status}?`,
     );
@@ -412,7 +499,7 @@ function DeparturesManagementPage() {
         deleteMutation.error,
         "Unable to delete departure.",
       )
-    : statusMutation.isError
+    : statusMutation.isError && !cancellingDeparture
       ? getErrorMessage(
           statusMutation.error,
           "Unable to update departure status.",
@@ -642,6 +729,7 @@ function DeparturesManagementPage() {
                   id="departure-capacity"
                   type="number"
                   min="1"
+                  max="10000"
                   step="1"
                   value={form.capacity}
                   onChange={(event) =>
@@ -673,6 +761,7 @@ function DeparturesManagementPage() {
                   id="departure-notes"
                   rows={3}
                   value={form.notes}
+                  maxLength={1000}
                   onChange={(event) =>
                     setForm((previous) => ({
                       ...previous,
@@ -841,12 +930,10 @@ function DeparturesManagementPage() {
                               type="button"
                               title="Cancel departure"
                               onClick={() =>
-                                handleStatusChange(
-                                  departure,
-                                  "cancelled",
-                                )
+                                openCancellationDialog(departure)
                               }
-                              className="rounded-lg px-2 py-1.5 text-xs font-medium text-amber-700 hover:bg-amber-50"
+                              disabled={statusMutation.isPending}
+                              className="rounded-lg px-2 py-1.5 text-xs font-medium text-amber-700 hover:bg-amber-50 disabled:opacity-50"
                             >
                               Cancel
                             </button>
@@ -860,7 +947,8 @@ function DeparturesManagementPage() {
                                   "completed",
                                 )
                               }
-                              className="rounded-lg px-2 py-1.5 text-xs font-medium text-green-700 hover:bg-green-50"
+                              disabled={statusMutation.isPending}
+                              className="rounded-lg px-2 py-1.5 text-xs font-medium text-green-700 hover:bg-green-50 disabled:opacity-50"
                             >
                               Complete
                             </button>
@@ -885,6 +973,113 @@ function DeparturesManagementPage() {
           </div>
         )}
       </div>
+
+      {/* Cancellation dialog */}
+      {cancellingDeparture && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          role="presentation"
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="cancel-departure-title"
+            className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl"
+          >
+            <div className="mb-4 flex items-start justify-between gap-4">
+              <div>
+                <h2
+                  id="cancel-departure-title"
+                  className="text-lg font-semibold text-slate-900"
+                >
+                  Cancel Departure
+                </h2>
+
+                <p className="mt-1 text-sm text-slate-500">
+                  {getDeparturePackageName(cancellingDeparture)}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={closeCancellationDialog}
+                disabled={statusMutation.isPending}
+                className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 disabled:opacity-50"
+                aria-label="Close cancellation dialog"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <form
+              onSubmit={handleCancellationSubmit}
+              className="space-y-4"
+            >
+              <div>
+                <label
+                  htmlFor="departure-cancellation-reason"
+                  className="mb-2 block text-sm font-medium text-slate-700"
+                >
+                  Cancellation reason
+                </label>
+
+                <textarea
+                  id="departure-cancellation-reason"
+                  rows={4}
+                  minLength={5}
+                  maxLength={1000}
+                  required
+                  value={cancellationReason}
+                  disabled={statusMutation.isPending}
+                  onChange={(event) => {
+                    setCancellationReason(event.target.value);
+                    setCancellationError("");
+                  }}
+                  placeholder="Explain why this departure is being cancelled..."
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100"
+                />
+
+                <p className="mt-1 text-xs text-slate-500">
+                  Minimum 5 and maximum 1000 characters.
+                </p>
+              </div>
+
+              {cancellationError && (
+                <div
+                  role="alert"
+                  className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700"
+                >
+                  {cancellationError}
+                </div>
+              )}
+
+              <div className="flex justify-end gap-3">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={closeCancellationDialog}
+                  disabled={statusMutation.isPending}
+                >
+                  Keep Departure
+                </Button>
+
+                <Button
+                  type="submit"
+                  disabled={
+                    statusMutation.isPending ||
+                    cancellationReason.trim().length < 5 ||
+                    cancellationReason.trim().length > 1000
+                  }
+                >
+                  {statusMutation.isPending
+                    ? "Cancelling..."
+                    : "Confirm Cancellation"}
+                </Button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {operationError && (
         <div

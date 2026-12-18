@@ -33,6 +33,11 @@ const dashboardItems: SidebarItem[] = [
     icon: <span aria-hidden="true">▤</span>,
   },
   {
+    label: "Customer Management",
+    path: "/admin/customers",
+    icon: <span aria-hidden="true">♧</span>,
+  },
+  {
     label: "Staff Management",
     path: "/admin/staff",
     icon: <span aria-hidden="true">♙</span>,
@@ -45,6 +50,7 @@ const pageTitles: Record<string, string> = {
   "/admin/packages/new": "Create Package",
   "/admin/departures": "Departure Management",
   "/admin/bookings": "Bookings",
+  "/admin/customers": "Customer Management",
   "/admin/staff": "Staff Management",
 };
 
@@ -59,6 +65,10 @@ function getPageTitle(pathname: string): string {
 
   if (pathname.includes("/admin/bookings/")) {
     return "Booking Details";
+  }
+
+  if (pathname.includes("/admin/customers/")) {
+    return "Customer Booking History";
   }
 
   return "Dashboard";
@@ -83,7 +93,8 @@ function DashboardLayout() {
   const visibleItems = dashboardItems.filter((item) => {
     if (
       (item.path === "/admin/staff" ||
-        item.path === "/admin/departures") &&
+        item.path === "/admin/departures" ||
+        item.path === "/admin/customers") &&
       user?.role !== "admin"
     ) {
       return false;

@@ -19,12 +19,11 @@ export function useAuth() {
   const queryClient = useQueryClient();
 
   // Get the currently authenticated user.
-  const userQuery = useQuery<AuthUser, Error>({
+  const userQuery = useQuery<AuthUser | null, Error>({
     queryKey: AUTH_QUERY_KEY,
 
     queryFn: async (): Promise<AuthUser> => {
       const response = await authService.getCurrentUser();
-
       return response.data.user;
     },
 
@@ -43,11 +42,9 @@ export function useAuth() {
       authService.login(credentials),
 
     onSuccess: (response) => {
-      const authenticatedUser = response.data.user;
-
-      queryClient.setQueryData<AuthUser>(
+      queryClient.setQueryData<AuthUser | null>(
         AUTH_QUERY_KEY,
-        authenticatedUser
+        response.data.user
       );
     },
   });
@@ -57,40 +54,41 @@ export function useAuth() {
     mutationFn: () => authService.logout(),
 
     onSuccess: async () => {
+      // Cancel pending authentication requests.
       await queryClient.cancelQueries({
         queryKey: AUTH_QUERY_KEY,
       });
 
-      queryClient.setQueryData(AUTH_QUERY_KEY, null);
+      // Cancel all customer "my bookings" requests.
+      await queryClient.cancelQueries({
+        predicate: (query) =>
+          query.queryKey.includes("mine"),
+      });
 
+      // Clear the authenticated user from the cache.
+      queryClient.setQueryData<AuthUser | null>(
+        AUTH_QUERY_KEY,
+        null
+      );
+
+      // Remove cached customer booking queries.
       queryClient.removeQueries({
-        queryKey: AUTH_QUERY_KEY,
-        exact: true,
+        predicate: (query) =>
+          query.queryKey.includes("mine"),
       });
     },
   });
 
   return {
-    // Authenticated user.
     user: userQuery.data ?? null,
-
-    // Authentication status.
     isAuthenticated: Boolean(userQuery.data),
-
-    // Loading states.
     isLoading: userQuery.isPending,
     isLoggingIn: loginMutation.isPending,
     isLoggingOut: logoutMutation.isPending,
-
-    // Authentication actions.
     login: loginMutation.mutateAsync,
     logout: logoutMutation.mutateAsync,
-
-    // Errors.
     loginError: loginMutation.error,
     authError: userQuery.error,
-
-    // Refresh authenticated user.
     refetchUser: userQuery.refetch,
   };
 }

@@ -20,6 +20,8 @@ import {
   X,
   UserPlus,
   RefreshCw,
+  Pencil,
+  KeyRound,
 } from "lucide-react";
 
 import axios from "axios";
@@ -29,6 +31,8 @@ import TextInput from "../../components/ui/TextInput";
 import apiClient from "../../services/apiClient";
 
 type StaffStatus = "active" | "inactive" | "suspended";
+
+type ModalMode = "create" | "edit" | "reset" | null;
 
 interface StaffMember {
   id: string;
@@ -68,7 +72,7 @@ const emptyForm: StaffFormValues = {
 const getErrorMessage = (error: unknown): string => {
   if (axios.isAxiosError(error)) {
     const responseData = error.response?.data as
-      | { message?: string; errors?: unknown }
+      | { message?: string }
       | undefined;
 
     if (responseData?.message) {
@@ -103,20 +107,25 @@ const normalizeStaff = (value: unknown): StaffMember[] => {
       (item): item is Record<string, unknown> =>
         typeof item === "object" && item !== null
     )
-    .map((item) => ({
-      id: String(item.id ?? item._id ?? ""),
-      name: String(item.name ?? ""),
-      email: String(item.email ?? ""),
-      role: "staff" as const,
-      status: (
-        ["active", "inactive", "suspended"].includes(
-          String(item.status)
-        )
-          ? item.status
-          : "active"
-      ) as StaffStatus,
-      createdAt: String(item.createdAt ?? ""),
-    }))
+    .map((item) => {
+      const rawStatus = String(item.status);
+
+      const status: StaffStatus =
+        rawStatus === "active" ||
+        rawStatus === "inactive" ||
+        rawStatus === "suspended"
+          ? rawStatus
+          : "inactive";
+
+      return {
+        id: String(item.id ?? item._id ?? ""),
+        name: String(item.name ?? ""),
+        email: String(item.email ?? ""),
+        role: "staff" as const,
+        status,
+        createdAt: String(item.createdAt ?? ""),
+      };
+    })
     .filter((member) => member.id && member.email);
 };
 
@@ -128,7 +137,10 @@ function StaffManagementPage() {
     "all" | StaffStatus
   >("all");
 
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [modalMode, setModalMode] = useState<ModalMode>(null);
+  const [selectedStaff, setSelectedStaff] =
+    useState<StaffMember | null>(null);
+
   const [formValues, setFormValues] =
     useState<StaffFormValues>(emptyForm);
 
@@ -138,13 +150,14 @@ function StaffManagementPage() {
 
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
   const [updatingStaffId, setUpdatingStaffId] =
     useState<string | null>(null);
 
   const [visibleMenu, setVisibleMenu] =
     useState<string | null>(null);
 
-  // Load actual staff records from the backend.
+  // Load staff records.
   const fetchStaff = useCallback(async () => {
     setIsLoading(true);
     setPageError("");
@@ -161,13 +174,9 @@ function StaffManagementPage() {
 
       const result = response.data.data;
 
-      let records: unknown;
-
-      if (Array.isArray(result)) {
-        records = result;
-      } else {
-        records = result.users ?? result.items ?? [];
-      }
+      const records = Array.isArray(result)
+        ? result
+        : result?.users ?? result?.items ?? [];
 
       setStaff(normalizeStaff(records));
     } catch (error: unknown) {
@@ -195,7 +204,7 @@ function StaffManagementPage() {
   // Search and filter.
   const filteredStaff = useMemo(() => {
     return staff.filter((member) => {
-      const searchValue = search.toLowerCase();
+      const searchValue = search.toLowerCase().trim();
 
       const matchesSearch =
         member.name.toLowerCase().includes(searchValue) ||
@@ -209,7 +218,6 @@ function StaffManagementPage() {
     });
   }, [staff, search, statusFilter]);
 
-  // Update form fields.
   const handleChange = (
     field: keyof StaffFormValues,
     value: string
@@ -222,30 +230,67 @@ function StaffManagementPage() {
     setFormError("");
   };
 
-  // Create staff account through backend.
-  const handleCreateStaff = async (
-    event: FormEvent<HTMLFormElement>
-  ) => {
-    event.preventDefault();
-
+  const openCreateModal = () => {
+    setSelectedStaff(null);
+    setFormValues(emptyForm);
     setFormError("");
-    setSuccessMessage("");
+    setModalMode("create");
+  };
 
+  const openEditModal = (member: StaffMember) => {
+    setSelectedStaff(member);
+    setFormValues({
+      ...emptyForm,
+      name: member.name,
+      email: member.email,
+    });
+    setFormError("");
+    setVisibleMenu(null);
+    setModalMode("edit");
+  };
+
+  const openResetModal = (member: StaffMember) => {
+    setSelectedStaff(member);
+    setFormValues(emptyForm);
+    setFormError("");
+    setVisibleMenu(null);
+    setModalMode("reset");
+  };
+
+  const closeModal = () => {
+    if (isSubmitting) return;
+
+    setModalMode(null);
+    setSelectedStaff(null);
+    setFormValues(emptyForm);
+    setFormError("");
+  };
+
+  // Validate profile fields.
+  const validateProfile = (): boolean => {
     const name = formValues.name.trim();
     const email = formValues.email.trim().toLowerCase();
 
-    if (name.length < 3) {
+    if (name.length < 3 || name.length > 50) {
       setFormError(
-        "Name must contain at least 3 characters."
+        "Name must contain between 3 and 50 characters."
       );
-      return;
+      return false;
     }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (
+      email.length > 254 ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+    ) {
       setFormError("Please enter a valid email address.");
-      return;
+      return false;
     }
 
+    return true;
+  };
+
+  // Validate password fields.
+  const validatePassword = (): boolean => {
     if (
       formValues.password.length < 8 ||
       formValues.password.length > 72
@@ -253,11 +298,28 @@ function StaffManagementPage() {
       setFormError(
         "Password must contain between 8 and 72 characters."
       );
-      return;
+      return false;
     }
 
     if (formValues.password !== formValues.confirmPassword) {
       setFormError("Passwords do not match.");
+      return false;
+    }
+
+    return true;
+  };
+
+  // Create staff account.
+  const handleCreateStaff = async (
+    event: FormEvent<HTMLFormElement>
+  ) => {
+    event.preventDefault();
+
+    setFormError("");
+    setPageError("");
+    setSuccessMessage("");
+
+    if (!validateProfile() || !validatePassword()) {
       return;
     }
 
@@ -265,13 +327,14 @@ function StaffManagementPage() {
 
     try {
       await apiClient.post("/users/staff", {
-        name,
-        email,
+        name: formValues.name.trim(),
+        email: formValues.email.trim().toLowerCase(),
         password: formValues.password,
       });
 
+      setModalMode(null);
       setFormValues(emptyForm);
-      setIsModalOpen(false);
+
       setSuccessMessage(
         "Staff account created successfully."
       );
@@ -284,7 +347,86 @@ function StaffManagementPage() {
     }
   };
 
-  // Update staff status through backend.
+  // Edit staff profile.
+  const handleUpdateStaff = async (
+    event: FormEvent<HTMLFormElement>
+  ) => {
+    event.preventDefault();
+
+    if (!selectedStaff) return;
+
+    setFormError("");
+    setPageError("");
+    setSuccessMessage("");
+
+    if (!validateProfile()) return;
+
+    setIsSubmitting(true);
+
+    try {
+      await apiClient.patch(
+        `/users/${selectedStaff.id}`,
+        {
+          name: formValues.name.trim(),
+          email: formValues.email.trim().toLowerCase(),
+        }
+      );
+
+      setModalMode(null);
+      setSelectedStaff(null);
+      setFormValues(emptyForm);
+
+      setSuccessMessage(
+        "Staff profile updated successfully."
+      );
+
+      await fetchStaff();
+    } catch (error: unknown) {
+      setFormError(getErrorMessage(error));
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // Reset staff password.
+  const handleResetPassword = async (
+    event: FormEvent<HTMLFormElement>
+  ) => {
+    event.preventDefault();
+
+    if (!selectedStaff) return;
+
+    setFormError("");
+    setPageError("");
+    setSuccessMessage("");
+
+    if (!validatePassword()) return;
+
+    setIsSubmitting(true);
+
+    try {
+      await apiClient.patch(
+        `/users/${selectedStaff.id}/reset-password`,
+        {
+          password: formValues.password,
+        }
+      );
+
+      setModalMode(null);
+      setSelectedStaff(null);
+      setFormValues(emptyForm);
+
+      setSuccessMessage(
+        `Password reset successfully for ${selectedStaff.name}.`
+      );
+    } catch (error: unknown) {
+      setFormError(getErrorMessage(error));
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // Activate or deactivate staff.
   const handleToggleStatus = async (member: StaffMember) => {
     setUpdatingStaffId(member.id);
     setPageError("");
@@ -295,9 +437,12 @@ function StaffManagementPage() {
       member.status === "active" ? "inactive" : "active";
 
     try {
-      await apiClient.patch(`/users/${member.id}`, {
-        status: nextStatus,
-      });
+      await apiClient.patch(
+        `/users/${member.id}/status`,
+        {
+          status: nextStatus,
+        }
+      );
 
       setSuccessMessage(
         `Staff account ${nextStatus} successfully.`
@@ -311,23 +456,34 @@ function StaffManagementPage() {
     }
   };
 
-  const openCreateModal = () => {
-    setFormValues(emptyForm);
-    setFormError("");
-    setIsModalOpen(true);
-  };
+  const modalTitle =
+    modalMode === "create"
+      ? "Create Staff Account"
+      : modalMode === "edit"
+        ? "Edit Staff Profile"
+        : "Reset Staff Password";
 
-  const closeCreateModal = () => {
-    if (isSubmitting) return;
+  const modalDescription =
+    modalMode === "create"
+      ? "Add a new member to your team."
+      : modalMode === "edit"
+        ? "Update this staff member's information."
+        : "Set a new password for this staff account.";
 
-    setIsModalOpen(false);
-    setFormValues(emptyForm);
-    setFormError("");
+  const handleModalSubmit = (
+    event: FormEvent<HTMLFormElement>
+  ) => {
+    if (modalMode === "create") {
+      void handleCreateStaff(event);
+    } else if (modalMode === "edit") {
+      void handleUpdateStaff(event);
+    } else if (modalMode === "reset") {
+      void handleResetPassword(event);
+    }
   };
 
   return (
     <div className="min-h-screen space-y-7 bg-slate-50 p-4 sm:p-6 lg:p-8">
-
       {/* Page Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
@@ -418,8 +574,6 @@ function StaffManagementPage() {
 
       {/* Staff Directory */}
       <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-
-        {/* Directory Header */}
         <div className="flex flex-col justify-between gap-4 border-b border-slate-200 p-5 lg:flex-row lg:items-center">
           <div>
             <h2 className="text-lg font-bold text-slate-900">
@@ -479,7 +633,6 @@ function StaffManagementPage() {
           </div>
         </div>
 
-        {/* Staff Table */}
         {isLoading ? (
           <div className="px-6 py-16 text-center text-sm text-slate-500">
             Loading staff members...
@@ -598,7 +751,25 @@ function StaffManagementPage() {
                         </button>
 
                         {visibleMenu === member.id && (
-                          <div className="absolute right-0 top-full z-20 mt-1 w-48 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 text-left shadow-xl">
+                          <div className="absolute right-0 top-full z-20 mt-1 w-52 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 text-left shadow-xl">
+                            <button
+                              type="button"
+                              onClick={() => openEditModal(member)}
+                              className="flex w-full items-center gap-2 px-4 py-3 text-sm text-slate-700 transition hover:bg-slate-50"
+                            >
+                              <Pencil size={15} />
+                              Edit Profile
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => openResetModal(member)}
+                              className="flex w-full items-center gap-2 px-4 py-3 text-sm text-slate-700 transition hover:bg-slate-50"
+                            >
+                              <KeyRound size={15} />
+                              Reset Password
+                            </button>
+
                             <button
                               type="button"
                               onClick={() =>
@@ -638,7 +809,6 @@ function StaffManagementPage() {
           </div>
         )}
 
-        {/* Table Footer */}
         <div className="border-t border-slate-200 px-6 py-4">
           <p className="text-xs text-slate-500">
             Showing {filteredStaff.length} of {totalStaff} staff members
@@ -646,38 +816,49 @@ function StaffManagementPage() {
         </div>
       </section>
 
-      {/* Create Staff Modal */}
-      {isModalOpen && (
+      {/* Create / Edit / Reset Password Modal */}
+      {modalMode && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4 backdrop-blur-sm"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) {
-              closeCreateModal();
+              closeModal();
             }
           }}
         >
           <div className="my-auto w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl">
-
             <div className="flex items-center justify-between border-b border-slate-200 px-6 py-5">
               <div>
                 <div className="mb-1 flex items-center gap-2">
                   <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-100 text-blue-700">
-                    <UserPlus size={18} />
+                    {modalMode === "create" ? (
+                      <UserPlus size={18} />
+                    ) : modalMode === "edit" ? (
+                      <Pencil size={18} />
+                    ) : (
+                      <KeyRound size={18} />
+                    )}
                   </div>
 
                   <h2 className="text-lg font-bold text-slate-900">
-                    Create Staff Account
+                    {modalTitle}
                   </h2>
                 </div>
 
                 <p className="text-sm text-slate-500">
-                  Add a new member to your team.
+                  {modalDescription}
                 </p>
+
+                {selectedStaff && (
+                  <p className="mt-1 text-xs font-medium text-slate-600">
+                    {selectedStaff.name}
+                  </p>
+                )}
               </div>
 
               <button
                 type="button"
-                onClick={closeCreateModal}
+                onClick={closeModal}
                 disabled={isSubmitting}
                 className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
                 aria-label="Close modal"
@@ -687,69 +868,86 @@ function StaffManagementPage() {
             </div>
 
             <form
-              onSubmit={handleCreateStaff}
+              onSubmit={handleModalSubmit}
               className="space-y-5 p-6"
               noValidate
             >
-              <TextInput
-                label="Full Name"
-                name="name"
-                type="text"
-                value={formValues.name}
-                onChange={(value) => handleChange("name", value)}
-                placeholder="Enter staff full name"
-                required
-              />
+              {(modalMode === "create" || modalMode === "edit") && (
+                <>
+                  <TextInput
+                    label="Full Name"
+                    name="name"
+                    type="text"
+                    value={formValues.name}
+                    onChange={(value) => handleChange("name", value)}
+                    placeholder="Enter staff full name"
+                    required
+                  />
 
-              <TextInput
-                label="Email Address"
-                name="email"
-                type="email"
-                value={formValues.email}
-                onChange={(value) => handleChange("email", value)}
-                placeholder="staff@example.com"
-                required
-              />
+                  <TextInput
+                    label="Email Address"
+                    name="email"
+                    type="email"
+                    value={formValues.email}
+                    onChange={(value) => handleChange("email", value)}
+                    placeholder="staff@example.com"
+                    required
+                  />
+                </>
+              )}
 
-              <TextInput
-                label="Password"
-                name="password"
-                type="password"
-                value={formValues.password}
-                onChange={(value) => handleChange("password", value)}
-                placeholder="Minimum 8 characters"
-                required
-              />
+              {(modalMode === "create" || modalMode === "reset") && (
+                <>
+                  <TextInput
+                    label="Password"
+                    name="password"
+                    type="password"
+                    value={formValues.password}
+                    onChange={(value) => handleChange("password", value)}
+                    placeholder="Minimum 8 characters"
+                    required
+                  />
 
-              <TextInput
-                label="Confirm Password"
-                name="confirmPassword"
-                type="password"
-                value={formValues.confirmPassword}
-                onChange={(value) =>
-                  handleChange("confirmPassword", value)
-                }
-                placeholder="Confirm staff password"
-                required
-              />
+                  <TextInput
+                    label="Confirm Password"
+                    name="confirmPassword"
+                    type="password"
+                    value={formValues.confirmPassword}
+                    onChange={(value) =>
+                      handleChange("confirmPassword", value)
+                    }
+                    placeholder="Confirm password"
+                    required
+                  />
+                </>
+              )}
 
-              <div className="flex items-start gap-3 rounded-xl border border-blue-100 bg-blue-50 p-4">
-                <ShieldCheck
-                  size={19}
-                  className="mt-0.5 shrink-0 text-blue-700"
-                />
+              {modalMode === "create" && (
+                <div className="flex items-start gap-3 rounded-xl border border-blue-100 bg-blue-50 p-4">
+                  <ShieldCheck
+                    size={19}
+                    className="mt-0.5 shrink-0 text-blue-700"
+                  />
 
-                <div>
-                  <p className="text-sm font-semibold text-blue-900">
-                    Staff access
-                  </p>
+                  <div>
+                    <p className="text-sm font-semibold text-blue-900">
+                      Staff access
+                    </p>
 
-                  <p className="mt-1 text-xs leading-5 text-blue-800">
-                    This account will be assigned the Staff role.
-                    Administrator permissions cannot be assigned here.
-                  </p>
+                    <p className="mt-1 text-xs leading-5 text-blue-800">
+                      This account will be assigned the Staff role.
+                      Administrator permissions cannot be assigned here.
+                    </p>
+                  </div>
                 </div>
-              </div>
+              )}
+
+              {modalMode === "reset" && (
+                <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+                  The new password will replace the staff member's
+                  existing password.
+                </div>
+              )}
 
               {formError && (
                 <div
@@ -764,7 +962,7 @@ function StaffManagementPage() {
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={closeCreateModal}
+                  onClick={closeModal}
                   disabled={isSubmitting}
                 >
                   Cancel
@@ -775,10 +973,21 @@ function StaffManagementPage() {
                   disabled={isSubmitting}
                 >
                   <span className="inline-flex items-center gap-2">
-                    <UserPlus size={16} />
+                    {modalMode === "create" ? (
+                      <UserPlus size={16} />
+                    ) : modalMode === "edit" ? (
+                      <Pencil size={16} />
+                    ) : (
+                      <KeyRound size={16} />
+                    )}
+
                     {isSubmitting
-                      ? "Creating Account..."
-                      : "Create Staff"}
+                      ? "Please wait..."
+                      : modalMode === "create"
+                        ? "Create Staff"
+                        : modalMode === "edit"
+                          ? "Save Changes"
+                          : "Reset Password"}
                   </span>
                 </Button>
               </div>

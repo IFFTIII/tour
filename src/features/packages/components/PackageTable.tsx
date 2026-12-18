@@ -20,6 +20,7 @@ interface PackageTableProps {
   processingPackageId?: string | null;
   readOnly?: boolean;
   onEdit: (packageId: string) => void;
+  onActivate: (packageId: string) => void;
   onDeactivate: (packageId: string) => void;
 }
 
@@ -47,6 +48,7 @@ function PackageTable({
   processingPackageId = null,
   readOnly = false,
   onEdit,
+  onActivate,
   onDeactivate,
 }: PackageTableProps) {
   if (loading) {
@@ -146,6 +148,7 @@ function PackageTable({
                       isActive={tourPackage.isActive}
                       loading={processingPackageId === tourPackage.id}
                       onEdit={onEdit}
+                      onActivate={onActivate}
                       onDeactivate={onDeactivate}
                     />
                   </td>

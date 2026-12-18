@@ -8,7 +8,7 @@ import type {
   DepartureListResponse,
   DeparturePackage,
   CreateDeparturePayload,
-  DepartureStatus,
+  UpdateDepartureStatusPayload,
 } from "../types/departure.types";
 
 const API_URL = (
@@ -144,12 +144,34 @@ const departureService = {
   },
 
   async updateDepartureStatus(
-    departureId: string,
-    status: DepartureStatus,
+    payload: UpdateDepartureStatusPayload,
   ): Promise<Departure> {
+    const { departureId, ...statusPayload } = payload;
+
+    if (statusPayload.status === "cancelled") {
+      const reason = statusPayload.cancellationReason.trim();
+
+      if (reason.length < 5 || reason.length > 1000) {
+        throw new Error(
+          "Cancellation reason must be between 5 and 1000 characters.",
+        );
+      }
+
+      const response = await departureApi.patch<
+        DepartureApiResponse<RawDeparture>
+      >(`/${departureId}/status`, {
+        status: statusPayload.status,
+        cancellationReason: reason,
+      });
+
+      return normalizeDeparture(response.data.data);
+    }
+
     const response = await departureApi.patch<
       DepartureApiResponse<RawDeparture>
-    >(`/${departureId}/status`, { status });
+    >(`/${departureId}/status`, {
+      status: statusPayload.status,
+    });
 
     return normalizeDeparture(response.data.data);
   },

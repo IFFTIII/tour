@@ -1,10 +1,8 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-
 import packageService from "../services/packageService";
-
-import type { PackageFormValues } from "../components/PackageForm";
+import type { PackageFormValues } from "../types/package.types";
 import { packageKeys } from "./usePackage";
 
 function useCreatePackage() {

@@ -7,75 +7,56 @@ export type PackageImageValue = File | string | null;
 interface ImageUploaderProps {
   value: PackageImageValue;
   onChange: (value: PackageImageValue) => void;
-  maxSize: number;
-  acceptedTypes: string[];
   disabled?: boolean;
   error?: string;
 }
 
-function formatFileSize(bytes: number): string {
-  if (bytes < 1024 * 1024) {
-    return `${(bytes / 1024).toFixed(0)} KB`;
-  }
+function isValidImageUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
 
-  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
 }
 
 function ImageUploader({
   value,
   onChange,
-  maxSize,
-  acceptedTypes,
   disabled = false,
   error,
 }: ImageUploaderProps) {
   const [preview, setPreview] = useState<string | null>(null);
-  const [fileError, setFileError] = useState("");
+  const [previewError, setPreviewError] = useState(false);
 
   useEffect(() => {
-    if (value instanceof File) {
-      const objectUrl = URL.createObjectURL(value);
-      setPreview(objectUrl);
+    setPreviewError(false);
 
-      return () => URL.revokeObjectURL(objectUrl);
+    if (typeof value === "string" && isValidImageUrl(value)) {
+      setPreview(value);
+    } else {
+      setPreview(null);
     }
-
-    setPreview(value || null);
   }, [value]);
 
-  const handleFileChange = (
+  const handleUrlChange = (
     event: React.ChangeEvent<HTMLInputElement>
   ) => {
-    const file = event.target.files?.[0];
+    const url = event.target.value;
 
-    if (!file) return;
-
-    setFileError("");
-
-    if (!acceptedTypes.includes(file.type)) {
-      setFileError("Please select a supported image format.");
-      event.target.value = "";
-      return;
-    }
-
-    if (file.size > maxSize) {
-      setFileError(
-        `Image size must not exceed ${formatFileSize(maxSize)}.`
-      );
-      event.target.value = "";
-      return;
-    }
-
-    onChange(file);
-    event.target.value = "";
+    onChange(url.trim() || null);
   };
 
   const handleRemove = () => {
     onChange(null);
-    setFileError("");
+    setPreviewError(false);
   };
 
-  const accept = acceptedTypes.join(",");
+  const imageUrl = typeof value === "string" ? value : "";
+
+  const hasValidUrl =
+    imageUrl.length > 0 && isValidImageUrl(imageUrl);
 
   return (
     <div className="space-y-3">
@@ -85,84 +66,73 @@ function ImageUploader({
         </h3>
 
         <p className="mt-1 text-xs text-slate-500">
-          Upload a clear, high-quality image for your tour package.
+          Enter an image URL for your tour package. Use a publicly
+          accessible HTTP or HTTPS image address.
         </p>
       </div>
 
-      {preview ? (
-        <div className="relative max-w-md overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
-          <img
-            src={preview}
-            alt="Package preview"
-            className="h-56 w-full object-cover"
-          />
+      <div className="max-w-md space-y-2">
+        <label
+          htmlFor="package-image-url"
+          className="block text-sm font-medium text-slate-700"
+        >
+          Image URL
+        </label>
+
+        <input
+          id="package-image-url"
+          type="url"
+          value={imageUrl}
+          onChange={handleUrlChange}
+          disabled={disabled}
+          placeholder="https://example.com/package-image.jpg"
+          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-100"
+        />
+
+        {imageUrl && !hasValidUrl && (
+          <p className="text-xs text-red-600" role="alert">
+            Please enter a valid HTTP or HTTPS image URL.
+          </p>
+        )}
+      </div>
+
+      {preview && (
+        <div className="max-w-md overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+          {!previewError ? (
+            <img
+              src={preview}
+              alt="Package preview"
+              onError={() => setPreviewError(true)}
+              className="h-56 w-full object-cover"
+            />
+          ) : (
+            <div className="flex h-40 items-center justify-center p-4 text-center text-sm text-red-600">
+              Unable to load this image. Check that the URL is publicly
+              accessible and points to an image.
+            </div>
+          )}
 
           <div className="flex items-center justify-between gap-3 p-3">
             <span className="truncate text-xs text-slate-500">
-              {value instanceof File ? value.name : "Current package image"}
+              Package image preview
             </span>
 
-            <div className="flex shrink-0 gap-2">
-              <label
-                className={`cursor-pointer rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 ${
-                  disabled ? "pointer-events-none opacity-50" : ""
-                }`}
-              >
-                Replace
-                <input
-                  type="file"
-                  accept={accept}
-                  disabled={disabled}
-                  onChange={handleFileChange}
-                  className="sr-only"
-                />
-              </label>
-
-              <Button
-                type="button"
-                variant="danger"
-                size="sm"
-                disabled={disabled}
-                onClick={handleRemove}
-              >
-                Remove
-              </Button>
-            </div>
+            <Button
+              type="button"
+              variant="danger"
+              size="sm"
+              disabled={disabled}
+              onClick={handleRemove}
+            >
+              Remove
+            </Button>
           </div>
         </div>
-      ) : (
-        <label
-          className={`flex min-h-48 max-w-md cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-6 text-center transition hover:border-blue-400 hover:bg-blue-50 ${
-            disabled ? "pointer-events-none opacity-50" : ""
-          }`}
-        >
-          <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-blue-100 text-xl text-blue-600">
-            ↑
-          </span>
-
-          <span className="text-sm font-semibold text-slate-800">
-            Click to upload an image
-          </span>
-
-          <span className="mt-1 text-xs text-slate-500">
-            {acceptedTypes.map((type) => type.split("/")[1]).join(", ")}
-            {" · "}
-            Maximum {formatFileSize(maxSize)}
-          </span>
-
-          <input
-            type="file"
-            accept={accept}
-            disabled={disabled}
-            onChange={handleFileChange}
-            className="sr-only"
-          />
-        </label>
       )}
 
-      {(fileError || error) && (
+      {(error || previewError) && (
         <p className="text-sm text-red-600" role="alert">
-          {fileError || error}
+          {error || "The image could not be loaded."}
         </p>
       )}
     </div>

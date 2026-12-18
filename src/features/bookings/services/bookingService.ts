@@ -227,7 +227,41 @@ const buildBookingParams = (
   return params;
 };
 
+// Customer booking-history parameters.
+// Administrative filters are deliberately excluded.
+const buildMyBookingParams = (
+  filters: Pick<BookingFilters, "page" | "limit" | "sortOrder">
+): Record<string, string> => {
+  const params: Record<string, string> = {};
+
+  if (
+    typeof filters.page === "number" &&
+    Number.isInteger(filters.page) &&
+    filters.page > 0
+  ) {
+    params.page = String(filters.page);
+  }
+
+  if (
+    typeof filters.limit === "number" &&
+    Number.isInteger(filters.limit) &&
+    filters.limit > 0
+  ) {
+    params.limit = String(filters.limit);
+  }
+
+  if (
+    filters.sortOrder === "asc" ||
+    filters.sortOrder === "desc"
+  ) {
+    params.sortOrder = filters.sortOrder;
+  }
+
+  return params;
+};
+
 const bookingService = {
+  // Admin and staff: retrieve all bookings with filters and pagination.
   async getBookings(
     filters: BookingFilters
   ): Promise<BookingListResult> {
@@ -235,6 +269,35 @@ const bookingService = {
       ApiResponse<RawBooking[]>
     >("/", {
       params: buildBookingParams(filters),
+    });
+
+    const bookings = response.data.data.map(normalizeBooking);
+
+    const requestedPage = filters.page ?? 1;
+    const requestedLimit = filters.limit ?? (bookings.length || 1);
+
+    const pagination: BookingPagination =
+      response.data.pagination ?? {
+        page: requestedPage,
+        limit: requestedLimit,
+        total: bookings.length,
+        totalPages: bookings.length > 0 ? 1 : 0,
+      };
+
+    return {
+      bookings,
+      pagination,
+    };
+  },
+
+  // Authenticated users: retrieve only their own bookings.
+  async getMyBookings(
+    filters: Pick<BookingFilters, "page" | "limit" | "sortOrder"> = {}
+  ): Promise<BookingListResult> {
+    const response = await bookingApi.get<
+      ApiResponse<RawBooking[]>
+    >("/mine", {
+      params: buildMyBookingParams(filters),
     });
 
     const bookings = response.data.data.map(normalizeBooking);

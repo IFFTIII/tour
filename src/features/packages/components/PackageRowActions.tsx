@@ -6,6 +6,7 @@ interface PackageRowActionsProps {
   isActive: boolean;
   onEdit: (packageId: string) => void;
   onDeactivate: (packageId: string) => void;
+  onActivate: (packageId: string) => void;
   loading?: boolean;
 }
 
@@ -14,6 +15,7 @@ function PackageRowActions({
   isActive,
   onEdit,
   onDeactivate,
+  onActivate,
   loading = false,
 }: PackageRowActionsProps) {
   return (
@@ -28,7 +30,7 @@ function PackageRowActions({
         Edit
       </Button>
 
-      {isActive && (
+      {isActive ? (
         <Button
           type="button"
           variant="danger"
@@ -38,6 +40,17 @@ function PackageRowActions({
           onClick={() => onDeactivate(packageId)}
         >
           Deactivate
+        </Button>
+      ) : (
+        <Button
+          type="button"
+          variant="primary"
+          size="sm"
+          disabled={loading}
+          loading={loading}
+          onClick={() => onActivate(packageId)}
+        >
+          Activate
         </Button>
       )}
     </div>

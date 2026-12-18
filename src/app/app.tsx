@@ -11,6 +11,9 @@ import PackageDetailsPage from "../pages/public/PackageDetailsPage";
 import BookingPage from "../pages/public/BookingPage";
 import BookingSuccessPage from "../pages/public/BookingSuccessPage";
 
+// Customer pages
+import MyBookingsPage from "../pages/customer/MyBookingsPage";
+
 // Authentication pages
 import LoginPage from "../pages/auth/LoginPage";
 import SignupPage from "../pages/auth/SignupPage";
@@ -29,6 +32,7 @@ import BookingsManagementPage from "../pages/admin/BookingsManagementPage";
 import BookingDetailsPage from "../pages/admin/BookingDetailsPage";
 import StaffManagementPage from "../pages/admin/StaffManagementPage";
 import DeparturesManagementPage from "../pages/admin/DeparturesManagementPage";
+import CustomersManagementPage from "../pages/admin/CustomersManagementPage";
 
 // Authentication context
 import { useAuthContext } from "../context/AuthContext";
@@ -114,6 +118,16 @@ function App() {
           element={<BookingSuccessPage />}
         />
 
+        {/* Customer booking history */}
+        <Route
+          path="/my-bookings"
+          element={
+            <ProtectedRoute allowedRoles={["customer"]}>
+              <MyBookingsPage />
+            </ProtectedRoute>
+          }
+        />
+
         {/* Authentication routes */}
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
@@ -187,11 +201,22 @@ function App() {
             element={<BookingDetailsPage />}
           />
 
+          {/* Staff management */}
           <Route
             path="staff"
             element={
               <AdminOnly>
                 <StaffManagementPage />
+              </AdminOnly>
+            }
+          />
+
+          {/* Customer management */}
+          <Route
+            path="customers"
+            element={
+              <AdminOnly>
+                <CustomersManagementPage />
               </AdminOnly>
             }
           />

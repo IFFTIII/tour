@@ -11,10 +11,7 @@ import ItineraryEditor from "./ItineraryEditor";
 import InclusionsEditor from "./InclusionsEditor";
 import ExclusionsEditor from "./ExclusionsEditor";
 
-import type {
-  PackageFormValues,
-  PackageImageValue,
-} from "../types/package.types";
+import type { PackageFormValues } from "../types/package.types";
 
 export type { PackageFormValues };
 
@@ -53,7 +50,6 @@ function PackageForm({
 
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  // Update form values when editing an existing package.
   useEffect(() => {
     setFormValues({
       ...defaultValues,
@@ -85,27 +81,29 @@ function PackageForm({
     const newErrors: Record<string, string> = {};
 
     // Basic information
-    if (formValues.name.trim().length < 3) {
+    const name = formValues.name.trim();
+    const destination = formValues.destination.trim();
+    const shortSummary = formValues.shortSummary.trim();
+    const description = formValues.description.trim();
+
+    if (name.length < 3 || name.length > 150) {
       newErrors.name =
-        "Package name must contain at least 3 characters.";
+        "Package name must contain between 3 and 150 characters.";
     }
 
-    if (formValues.destination.trim().length < 2) {
+    if (destination.length < 2 || destination.length > 150) {
       newErrors.destination =
-        "Destination must contain at least 2 characters.";
+        "Destination must contain between 2 and 150 characters.";
     }
 
-    if (
-      formValues.shortSummary.trim().length < 10 ||
-      formValues.shortSummary.trim().length > 250
-    ) {
+    if (shortSummary.length < 10 || shortSummary.length > 300) {
       newErrors.shortSummary =
-        "Summary must contain between 10 and 250 characters.";
+        "Summary must contain between 10 and 300 characters.";
     }
 
-    if (formValues.description.trim().length < 20) {
+    if (description.length < 20 || description.length > 10000) {
       newErrors.description =
-        "Description must contain at least 20 characters.";
+        "Description must contain between 20 and 10,000 characters.";
     }
 
     // Pricing
@@ -156,29 +154,21 @@ function PackageForm({
     });
 
     // Inclusions
-    if (
-      formValues.inclusions.some(
-        (item) => !item.trim()
-      )
-    ) {
+    if (formValues.inclusions.some((item) => !item.trim())) {
       newErrors.inclusions =
         "Complete or remove empty inclusion items.";
     }
 
     // Exclusions
-    if (
-      formValues.exclusions.some(
-        (item) => !item.trim()
-      )
-    ) {
+    if (formValues.exclusions.some((item) => !item.trim())) {
       newErrors.exclusions =
         "Complete or remove empty exclusion items.";
     }
 
-    // Image
+    // Image URL
     if (formValues.image instanceof File) {
       newErrors.image =
-        "Image file uploads are not connected yet. Please use an image URL.";
+        "Image file uploads are not supported. Please use an image URL.";
     } else if (
       typeof formValues.image === "string" &&
       formValues.image.trim()
@@ -190,7 +180,8 @@ function PackageForm({
           imageUrl.protocol !== "http:" &&
           imageUrl.protocol !== "https:"
         ) {
-          newErrors.image = "Image must be a valid HTTP or HTTPS URL.";
+          newErrors.image =
+            "Image must be a valid HTTP or HTTPS URL.";
         }
       } catch {
         newErrors.image = "Please enter a valid image URL.";
@@ -396,20 +387,15 @@ function PackageForm({
         </h2>
 
         <ImageUploader
-          value={formValues.image as PackageImageValue}
+          value={formValues.image}
           onChange={(value) => updateField("image", value)}
+          disabled={loading}
           error={errors.image}
-          maxSize={5}
-          acceptedTypes={[
-            "image/jpeg",
-            "image/png",
-            "image/webp",
-          ]}
         />
 
         <p className="text-xs text-slate-500">
-          Currently, image URLs are supported. Direct image file
-          uploads require backend upload integration.
+          Enter a publicly accessible HTTP or HTTPS image URL.
+          Direct image file uploads are not currently supported.
         </p>
       </section>
 

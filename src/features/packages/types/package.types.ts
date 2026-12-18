@@ -50,9 +50,14 @@ export interface PackageFormValues {
 export interface PackageFilters {
   search?: string;
   destination?: string;
+  currency?: PackageCurrency;
+  minPrice?: number;
+  maxPrice?: number;
   isActive?: boolean;
   page?: number;
   limit?: number;
+  sortBy?: "createdAt" | "price" | "departureDate" | "name";
+  sortOrder?: "asc" | "desc";
 }
 
 export interface PackagePagination {

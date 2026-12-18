@@ -2,6 +2,7 @@
 import axios from "axios";
 
 import type {
+  DashboardDateFilters,
   DashboardOverview,
   DashboardResponse,
 } from "../types/dashboard.types";
@@ -18,8 +19,17 @@ const dashboardApi = axios.create({
 });
 
 const dashboardService = {
-  async getDashboardOverview(): Promise<DashboardOverview> {
-    const response = await dashboardApi.get<DashboardResponse>("/");
+  async getDashboardOverview(
+    filters?: DashboardDateFilters,
+  ): Promise<DashboardOverview> {
+    const response = await dashboardApi.get<DashboardResponse>("/", {
+      params: filters
+        ? {
+            startDate: filters.startDate,
+            endDate: filters.endDate,
+          }
+        : undefined,
+    });
 
     return response.data.data;
   },

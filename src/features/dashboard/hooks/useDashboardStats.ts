@@ -3,15 +3,24 @@ import { useQuery } from "@tanstack/react-query";
 
 import dashboardService from "../services/dashboardService";
 
+import type { DashboardDateFilters } from "../types/dashboard.types";
+
 export const dashboardKeys = {
   all: ["dashboard"] as const,
-  overview: () => [...dashboardKeys.all, "overview"] as const,
+
+  overview: (filters?: DashboardDateFilters) =>
+    [
+      ...dashboardKeys.all,
+      "overview",
+      filters?.startDate ?? null,
+      filters?.endDate ?? null,
+    ] as const,
 };
 
-export function useDashboardStats() {
+export function useDashboardStats(filters?: DashboardDateFilters) {
   const query = useQuery({
-    queryKey: dashboardKeys.overview(),
-    queryFn: dashboardService.getDashboardOverview,
+    queryKey: dashboardKeys.overview(filters),
+    queryFn: () => dashboardService.getDashboardOverview(filters),
     staleTime: 1000 * 60 * 2,
     retry: 1,
   });
@@ -27,7 +36,10 @@ export function useDashboardStats() {
           rejectedBookings: overview.bookings.rejected,
           cancelledBookings: overview.bookings.cancelled,
           activePackages: overview.activePackages,
-          totalRevenue: overview.approvedBookingRevenue,
+          totalDepartures: overview.totalDepartures,
+          totalCustomers: overview.totalCustomers,
+          customers: overview.customers,
+          financials: overview.financials,
         }
       : undefined,
 
@@ -35,9 +47,17 @@ export function useDashboardStats() {
       overview?.monthlyBookings.map((item) => ({
         month: item.month,
         bookings: item.total,
+        pending: item.pending,
         approved: item.approved,
+        rejected: item.rejected,
         cancelled: item.cancelled,
       })) ?? [],
+
+    recentBookings: overview?.recentBookings ?? [],
+    upcomingDepartures: overview?.upcomingDepartures ?? [],
+    topPackages: overview?.topPackages ?? [],
+
+    overview,
 
     isLoading: query.isPending,
     isStatsLoading: query.isPending,
