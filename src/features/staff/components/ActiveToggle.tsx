@@ -20,10 +20,10 @@ function ActiveToggle({
       }
       disabled={disabled}
       onClick={() => onChange(!isActive)}
-      className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border shadow-sm backdrop-blur-xl transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${
+      className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border shadow-sm backdrop-blur-xl transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#367F91] focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-[#78B5C0] dark:focus-visible:ring-offset-slate-900 disabled:cursor-not-allowed disabled:opacity-50 ${
         isActive
-          ? "border-green-400/30 bg-green-500/80 shadow-green-900/10"
-          : "border-white/70 bg-slate-300/70 shadow-slate-900/5"
+          ? "border-[#367F91]/40 bg-[#367F91] shadow-[#367F91]/20"
+          : "border-white/80 bg-[#DCE2E3]/80 shadow-[#14243D]/5 dark:border-slate-600 dark:bg-slate-700/80 dark:shadow-black/20"
       }`}
     >
       <span

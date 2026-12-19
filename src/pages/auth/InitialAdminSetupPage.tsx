@@ -1,6 +1,14 @@
-
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ChangeEvent } from "react";
 import { Link } from "react-router-dom";
+import {
+  ArrowLeft,
+  CheckCircle2,
+  KeyRound,
+  LockKeyhole,
+  ShieldCheck,
+  UserRound,
+} from "lucide-react";
+
 import authService from "../../features/auth/services/authService";
 
 interface SetupForm {
@@ -24,9 +32,7 @@ function InitialAdminSetupPage() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  const handleChange = (
-    event: React.ChangeEvent<HTMLInputElement>
-  ) => {
+  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = event.target;
 
     setForm((previous) => ({
@@ -79,10 +85,10 @@ function InitialAdminSetupPage() {
         setupSecret: form.setupSecret,
       });
 
-      setSuccess("Administrator account created. Redirecting to the dashboard...");
+      setSuccess(
+        "Administrator account created. Redirecting to the dashboard..."
+      );
 
-      // Reload the application so AuthProvider can read the new
-      // authentication cookie and load the administrator account.
       window.location.assign("/admin");
     } catch (err: unknown) {
       const apiError = err as {
@@ -102,187 +108,226 @@ function InitialAdminSetupPage() {
     }
   };
 
+  const inputClass =
+    "w-full rounded-xl border border-slate-200 bg-[#FAFCFC] px-4 py-3.5 text-sm text-[#14243D] outline-none transition placeholder:text-slate-400 focus:border-[#367F91] focus:ring-4 focus:ring-[#367F91]/10 disabled:cursor-not-allowed disabled:bg-slate-100";
+
+  const labelClass =
+    "mb-2 block text-sm font-semibold text-[#14243D]";
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-10">
-      <div className="w-full max-w-md">
-        <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-600 text-2xl font-bold text-white shadow-lg shadow-blue-600/20">
-            T
-          </div>
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#F4F7F7] px-4 py-10">
+      <div className="pointer-events-none absolute -left-40 -top-40 h-md w-md rounded-full bg-[#78B5C0]/20 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-40 -right-32 h-md w-md rounded-full bg-[#367F91]/10 blur-3xl" />
 
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Initial Administrator Setup
-          </h1>
+      <div className="relative w-full max-w-xl">
+        <div className="mb-7 text-center">
+          <Link to="/" className="inline-flex items-center gap-3">
+            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#14243D] text-xl font-black text-white shadow-lg shadow-[#14243D]/20">
+              T
+            </span>
 
-          <p className="mt-2 text-sm leading-6 text-slate-600">
-            Create the first administrator account for your TourFlow
-            management portal.
-          </p>
+            <span className="text-2xl font-bold tracking-tight text-[#14243D]">
+              Tour<span className="text-[#367F91]">Flow</span>
+            </span>
+          </Link>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-200/50 sm:p-8">
-          {error && (
-            <div
-              role="alert"
-              aria-live="assertive"
-              className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
-            >
-              {error}
-            </div>
-          )}
-
-          {success && (
-            <div
-              role="status"
-              className="mb-5 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700"
-            >
-              {success}
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <div>
-              <label
-                htmlFor="name"
-                className="mb-2 block text-sm font-medium text-slate-700"
-              >
-                Full Name
-              </label>
-
-              <input
-                id="name"
-                name="name"
-                type="text"
-                autoComplete="name"
-                required
-                minLength={3}
-                maxLength={50}
-                value={form.name}
-                onChange={handleChange}
-                placeholder="Enter administrator name"
-                disabled={loading}
-                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 disabled:cursor-not-allowed disabled:bg-slate-100"
-              />
+        <section className="overflow-hidden rounded-3xl border border-white/80 bg-white/90 shadow-xl shadow-[#14243D]/8 backdrop-blur-xl">
+          <div className="bg-linear-to-br from-[#14243D] via-[#1D4055] to-[#367F91] px-7 py-8 text-white sm:px-9">
+            <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-white/20 bg-white/10 text-[#B8E0E5]">
+              <ShieldCheck size={29} />
             </div>
 
-            <div>
-              <label
-                htmlFor="email"
-                className="mb-2 block text-sm font-medium text-slate-700"
-              >
-                Email Address
-              </label>
+            <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-[#B8E0E5]">
+              Secure account initialization
+            </p>
 
-              <input
-                id="email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                required
-                value={form.email}
-                onChange={handleChange}
-                placeholder="admin@example.com"
-                disabled={loading}
-                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 disabled:cursor-not-allowed disabled:bg-slate-100"
-              />
-            </div>
+            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+              Initial Administrator Setup
+            </h1>
 
-            <div>
-              <label
-                htmlFor="password"
-                className="mb-2 block text-sm font-medium text-slate-700"
-              >
-                Password
-              </label>
-
-              <input
-                id="password"
-                name="password"
-                type="password"
-                autoComplete="new-password"
-                required
-                minLength={8}
-                maxLength={72}
-                value={form.password}
-                onChange={handleChange}
-                placeholder="Create a strong password"
-                disabled={loading}
-                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 disabled:cursor-not-allowed disabled:bg-slate-100"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="confirmPassword"
-                className="mb-2 block text-sm font-medium text-slate-700"
-              >
-                Confirm Password
-              </label>
-
-              <input
-                id="confirmPassword"
-                name="confirmPassword"
-                type="password"
-                autoComplete="new-password"
-                required
-                value={form.confirmPassword}
-                onChange={handleChange}
-                placeholder="Confirm your password"
-                disabled={loading}
-                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 disabled:cursor-not-allowed disabled:bg-slate-100"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="setupSecret"
-                className="mb-2 block text-sm font-medium text-slate-700"
-              >
-                Private Admin Setup Key
-              </label>
-
-              <input
-                id="setupSecret"
-                name="setupSecret"
-                type="password"
-                autoComplete="off"
-                required
-                value={form.setupSecret}
-                onChange={handleChange}
-                placeholder="Enter your private setup key"
-                disabled={loading}
-                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 disabled:cursor-not-allowed disabled:bg-slate-100"
-              />
-
-              <p className="mt-2 text-xs leading-5 text-slate-500">
-                This key must match the private key configured on your backend.
-              </p>
-            </div>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="flex w-full items-center justify-center rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-500/20 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {loading ? "Creating Administrator..." : "Create Administrator"}
-            </button>
-          </form>
-
-          <div className="mt-6 border-t border-slate-100 pt-5 text-center">
-            <Link
-              to="/login"
-              className="text-sm font-medium text-blue-600 transition hover:text-blue-700"
-            >
-              Back to Login
-            </Link>
+            <p className="mt-3 max-w-md text-sm leading-7 text-white/75">
+              Create the first administrator account for your TourFlow
+              management portal.
+            </p>
           </div>
-        </div>
 
-        <p className="mt-6 text-center text-xs text-slate-500">
+          <div className="p-6 sm:p-9">
+            {error && (
+              <div
+                role="alert"
+                aria-live="assertive"
+                className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm leading-6 text-red-700"
+              >
+                {error}
+              </div>
+            )}
+
+            {success && (
+              <div
+                role="status"
+                className="mb-5 flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm leading-6 text-emerald-700"
+              >
+                <CheckCircle2 size={19} className="mt-0.5 shrink-0" />
+                {success}
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="space-y-5">
+              <div>
+                <label htmlFor="name" className={labelClass}>
+                  Full Name
+                </label>
+                <div className="relative">
+                  <UserRound
+                    size={18}
+                    className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+                  />
+                  <input
+                    id="name"
+                    name="name"
+                    type="text"
+                    autoComplete="name"
+                    required
+                    minLength={3}
+                    maxLength={50}
+                    value={form.name}
+                    onChange={handleChange}
+                    placeholder="Enter administrator name"
+                    disabled={loading}
+                    className={`${inputClass} pl-11`}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="email" className={labelClass}>
+                  Email Address
+                </label>
+                <div className="relative">
+                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
+                    @
+                  </span>
+                  <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    required
+                    value={form.email}
+                    onChange={handleChange}
+                    placeholder="admin@example.com"
+                    disabled={loading}
+                    className={`${inputClass} pl-11`}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="password" className={labelClass}>
+                  Password
+                </label>
+                <div className="relative">
+                  <LockKeyhole
+                    size={18}
+                    className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+                  />
+                  <input
+                    id="password"
+                    name="password"
+                    type="password"
+                    autoComplete="new-password"
+                    required
+                    minLength={8}
+                    maxLength={72}
+                    value={form.password}
+                    onChange={handleChange}
+                    placeholder="Create a strong password"
+                    disabled={loading}
+                    className={`${inputClass} pl-11`}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="confirmPassword" className={labelClass}>
+                  Confirm Password
+                </label>
+                <div className="relative">
+                  <LockKeyhole
+                    size={18}
+                    className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+                  />
+                  <input
+                    id="confirmPassword"
+                    name="confirmPassword"
+                    type="password"
+                    autoComplete="new-password"
+                    required
+                    value={form.confirmPassword}
+                    onChange={handleChange}
+                    placeholder="Confirm your password"
+                    disabled={loading}
+                    className={`${inputClass} pl-11`}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="setupSecret" className={labelClass}>
+                  Private Admin Setup Key
+                </label>
+                <div className="relative">
+                  <KeyRound
+                    size={18}
+                    className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+                  />
+                  <input
+                    id="setupSecret"
+                    name="setupSecret"
+                    type="password"
+                    autoComplete="off"
+                    required
+                    value={form.setupSecret}
+                    onChange={handleChange}
+                    placeholder="Enter your private setup key"
+                    disabled={loading}
+                    className={`${inputClass} pl-11`}
+                  />
+                </div>
+
+                <p className="mt-2 text-xs leading-5 text-slate-500">
+                  This key must match the private key configured on your
+                  backend. Never share it publicly.
+                </p>
+              </div>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#367F91] px-4 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#367F91]/20 transition hover:bg-[#2D6D7D] focus:outline-none focus:ring-4 focus:ring-[#367F91]/20 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {loading ? "Creating Administrator..." : "Create Administrator"}
+              </button>
+            </form>
+
+            <div className="mt-7 border-t border-slate-100 pt-6 text-center">
+              <Link
+                to="/login"
+                className="inline-flex items-center gap-2 text-sm font-semibold text-[#367F91] transition hover:text-[#14243D]"
+              >
+                <ArrowLeft size={16} />
+                Back to Login
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        <p className="mt-6 text-center text-xs text-slate-400">
           TourFlow Administration Portal
         </p>
       </div>
-    </div>
+    </main>
   );
 }
 

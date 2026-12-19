@@ -6,7 +6,6 @@ import EmptyState from "../../components/feedback/EmptyState";
 import ErrorState from "../../components/feedback/ErrorState";
 import AdminPageHeader from "../../layouts/AdminPageHeader";
 
-
 import BookingTable from "../../features/bookings/components/BookingTable";
 import BookingFilters from "../../features/bookings/components/BookingFilters";
 import StatusTabs from "../../features/bookings/components/StatusTabs";
@@ -40,7 +39,6 @@ function BookingsPage() {
 
   const bookingList = bookings ?? [];
 
-  // Calculate booking statistics.
   const counts = useMemo(() => {
     return {
       total: bookingList.length,
@@ -59,7 +57,6 @@ function BookingsPage() {
     };
   }, [bookingList]);
 
-  // Handle booking status tabs.
   const handleStatusChange = (status: StatusFilter) => {
     setFilters((previous) => ({
       ...previous,
@@ -67,7 +64,6 @@ function BookingsPage() {
     }));
   };
 
-  // Reset all filters.
   const handleReset = () => {
     setFilters({
       search: "",
@@ -77,7 +73,6 @@ function BookingsPage() {
     });
   };
 
-  // Handle API errors.
   if (isError) {
     return (
       <div className="space-y-6">
@@ -103,55 +98,62 @@ function BookingsPage() {
 
   return (
     <div className="space-y-6">
-      {/* Page Header */}
       <AdminPageHeader
         title="Booking Management"
         description="Review and manage customer booking requests."
       />
 
       {/* Booking Status Tabs */}
-      <StatusTabs
-        activeStatus={filters.status || "All"}
-        counts={counts}
-        onChange={handleStatusChange}
-      />
+      <div className="relative overflow-hidden rounded-2xl border border-white/70 bg-white/50 p-3 shadow-lg shadow-[#14243D]/5 backdrop-blur-2xl dark:border-white/10 dark:bg-[#172A40]/70 dark:shadow-black/20">
+        <StatusTabs
+          activeStatus={filters.status || "All"}
+          counts={counts}
+          onChange={handleStatusChange}
+        />
+      </div>
 
       {/* Search and Filters */}
-      <BookingFilters
-        filters={filters}
-        onChange={setFilters}
-        onReset={handleReset}
-      />
+      <div className="relative overflow-hidden rounded-2xl border border-white/70 bg-white/50 p-3 shadow-lg shadow-[#14243D]/5 backdrop-blur-2xl dark:border-white/10 dark:bg-[#172A40]/70 dark:shadow-black/20">
+        <BookingFilters
+          filters={filters}
+          onChange={setFilters}
+          onReset={handleReset}
+        />
+      </div>
 
       {/* Loading and Booking Results */}
       {isLoading ? (
-        <div className="relative overflow-hidden rounded-2xl border border-white/70 bg-white/45 p-12 text-center shadow-lg shadow-slate-900/5 backdrop-blur-2xl">
+        <div className="relative overflow-hidden rounded-3xl border border-white/70 bg-white/50 p-12 text-center shadow-xl shadow-[#14243D]/5 backdrop-blur-2xl dark:border-white/10 dark:bg-[#172A40]/70 dark:shadow-black/20">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-blue-400/10 blur-3xl"
+            className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-[#78B5C0]/15 blur-3xl"
           />
 
           <div className="relative z-10">
-            <div className="mx-auto h-9 w-9 animate-spin rounded-full border-4 border-white/70 border-t-blue-600" />
+            <div className="mx-auto h-9 w-9 animate-spin rounded-full border-4 border-[#D6E0E7] border-t-[#367F91] dark:border-white/10 dark:border-t-[#78B5C0]" />
 
-            <p className="mt-4 text-sm font-medium text-slate-600">
+            <p className="mt-4 text-sm font-semibold text-[#53616A] dark:text-slate-300">
               Loading booking records...
             </p>
           </div>
         </div>
       ) : bookingList.length === 0 ? (
-        <EmptyState
-          title="No bookings found"
-          description="No bookings match your current search or filters."
-        />
+        <div className="relative overflow-hidden rounded-3xl border border-white/70 bg-white/50 p-4 shadow-xl shadow-[#14243D]/5 backdrop-blur-2xl dark:border-white/10 dark:bg-[#172A40]/70 dark:shadow-black/20">
+          <EmptyState
+            title="No bookings found"
+            description="No bookings match your current search or filters."
+          />
+        </div>
       ) : (
-        <BookingTable
-          bookings={bookingList}
-          loading={isLoading}
-          onView={(booking) => {
-            navigate(`/admin/bookings/${booking.id}`);
-          }}
-        />
+        <div className="relative overflow-hidden rounded-3xl border border-white/70 bg-white/50 p-3 shadow-xl shadow-[#14243D]/5 backdrop-blur-2xl dark:border-white/10 dark:bg-[#172A40]/70 dark:shadow-black/20">
+          <BookingTable
+            bookings={bookingList}
+            loading={isLoading}
+            onView={(booking) => {
+              navigate(`/admin/bookings/${booking.id}`);
+            }}
+          />
+        </div>
       )}
     </div>
   );

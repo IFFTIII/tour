@@ -110,6 +110,7 @@ function Modal({
         p-4
         backdrop-blur-md
         animate-in fade-in duration-200
+        dark:bg-slate-950/75
       "
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) {
@@ -134,6 +135,9 @@ function Modal({
           outline-none
           animate-in zoom-in-95 duration-200
           sm:p-6
+          dark:border-slate-600/60
+          dark:bg-slate-900/90
+          dark:shadow-black/40
         "
       >
         {/* Ambient Background */}
@@ -143,19 +147,27 @@ function Modal({
             -right-20 -top-20
             h-48 w-48 rounded-full
             bg-blue-400/10 blur-3xl
+            dark:bg-[#367F91]/20
           "
           aria-hidden="true"
         />
 
         <div className="relative z-10">
           {/* Modal Header */}
-          <div className="
-            mb-5 flex items-center justify-between
-            gap-4 border-b border-white/60 pb-4
-          ">
+          <div
+            className="
+              mb-5 flex items-center justify-between
+              gap-4 border-b border-white/60 pb-4
+              dark:border-slate-700/80
+            "
+          >
             <h2
               id={titleId}
-              className="text-lg font-bold text-slate-900 sm:text-xl"
+              className="
+                text-lg font-bold text-slate-900
+                sm:text-xl
+                dark:text-slate-100
+              "
             >
               {title}
             </h2>
@@ -177,6 +189,13 @@ function Modal({
                 focus-visible:outline-none
                 focus-visible:ring-2
                 focus-visible:ring-blue-500
+                dark:border-slate-600/70
+                dark:bg-slate-800/60
+                dark:text-slate-300
+                dark:hover:border-slate-500
+                dark:hover:bg-slate-700/80
+                dark:hover:text-white
+                dark:focus-visible:ring-[#78B5C0]
               "
             >
               <svg
@@ -194,7 +213,7 @@ function Modal({
           </div>
 
           {/* Modal Content */}
-          <div className="text-sm text-slate-600">
+          <div className="text-sm text-slate-600 dark:text-slate-300">
             {children}
           </div>
         </div>

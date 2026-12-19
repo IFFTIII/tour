@@ -1,6 +1,9 @@
 
 @import "tailwindcss";
 
+/* Enable class-based dark mode in Tailwind CSS v4 */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   font-family: "Montserrat", sans-serif;
   font-optical-sizing: auto;
@@ -25,9 +28,35 @@
   --tf-glass-strong: rgba(255, 255, 255, 0.76);
   --tf-glass-dark: rgba(20, 36, 61, 0.78);
 
+  --tf-glass-border: rgba(255, 255, 255, 0.62);
+
   --tf-glass-shadow:
     0 8px 32px rgba(20, 36, 61, 0.08),
     inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+/* Dark theme variables */
+.dark {
+  color-scheme: dark;
+
+  --tf-sapphire: #f1f5f9;
+  --tf-mountain: #263f59;
+  --tf-teal: #78b5c0;
+  --tf-pearl: #26384b;
+  --tf-ivory: #1b3049;
+  --tf-bronze: #c49a76;
+  --tf-muted: #aab8c5;
+  --tf-border: rgba(255, 255, 255, 0.1);
+
+  --tf-glass: rgba(27, 48, 73, 0.72);
+  --tf-glass-strong: rgba(27, 48, 73, 0.9);
+  --tf-glass-dark: rgba(10, 23, 39, 0.92);
+
+  --tf-glass-border: rgba(255, 255, 255, 0.1);
+
+  --tf-glass-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 * {
@@ -40,6 +69,10 @@ html {
   scroll-behavior: smooth;
   scrollbar-color: #367f91 #e2eaed;
   scrollbar-width: thin;
+}
+
+html.dark {
+  scrollbar-color: #367f91 #14243d;
 }
 
 body {
@@ -62,6 +95,28 @@ body {
       transparent 34%
     ),
     linear-gradient(135deg, #f3f6f6 0%, #e9f0f2 48%, #f7f6f1 100%);
+
+  background-attachment: fixed;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+
+.dark body {
+  color: var(--tf-sapphire);
+
+  background:
+    radial-gradient(
+      ellipse at 8% 5%,
+      rgba(54, 127, 145, 0.16),
+      transparent 36%
+    ),
+    radial-gradient(
+      ellipse at 92% 18%,
+      rgba(38, 63, 89, 0.32),
+      transparent 34%
+    ),
+    linear-gradient(135deg, #0c1726 0%, #14243d 50%, #101f32 100%);
 
   background-attachment: fixed;
 }
@@ -95,7 +150,7 @@ h3,
 h4,
 h5,
 h6 {
-  color: var(--tf-sapphire);
+  color: inherit;
   font-family: "Montserrat", sans-serif;
   font-weight: 700;
   line-height: 1.25;
@@ -115,10 +170,33 @@ a {
   background: #367f91;
 }
 
-:focus-visible {
-  outline: 2px solid #367f91;
-  outline-offset: 3px;
+/* Shared glass surfaces */
+
+.tf-glass {
+  border: 1px solid var(--tf-glass-border, var(--tf-border));
+  background: var(--tf-glass);
+  box-shadow: var(--tf-glass-shadow);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
 }
+
+.tf-glass-strong {
+  border: 1px solid var(--tf-glass-border);
+  background: var(--tf-glass-strong);
+  box-shadow: var(--tf-glass-shadow);
+  backdrop-filter: blur(26px) saturate(160%);
+  -webkit-backdrop-filter: blur(26px) saturate(160%);
+}
+
+.tf-glass-dark {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: var(--tf-glass-dark);
+  box-shadow: 0 12px 36px rgba(10, 24, 42, 0.2);
+  backdrop-filter: blur(24px) saturate(145%);
+  -webkit-backdrop-filter: blur(24px) saturate(145%);
+}
+
+/* Scrollbar */
 
 ::-webkit-scrollbar {
   width: 9px;
@@ -127,6 +205,10 @@ a {
 
 ::-webkit-scrollbar-track {
   background: rgba(220, 226, 227, 0.65);
+}
+
+.dark ::-webkit-scrollbar-track {
+  background: #14243d;
 }
 
 ::-webkit-scrollbar-thumb {
@@ -141,30 +223,11 @@ a {
   background-clip: padding-box;
 }
 
-/* Shared glass surfaces */
+/* Focus accessibility */
 
-.tf-glass {
-  border: 1px solid var(--tf-glass-border, var(--tf-border));
-  background: var(--tf-glass);
-  box-shadow: var(--tf-glass-shadow);
-  backdrop-filter: blur(22px) saturate(150%);
-  -webkit-backdrop-filter: blur(22px) saturate(150%);
-}
-
-.tf-glass-strong {
-  border: 1px solid rgba(255, 255, 255, 0.78);
-  background: var(--tf-glass-strong);
-  box-shadow: var(--tf-glass-shadow);
-  backdrop-filter: blur(26px) saturate(160%);
-  -webkit-backdrop-filter: blur(26px) saturate(160%);
-}
-
-.tf-glass-dark {
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: var(--tf-glass-dark);
-  box-shadow: 0 12px 36px rgba(10, 24, 42, 0.2);
-  backdrop-filter: blur(24px) saturate(145%);
-  -webkit-backdrop-filter: blur(24px) saturate(145%);
+:focus-visible {
+  outline: 2px solid #367f91;
+  outline-offset: 3px;
 }
 
 /* Reduced motion accessibility */
@@ -196,5 +259,17 @@ a {
 
   .tf-glass-dark {
     background: rgba(20, 36, 61, 0.96);
+  }
+
+  .dark .tf-glass {
+    background: #1b3049;
+  }
+
+  .dark .tf-glass-strong {
+    background: #1b3049;
+  }
+
+  .dark .tf-glass-dark {
+    background: #0a1727;
   }
 }

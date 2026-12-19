@@ -23,28 +23,26 @@ function PackageGrid({
   onOpen,
   onBook,
 }: PackageGridProps) {
-  // Loading state
   if (loading) {
     return (
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
         {Array.from({ length: 6 }).map((_, index) => (
           <div
             key={`package-skeleton-${index}`}
-            className="relative overflow-hidden rounded-2xl border border-white/70 bg-white/45 shadow-lg shadow-slate-900/5 backdrop-blur-2xl"
+            className="relative overflow-hidden rounded-3xl border border-white/70 bg-white/55 shadow-xl shadow-[#14243D]/5 backdrop-blur-2xl dark:border-white/10 dark:bg-[#172B3C]/70 dark:shadow-black/20"
           >
-            <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-blue-400/10 blur-3xl" />
+            <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-[#78B5C0]/15 blur-3xl" />
 
             <Skeleton
               variant="rectangular"
               className="aspect-video w-full"
             />
 
-            <div className="relative space-y-4 border-t border-white/50 p-5">
+            <div className="relative space-y-4 border-t border-white/60 p-5 dark:border-white/10">
               <Skeleton variant="text" className="h-3 w-1/3" />
               <Skeleton variant="text" className="h-6 w-3/4" />
               <Skeleton variant="text" className="h-4 w-full" />
               <Skeleton variant="text" className="h-4 w-1/2" />
-
               <Skeleton
                 variant="rectangular"
                 className="h-10 w-full rounded-xl"
@@ -56,21 +54,21 @@ function PackageGrid({
     );
   }
 
-  // Empty state
   if (packages.length === 0) {
     return (
       empty ?? (
-        <EmptyState
-          title="No tour packages found"
-          description="There are currently no tour packages available. Please check again later or try changing your search filters."
-        />
+        <div className="rounded-3xl border border-white/70 bg-white/55 p-6 shadow-xl shadow-[#14243D]/5 backdrop-blur-2xl dark:border-white/10 dark:bg-[#172B3C]/75 dark:shadow-black/20">
+          <EmptyState
+            title="No tour packages found"
+            description="There are currently no tour packages available. Please check again later or try changing your search filters."
+          />
+        </div>
       )
     );
   }
 
-  // Packages grid
   return (
-    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
       {packages.map((tourPackage) => (
         <TourPackageCard
           key={tourPackage.id}

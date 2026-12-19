@@ -71,8 +71,8 @@ function RejectBookingDialog({
       onCancel={handleCancel}
     >
       <div className="space-y-2">
-        <div className="rounded-xl border border-red-400/20 bg-red-500/5 p-3">
-          <p className="text-sm leading-5 text-red-700">
+        <div className="rounded-xl border border-red-400/20 bg-red-500/5 p-3 dark:border-red-400/25 dark:bg-red-400/10">
+          <p className="text-sm leading-5 text-red-700 dark:text-red-300">
             This action will reject the booking request. Please provide a
             clear reason so the customer understands the decision.
           </p>
@@ -91,13 +91,15 @@ function RejectBookingDialog({
         />
 
         <div className="flex items-center justify-between gap-3">
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-500 dark:text-slate-400">
             Maximum 500 characters.
           </p>
 
           <p
             className={`text-xs font-medium ${
-              reason.length > 500 ? "text-red-600" : "text-slate-500"
+              reason.length > 500
+                ? "text-red-600 dark:text-red-400"
+                : "text-slate-500 dark:text-slate-400"
             }`}
           >
             {reason.length}/500

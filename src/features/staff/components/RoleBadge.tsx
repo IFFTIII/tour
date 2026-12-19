@@ -8,9 +8,9 @@ interface RoleBadgeProps {
 function RoleBadge({ role }: RoleBadgeProps) {
   const styles: Record<StaffRole, string> = {
     admin:
-      "border-purple-400/25 bg-purple-400/10 text-purple-700",
+      "border-[#A77E5A]/35 bg-[#A77E5A]/10 text-[#805B3D]",
     staff:
-      "border-blue-400/25 bg-blue-400/10 text-blue-700",
+      "border-[#367F91]/30 bg-[#367F91]/10 text-[#263F59]",
   };
 
   return (
@@ -20,7 +20,7 @@ function RoleBadge({ role }: RoleBadgeProps) {
       <span
         aria-hidden="true"
         className={`h-1.5 w-1.5 rounded-full ${
-          role === "admin" ? "bg-purple-500" : "bg-blue-500"
+          role === "admin" ? "bg-[#A77E5A]" : "bg-[#367F91]"
         }`}
       />
 

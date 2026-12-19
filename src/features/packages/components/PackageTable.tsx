@@ -53,30 +53,40 @@ function PackageTable({
   onDeactivate,
   onDelete,
 }: PackageTableProps) {
-  if (loading) {
-    return (
-      <div className="relative overflow-hidden rounded-2xl border border-white/70 bg-white/45 shadow-lg shadow-slate-900/5 backdrop-blur-2xl">
-        <div className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-blue-400/10 blur-3xl" />
+  return (
+    <section className="relative isolate overflow-hidden rounded-[22px] border border-white/85 bg-white/65 shadow-[0_12px_40px_rgba(20,36,61,0.07)] backdrop-blur-2xl transition-all duration-300 dark:border-white/10 dark:bg-[#172B3C]/80 dark:shadow-[0_12px_40px_rgba(0,0,0,0.2)]">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[#78B5C0]/15 blur-3xl dark:bg-[#367F91]/15"
+      />
 
-        <div className="relative space-y-4 p-6">
+      <div className="relative z-10 border-b border-white/80 px-6 py-5 dark:border-white/10 sm:px-7">
+        <h2 className="text-xl font-extrabold tracking-tight text-[#14243D] dark:text-slate-100">
+          All Tour Packages
+        </h2>
+
+        <p className="mt-2 text-sm text-[#53616A] dark:text-slate-400">
+          Manage the tour packages available for your customers.
+        </p>
+      </div>
+
+      {loading ? (
+        <div className="relative z-10">
           {[1, 2, 3, 4].map((item) => (
             <div
               key={item}
-              className="h-12 animate-pulse rounded-xl border border-white/50 bg-white/30"
-            />
+              className="flex h-22 animate-pulse items-center gap-6 border-b border-[#DCE2E3]/70 px-6 last:border-b-0 dark:border-white/10"
+            >
+              <div className="h-4 w-32 rounded-md bg-[#DCE7EC]/70 dark:bg-slate-600/40" />
+              <div className="h-4 w-24 rounded-md bg-[#DCE7EC]/70 dark:bg-slate-600/40" />
+              <div className="h-4 w-24 rounded-md bg-[#DCE7EC]/70 dark:bg-slate-600/40" />
+              <div className="h-4 w-16 rounded-md bg-[#DCE7EC]/70 dark:bg-slate-600/40" />
+            </div>
           ))}
         </div>
-      </div>
-    );
-  }
-
-  if (packages.length === 0) {
-    return (
-      <div className="relative overflow-hidden rounded-2xl border border-white/70 bg-white/45 px-6 py-12 text-center shadow-lg shadow-slate-900/5 backdrop-blur-2xl">
-        <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-blue-400/10 blur-3xl" />
-
-        <div className="relative">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-blue-400/20 bg-blue-400/10 text-blue-600">
+      ) : packages.length === 0 ? (
+        <div className="relative z-10 px-6 py-16 text-center">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-[#DCE2E3] bg-[#E9F1F2]/80 text-[#367F91] dark:border-white/10 dark:bg-[#367F91]/15 dark:text-[#78B5C0]">
             <svg
               xmlns="http://www.w3.org/2000/svg"
               className="h-7 w-7"
@@ -88,105 +98,123 @@ function PackageTable({
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                d="M3 7.5 12 3l9 4.5M3 7.5 12 12m-9-4.5V17l9 4m9-13.5L12 12m9-4.5V17l-9 4m0-9v9"
+                d="M3 7.5 12 3l9 4.5M3 7.5 12 12m-9-4.5v9L12 21m0-9 9-4.5M12 12v9m9-13.5v9L12 21"
               />
             </svg>
           </div>
 
-          <h3 className="mt-4 text-lg font-bold text-slate-900">
+          <h3 className="text-base font-extrabold text-[#14243D] dark:text-slate-100">
             No packages found
           </h3>
 
-          <p className="mt-2 text-sm text-slate-500">
+          <p className="mt-2 text-sm text-[#64747D] dark:text-slate-400">
             There are currently no packages to display.
           </p>
         </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="relative overflow-hidden rounded-2xl border border-white/70 bg-white/45 shadow-lg shadow-slate-900/5 transition-all duration-300 hover:shadow-xl hover:shadow-slate-900/10">
-      <div className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-blue-400/10 blur-3xl" />
-
-      <div className="relative overflow-x-auto">
-        <table className="w-full min-w-262.5 text-left text-sm">
-          <thead className="border-b border-white/60 bg-white/30 text-xs uppercase tracking-wide text-slate-500">
-            <tr>
-              <th className="px-5 py-4 font-semibold">Package</th>
-              <th className="px-5 py-4 font-semibold">Destination</th>
-              <th className="px-5 py-4 font-semibold">Departure</th>
-              <th className="px-5 py-4 font-semibold">Price</th>
-              <th className="px-5 py-4 font-semibold">Capacity</th>
-              <th className="px-5 py-4 font-semibold">Remaining Seats</th>
-              <th className="px-5 py-4 font-semibold">Status</th>
-
-              {!readOnly && (
-                <th className="px-5 py-4 text-right font-semibold">
-                  Actions
+      ) : (
+        <div className="relative z-10 overflow-x-auto">
+          <table className="w-full min-w-275 text-left text-sm">
+            <thead className="bg-[#E9F1F2]/75 dark:bg-[#20394D]/90">
+              <tr>
+                <th className="whitespace-nowrap px-6 py-5 text-xs font-extrabold uppercase tracking-wider text-[#64747D] dark:text-slate-400">
+                  Package
                 </th>
-              )}
-            </tr>
-          </thead>
 
-          <tbody className="divide-y divide-white/50">
-            {packages.map((tourPackage) => (
-              <tr
-                key={tourPackage.id}
-                className="transition-colors duration-200 hover:bg-white/40"
-              >
-                <td className="px-5 py-4 font-semibold text-slate-900">
-                  {tourPackage.name}
-                </td>
+                <th className="whitespace-nowrap px-6 py-5 text-xs font-extrabold uppercase tracking-wider text-[#64747D] dark:text-slate-400">
+                  Destination
+                </th>
 
-                <td className="px-5 py-4 text-slate-600">
-                  {tourPackage.destination}
-                </td>
+                <th className="whitespace-nowrap px-6 py-5 text-xs font-extrabold uppercase tracking-wider text-[#64747D] dark:text-slate-400">
+                  Departure
+                </th>
 
-                <td className="px-5 py-4 text-slate-600">
-                  {formatDate(tourPackage.departureDate)}
-                </td>
+                <th className="whitespace-nowrap px-6 py-5 text-xs font-extrabold uppercase tracking-wider text-[#64747D] dark:text-slate-400">
+                  Price
+                </th>
 
-                <td className="px-5 py-4 font-semibold text-slate-800">
-                  {formatPrice(
-                    tourPackage.price,
-                    tourPackage.currency
-                  )}
-                </td>
+                <th className="whitespace-nowrap px-6 py-5 text-xs font-extrabold uppercase tracking-wider text-[#64747D] dark:text-slate-400">
+                  Capacity
+                </th>
 
-                <td className="px-5 py-4 text-slate-600">
-                  {tourPackage.capacity}
-                </td>
+                <th className="whitespace-nowrap px-6 py-5 text-xs font-extrabold uppercase tracking-wider text-[#64747D] dark:text-slate-400">
+                  Remaining Seats
+                </th>
 
-                <td className="px-5 py-4 text-slate-600">
-                  {tourPackage.remainingSeats}
-                </td>
-
-                <td className="px-5 py-4">
-                  <Badge
-                    status={tourPackage.isActive ? "Active" : "Inactive"}
-                  />
-                </td>
+                <th className="whitespace-nowrap px-6 py-5 text-xs font-extrabold uppercase tracking-wider text-[#64747D] dark:text-slate-400">
+                  Status
+                </th>
 
                 {!readOnly && (
-                  <td className="px-5 py-4">
-                    <PackageRowActions
-                      packageId={tourPackage.id}
-                      isActive={tourPackage.isActive}
-                      loading={processingPackageId === tourPackage.id}
-                      onEdit={onEdit}
-                      onActivate={onActivate}
-                      onDeactivate={onDeactivate}
-                      onDelete={onDelete}
-                    />
-                  </td>
+                  <th className="whitespace-nowrap px-6 py-5 text-right text-xs font-extrabold uppercase tracking-wider text-[#64747D] dark:text-slate-400">
+                    Actions
+                  </th>
                 )}
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
+            </thead>
+
+            <tbody className="divide-y divide-[#DCE2E3]/75 dark:divide-white/10">
+              {packages.map((tourPackage) => (
+                <tr
+                  key={tourPackage.id}
+                  className="transition-colors duration-200 hover:bg-white/65 dark:hover:bg-[#20394D]/65"
+                >
+                  <td className="min-w-45 px-6 py-5">
+                    <span className="block font-extrabold text-[#14243D] dark:text-slate-100">
+                      {tourPackage.name}
+                    </span>
+                  </td>
+
+                  <td className="whitespace-nowrap px-6 py-5 text-[#53616A] dark:text-slate-300">
+                    {tourPackage.destination}
+                  </td>
+
+                  <td className="whitespace-nowrap px-6 py-5 text-[#53616A] dark:text-slate-300">
+                    {formatDate(tourPackage.departureDate)}
+                  </td>
+
+                  <td className="whitespace-nowrap px-6 py-5 font-bold text-[#263F59] dark:text-slate-200">
+                    {formatPrice(
+                      tourPackage.price,
+                      tourPackage.currency
+                    )}
+                  </td>
+
+                  <td className="px-6 py-5 font-semibold text-[#53616A] dark:text-slate-300">
+                    {tourPackage.capacity}
+                  </td>
+
+                  <td className="px-6 py-5 font-extrabold text-[#367F91] dark:text-[#78B5C0]">
+                    {tourPackage.remainingSeats}
+                  </td>
+
+                  <td className="px-6 py-5">
+                    <Badge
+                      status={tourPackage.isActive ? "Active" : "Inactive"}
+                    />
+                  </td>
+
+                  {!readOnly && (
+                    <td className="px-6 py-5">
+                      <PackageRowActions
+                        packageId={tourPackage.id}
+                        isActive={tourPackage.isActive}
+                        loading={
+                          processingPackageId === tourPackage.id
+                        }
+                        onEdit={onEdit}
+                        onActivate={onActivate}
+                        onDeactivate={onDeactivate}
+                        onDelete={onDelete}
+                      />
+                    </td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
   );
 }
 

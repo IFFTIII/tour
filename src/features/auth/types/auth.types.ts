@@ -6,7 +6,8 @@ export interface AuthUser {
   name: string;
   email: string;
   role: UserRole;
-  avatarUrl?: string;
+  phone?: string | null;
+  avatarUrl?: string | null;
 }
 
 export interface LoginCredentials {
@@ -21,6 +22,11 @@ export interface AdminSetupCredentials {
   setupSecret: string;
 }
 
+export interface UpdateProfilePayload {
+  name?: string;
+  phone?: string | null;
+}
+
 export interface AuthResponse {
   success: boolean;
   message: string;
@@ -31,6 +37,14 @@ export interface AuthResponse {
 
 export interface CurrentUserResponse {
   success: boolean;
+  data: {
+    user: AuthUser;
+  };
+}
+
+export interface ProfileResponse {
+  success: boolean;
+  message: string;
   data: {
     user: AuthUser;
   };

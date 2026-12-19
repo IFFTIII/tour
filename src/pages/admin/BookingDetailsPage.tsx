@@ -47,6 +47,20 @@ function getNotificationStatusLabel(
   }
 }
 
+function getNotificationStatusClass(
+  status?: "pending" | "sent" | "failed",
+): string {
+  switch (status) {
+    case "sent":
+      return "border-[#367F91]/30 bg-[#367F91]/10 text-[#245D6B] dark:border-[#78B5C0]/30 dark:bg-[#367F91]/20 dark:text-[#9BD4DE]";
+    case "failed":
+      return "border-red-300/60 bg-red-50/80 text-red-700 dark:border-red-400/25 dark:bg-red-950/40 dark:text-red-300";
+    case "pending":
+    default:
+      return "border-amber-300/60 bg-amber-50/80 text-amber-800 dark:border-amber-400/25 dark:bg-amber-950/40 dark:text-amber-300";
+  }
+}
+
 function BookingDetailsPage() {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
@@ -194,49 +208,88 @@ function BookingDetailsPage() {
     cancelMutation.reset();
   };
 
+  const panelClass =
+    "relative overflow-hidden rounded-3xl border border-white/70 bg-white/50 p-5 shadow-xl shadow-[#14243D]/5 backdrop-blur-2xl transition-colors duration-200 dark:border-white/10 dark:bg-slate-900/65 dark:shadow-black/20 sm:p-6";
+
+  const innerCardClass =
+    "rounded-2xl border border-white/75 bg-white/60 p-4 shadow-sm shadow-[#14243D]/5 backdrop-blur-xl dark:border-white/10 dark:bg-slate-800/60 dark:shadow-black/10";
+
+  const inputClass =
+    "w-full min-w-0 rounded-xl border border-white/75 bg-white/60 px-4 py-3 text-sm text-[#263F59] shadow-sm shadow-[#14243D]/5 outline-none backdrop-blur-xl transition placeholder:text-slate-400 hover:bg-white/80 focus:border-[#367F91]/60 focus:bg-white/90 focus:ring-4 focus:ring-[#367F91]/10 disabled:cursor-not-allowed disabled:bg-slate-100/60 dark:border-white/10 dark:bg-slate-800/80 dark:text-slate-100 dark:placeholder:text-slate-500 dark:hover:bg-slate-800 dark:focus:border-[#78B5C0] dark:focus:bg-slate-800 dark:focus:ring-[#78B5C0]/15 dark:disabled:bg-slate-900/70";
+
+  const sectionTitleClass =
+    "mt-2 text-lg font-bold text-[#14243D] dark:text-slate-100";
+
+  const sectionDescriptionClass =
+    "mt-1 text-sm text-[#53616A] dark:text-slate-400";
+
+  const infoLabelClass =
+    "text-xs font-bold uppercase tracking-wide text-[#53616A] dark:text-slate-400";
+
+  const infoValueClass =
+    "mt-2 text-sm leading-6 text-[#263F59] dark:text-slate-200";
+
+  const errorAlertClass =
+    "relative overflow-hidden rounded-2xl border border-red-300/40 bg-red-50/75 px-5 py-4 text-sm text-red-800 shadow-lg shadow-red-900/5 backdrop-blur-2xl dark:border-red-400/20 dark:bg-red-950/40 dark:text-red-300";
+
+  // Loading State
   if (isLoading) {
     return (
       <div className="space-y-6">
-        <Skeleton variant="rectangular" className="h-40" />
-        <Skeleton variant="card" className="h-72" />
-        <Skeleton variant="card" className="h-48" />
+        <AdminPageHeader
+          title="Booking Details"
+          description="Review booking information, customer details, and booking activity."
+        />
+
+        <Skeleton variant="rectangular" className="h-40 rounded-3xl" />
+        <Skeleton variant="card" className="h-72 rounded-3xl" />
+        <Skeleton variant="card" className="h-48 rounded-3xl" />
       </div>
     );
   }
 
+  // Error State
   if (isError || !booking) {
     return (
-      <ErrorState
-        title="Booking not found"
-        description="The booking could not be loaded. It may have been removed or the reference may be incorrect."
-        retry={() => {
-          void refetch();
-        }}
-      />
+      <div className="space-y-6">
+        <AdminPageHeader
+          title="Booking Details"
+          description="Review booking information, customer details, and booking activity."
+        />
+
+        <ErrorState
+          title="Booking not found"
+          description="The booking could not be loaded. It may have been removed or the reference may be incorrect."
+          retry={() => {
+            void refetch();
+          }}
+        />
+
+        <Button
+          variant="outline"
+          onClick={() => navigate("/admin/bookings")}
+        >
+          Back to Bookings
+        </Button>
+      </div>
     );
   }
-
-  const panelClass =
-    "rounded-2xl border border-white/70 bg-white/60 p-5 shadow-lg shadow-slate-900/5 backdrop-blur-2xl sm:p-6";
-
-  const innerCardClass =
-    "rounded-xl border border-white/70 bg-white/45 p-4 shadow-sm backdrop-blur-lg";
 
   return (
     <div className="relative space-y-6">
       {/* Ambient Background */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -left-16 top-20 -z-10 h-64 w-64 rounded-full bg-blue-400/10 blur-3xl"
+        className="pointer-events-none absolute -left-20 top-20 -z-10 h-72 w-72 rounded-full bg-[#78B5C0]/15 blur-3xl"
       />
 
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-16 top-80 -z-10 h-72 w-72 rounded-full bg-indigo-400/10 blur-3xl"
+        className="pointer-events-none absolute -right-20 top-96 -z-10 h-80 w-80 rounded-full bg-[#A77E5A]/10 blur-3xl"
       />
 
       {/* Page Header */}
-      <div className="flex flex-col gap-4">
+      <div className="space-y-5">
         <Button
           variant="outline"
           onClick={() => navigate("/admin/bookings")}
@@ -249,55 +302,66 @@ function BookingDetailsPage() {
           description="Review booking information, customer details, and booking activity."
         />
 
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <span className="inline-flex max-w-full break-all rounded-full border border-blue-200/70 bg-blue-50/70 px-3 py-1.5 text-xs font-semibold text-blue-800 backdrop-blur-lg">
-            Booking Reference: #{booking.reference}
-          </span>
+        {/* Reference and Actions */}
+        <div className="relative overflow-hidden rounded-3xl border border-white/70 bg-white/50 p-4 shadow-lg shadow-[#14243D]/5 backdrop-blur-2xl dark:border-white/10 dark:bg-slate-900/65 dark:shadow-black/20 sm:p-5">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full bg-[#78B5C0]/15 blur-3xl"
+          />
 
-          <div className="flex flex-wrap items-center gap-3">
-            <ReviewActions
-              status={booking.status}
-              loading={isUpdating || cancelMutation.isPending}
-              approvalDisabled={isAffectedByDepartureCancellation}
-              approvalDisabledReason={
-                isAffectedByDepartureCancellation
-                  ? "This booking cannot be approved because its departure has been cancelled."
-                  : undefined
-              }
-              onApprove={handleApprove}
-              onReject={() => setRejectDialogOpen(true)}
-            />
+          <div className="relative z-10 flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+            <div className="min-w-0">
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#53616A] dark:text-slate-400">
+                Booking Reference
+              </p>
 
-            {canCancelBooking && (
-              <Button
-                variant="outline"
-                disabled={isUpdating || cancelMutation.isPending}
-                onClick={() => {
-                  setCancellationReason("");
-                  setCancellationError("");
-                  cancelMutation.reset();
-                  setCancelDialogOpen(true);
-                }}
-              >
-                Cancel Booking
-              </Button>
-            )}
+              <span className="mt-2 inline-flex max-w-full break-all rounded-xl border border-[#367F91]/20 bg-[#367F91]/10 px-4 py-2 text-sm font-bold tracking-wide text-[#245D6B] dark:border-[#78B5C0]/25 dark:bg-[#367F91]/20 dark:text-[#9BD4DE]">
+                #{booking.reference}
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <ReviewActions
+                status={booking.status}
+                loading={isUpdating || cancelMutation.isPending}
+                approvalDisabled={isAffectedByDepartureCancellation}
+                approvalDisabledReason={
+                  isAffectedByDepartureCancellation
+                    ? "This booking cannot be approved because its departure has been cancelled."
+                    : undefined
+                }
+                onApprove={handleApprove}
+                onReject={() => setRejectDialogOpen(true)}
+              />
+
+              {canCancelBooking && (
+                <Button
+                  variant="outline"
+                  disabled={isUpdating || cancelMutation.isPending}
+                  onClick={() => {
+                    setCancellationReason("");
+                    setCancellationError("");
+                    cancelMutation.reset();
+                    setCancelDialogOpen(true);
+                  }}
+                >
+                  Cancel Booking
+                </Button>
+              )}
+            </div>
           </div>
         </div>
       </div>
 
       {/* Status Update Error */}
       {isStatusUpdateError && (
-        <div
-          role="alert"
-          className="relative overflow-hidden rounded-2xl border border-red-200/70 bg-red-50/70 px-5 py-4 text-sm text-red-700 shadow-lg shadow-red-900/5 backdrop-blur-2xl"
-        >
+        <div role="alert" className={errorAlertClass}>
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-red-300/15 blur-2xl"
           />
 
-          <p className="relative z-10">
+          <p className="relative z-10 font-medium">
             {statusUpdateError instanceof Error
               ? statusUpdateError.message
               : "Unable to update this booking. Please try again."}
@@ -307,16 +371,13 @@ function BookingDetailsPage() {
 
       {/* Cancellation Error */}
       {cancelMutation.isError && (
-        <div
-          role="alert"
-          className="relative overflow-hidden rounded-2xl border border-red-200/70 bg-red-50/70 px-5 py-4 text-sm text-red-700 shadow-lg shadow-red-900/5 backdrop-blur-2xl"
-        >
+        <div role="alert" className={errorAlertClass}>
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-red-300/15 blur-2xl"
           />
 
-          <p className="relative z-10">
+          <p className="relative z-10 font-medium">
             {cancelMutation.error instanceof Error
               ? cancelMutation.error.message
               : "Unable to cancel this booking. Please try again."}
@@ -328,7 +389,7 @@ function BookingDetailsPage() {
       {departureCancellation && (
         <section
           aria-labelledby="departure-cancellation-heading"
-          className="relative overflow-hidden rounded-2xl border border-amber-200/70 bg-amber-50/65 p-5 shadow-lg shadow-amber-900/5 backdrop-blur-2xl sm:p-6"
+          className="relative overflow-hidden rounded-3xl border border-amber-300/40 bg-amber-50/65 p-5 shadow-xl shadow-amber-900/5 backdrop-blur-2xl dark:border-amber-400/20 dark:bg-amber-950/35 dark:shadow-black/10 sm:p-6"
         >
           <div
             aria-hidden="true"
@@ -338,26 +399,30 @@ function BookingDetailsPage() {
           <div className="relative z-10">
             <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
               <div>
+                <p className="text-xs font-bold uppercase tracking-[0.15em] text-amber-700 dark:text-amber-400">
+                  Departure alert
+                </p>
+
                 <h2
                   id="departure-cancellation-heading"
-                  className="text-lg font-semibold text-amber-900"
+                  className="mt-2 text-lg font-bold text-amber-950 dark:text-amber-100"
                 >
                   Departure Cancellation
                 </h2>
 
-                <p className="mt-1 text-sm leading-6 text-amber-800">
+                <p className="mt-2 max-w-3xl text-sm leading-6 text-amber-900/80 dark:text-amber-200/80">
                   This booking was affected by a departure cancellation.
                   The booking status remains{" "}
-                  <span className="font-semibold">{booking.status}</span>;
+                  <span className="font-bold">{booking.status}</span>;
                   it has not been automatically cancelled.
                 </p>
               </div>
 
               <span
-                className={`inline-flex w-fit rounded-full border px-3 py-1 text-xs font-semibold ${
+                className={`inline-flex w-fit shrink-0 rounded-full border px-3 py-1.5 text-xs font-bold ${
                   departureCancellation.required
-                    ? "border-amber-300/60 bg-amber-200/60 text-amber-900"
-                    : "border-green-300/60 bg-green-100/70 text-green-800"
+                    ? "border-amber-400/50 bg-amber-200/60 text-amber-900 dark:border-amber-300/30 dark:bg-amber-900/40 dark:text-amber-200"
+                    : "border-[#367F91]/30 bg-[#367F91]/10 text-[#245D6B] dark:border-[#78B5C0]/30 dark:bg-[#367F91]/20 dark:text-[#9BD4DE]"
                 }`}
               >
                 {departureCancellation.required
@@ -368,36 +433,34 @@ function BookingDetailsPage() {
 
             <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className={innerCardClass}>
-                <p className="text-xs font-medium uppercase tracking-wide text-amber-700">
-                  Cancellation reason
-                </p>
-                <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-800">
+                <p className={infoLabelClass}>Cancellation reason</p>
+                <p className={`${infoValueClass} whitespace-pre-wrap`}>
                   {departureCancellation.reason || "No reason recorded."}
                 </p>
               </div>
 
               <div className={innerCardClass}>
-                <p className="text-xs font-medium uppercase tracking-wide text-amber-700">
-                  Marked at
-                </p>
-                <p className="mt-2 text-sm text-slate-800">
+                <p className={infoLabelClass}>Marked at</p>
+                <p className={infoValueClass}>
                   {formatCancellationDate(departureCancellation.markedAt)}
                 </p>
               </div>
 
               <div className={innerCardClass}>
-                <p className="text-xs font-medium uppercase tracking-wide text-amber-700">
-                  Customer notification
-                </p>
+                <p className={infoLabelClass}>Customer notification</p>
 
-                <p className="mt-2 text-sm font-semibold text-slate-800">
+                <span
+                  className={`mt-2 inline-flex rounded-full border px-3 py-1 text-xs font-bold ${getNotificationStatusClass(
+                    departureCancellation.notificationStatus,
+                  )}`}
+                >
                   {getNotificationStatusLabel(
                     departureCancellation.notificationStatus,
                   )}
-                </p>
+                </span>
 
                 {departureCancellation.notificationSentAt && (
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-2 text-xs text-[#53616A] dark:text-slate-400">
                     Sent at:{" "}
                     {formatCancellationDate(
                       departureCancellation.notificationSentAt,
@@ -407,7 +470,7 @@ function BookingDetailsPage() {
 
                 {departureCancellation.notificationStatus === "failed" &&
                   departureCancellation.notificationLastError && (
-                    <p className="mt-2 wrap-break-word text-xs text-red-700">
+                    <p className="mt-2 wrap-break-words text-xs leading-5 text-red-700 dark:text-red-300">
                       Notification error:{" "}
                       {departureCancellation.notificationLastError}
                     </p>
@@ -415,17 +478,15 @@ function BookingDetailsPage() {
               </div>
 
               <div className={innerCardClass}>
-                <p className="text-xs font-medium uppercase tracking-wide text-amber-700">
-                  Handling details
-                </p>
+                <p className={infoLabelClass}>Handling details</p>
 
                 {departureCancellation.required ? (
-                  <p className="mt-2 text-sm text-amber-800">
+                  <p className="mt-2 text-sm leading-6 text-amber-800 dark:text-amber-300">
                     This booking still requires admin handling.
                   </p>
                 ) : (
                   <>
-                    <p className="mt-2 text-sm text-slate-800">
+                    <p className="mt-2 text-sm text-[#263F59] dark:text-slate-200">
                       Handled at:{" "}
                       {formatCancellationDate(
                         departureCancellation.handledAt,
@@ -433,7 +494,7 @@ function BookingDetailsPage() {
                     </p>
 
                     {departureCancellation.handledBy && (
-                      <p className="mt-1 text-xs text-slate-500">
+                      <p className="mt-1 text-xs text-[#53616A] dark:text-slate-400">
                         A handling user has been recorded.
                       </p>
                     )}
@@ -443,7 +504,7 @@ function BookingDetailsPage() {
             </div>
 
             {departureCancellation.required && (
-              <p className="mt-4 border-t border-amber-200/70 pt-4 text-sm leading-6 text-amber-800">
+              <p className="mt-5 border-t border-amber-300/40 pt-4 text-sm leading-6 text-amber-900/80 dark:border-amber-300/20 dark:text-amber-200/80">
                 Review this customer's situation and contact them regarding
                 the next steps. Do not treat the notification as confirmation
                 of a refund or individual booking cancellation.
@@ -455,11 +516,14 @@ function BookingDetailsPage() {
 
       {/* Booking Information */}
       <section className={panelClass}>
-        <div className="mb-5">
-          <h2 className="text-lg font-semibold text-slate-900">
-            Booking Information
-          </h2>
-          <p className="mt-1 text-sm text-slate-500">
+        <div className="mb-5 border-b border-white/70 pb-4 dark:border-white/10">
+          <p className="text-xs font-bold uppercase tracking-[0.15em] text-[#367F91] dark:text-[#9BD4DE]">
+            Booking overview
+          </p>
+
+          <h2 className={sectionTitleClass}>Booking Information</h2>
+
+          <p className={sectionDescriptionClass}>
             Package, departure, pricing and customer information.
           </p>
         </div>
@@ -480,11 +544,14 @@ function BookingDetailsPage() {
 
       {/* Booking Activity */}
       <section className={panelClass}>
-        <div className="mb-5">
-          <h2 className="text-lg font-semibold text-slate-900">
-            Booking Activity
-          </h2>
-          <p className="mt-1 text-sm text-slate-500">
+        <div className="mb-5 border-b border-white/70 pb-4 dark:border-white/10">
+          <p className="text-xs font-bold uppercase tracking-[0.15em] text-[#367F91] dark:text-[#9BD4DE]">
+            Activity history
+          </p>
+
+          <h2 className={sectionTitleClass}>Booking Activity</h2>
+
+          <p className={sectionDescriptionClass}>
             Review the recorded history and status changes for this booking.
           </p>
         </div>
@@ -504,36 +571,36 @@ function BookingDetailsPage() {
       {/* Cancellation Dialog */}
       {cancelDialogOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#14243D]/55 p-4 backdrop-blur-md dark:bg-black/70"
           role="presentation"
         >
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby="cancel-booking-title"
-            className="relative w-full max-w-lg overflow-hidden rounded-2xl border border-white/70 bg-white/85 p-6 shadow-2xl shadow-slate-950/20 backdrop-blur-2xl"
+            className="relative w-full max-w-lg overflow-hidden rounded-3xl border border-white/70 bg-white/85 p-6 shadow-2xl shadow-[#14243D]/25 backdrop-blur-2xl dark:border-white/10 dark:bg-slate-900/95 dark:shadow-black/40"
           >
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-blue-400/10 blur-3xl"
+              className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-[#78B5C0]/15 blur-3xl"
             />
 
             <div className="relative z-10">
               <div className="mb-5">
-                <span className="inline-flex rounded-full border border-red-200/70 bg-red-50/70 px-3 py-1 text-xs font-semibold text-red-700">
+                <span className="inline-flex rounded-full border border-red-200/70 bg-red-50/80 px-3 py-1.5 text-xs font-bold text-red-700 dark:border-red-400/20 dark:bg-red-950/50 dark:text-red-300">
                   Booking cancellation
                 </span>
 
                 <h2
                   id="cancel-booking-title"
-                  className="mt-3 text-xl font-bold text-slate-900"
+                  className="mt-3 text-xl font-bold text-[#14243D] dark:text-slate-100"
                 >
                   Cancel Booking
                 </h2>
 
-                <p className="mt-2 text-sm leading-6 text-slate-600">
+                <p className="mt-2 text-sm leading-6 text-[#53616A] dark:text-slate-400">
                   Are you sure you want to cancel booking{" "}
-                  <span className="font-semibold text-slate-900">
+                  <span className="font-bold text-[#14243D] dark:text-slate-100">
                     {booking.reference}
                   </span>
                   ? This action cannot be undone.
@@ -547,7 +614,7 @@ function BookingDetailsPage() {
                 <div>
                   <label
                     htmlFor="booking-cancellation-reason"
-                    className="mb-2 block text-sm font-medium text-slate-700"
+                    className="mb-2 block text-sm font-bold text-[#263F59] dark:text-slate-300"
                   >
                     Cancellation reason
                   </label>
@@ -564,10 +631,10 @@ function BookingDetailsPage() {
                     required
                     disabled={cancelMutation.isPending}
                     placeholder="Enter the reason for cancelling this booking..."
-                    className="w-full min-w-0 rounded-xl border border-white/70 bg-white/45 px-4 py-3 text-sm text-slate-800 shadow-sm shadow-slate-900/5 outline-none backdrop-blur-xl transition placeholder:text-slate-400 hover:bg-white/60 focus:border-blue-300 focus:bg-white/70 focus:ring-4 focus:ring-blue-100/70 disabled:cursor-not-allowed disabled:bg-slate-100/60"
+                    className={`${inputClass} resize-y`}
                   />
 
-                  <p className="mt-1 text-right text-xs text-slate-400">
+                  <p className="mt-1 text-right text-xs text-[#53616A] dark:text-slate-400">
                     {cancellationReason.length}/1000
                   </p>
                 </div>
@@ -575,13 +642,13 @@ function BookingDetailsPage() {
                 {cancellationError && (
                   <p
                     role="alert"
-                    className="rounded-xl border border-red-200/70 bg-red-50/70 px-4 py-3 text-sm text-red-700"
+                    className="rounded-xl border border-red-300/40 bg-red-50/80 px-4 py-3 text-sm font-medium text-red-700 backdrop-blur-xl dark:border-red-400/20 dark:bg-red-950/40 dark:text-red-300"
                   >
                     {cancellationError}
                   </p>
                 )}
 
-                <div className="flex flex-wrap justify-end gap-3 border-t border-white/60 pt-4">
+                <div className="flex flex-wrap justify-end gap-3 border-t border-white/70 pt-4 dark:border-white/10">
                   <Button
                     type="button"
                     variant="outline"

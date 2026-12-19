@@ -16,16 +16,16 @@ function FormError({
     <div
       role="alert"
       aria-live="assertive"
-      className="relative flex items-start gap-3 overflow-hidden rounded-xl border border-red-200/70 bg-red-50/45 p-4 shadow-sm shadow-red-900/5 backdrop-blur-xl transition-all duration-300"
+      className="relative flex items-start gap-3 overflow-hidden rounded-2xl border border-red-300/40 bg-white/65 p-4 shadow-lg shadow-red-900/5 backdrop-blur-2xl transition-all duration-300 dark:border-red-400/20 dark:bg-red-950/25"
     >
-      {/* Subtle ambient background */}
+      {/* Ambient background */}
       <div
         className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full bg-red-400/10 blur-2xl"
         aria-hidden="true"
       />
 
-      {/* Error Icon */}
-      <div className="relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-red-300/30 bg-red-100/60 text-red-600 shadow-sm">
+      {/* Error icon */}
+      <div className="relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-red-300/40 bg-red-100/70 text-red-700 shadow-sm dark:border-red-400/20 dark:bg-red-900/30 dark:text-red-300">
         <svg
           viewBox="0 0 24 24"
           fill="none"
@@ -41,13 +41,13 @@ function FormError({
         </svg>
       </div>
 
-      {/* Error Message */}
+      {/* Error message */}
       <div className="relative z-10 min-w-0 flex-1">
-        <p className="text-sm font-semibold text-red-800">
+        <p className="text-sm font-bold text-red-800 dark:text-red-300">
           {title}
         </p>
 
-        <p className="mt-1 wrap-break-words text-sm leading-5 text-red-700">
+        <p className="mt-1 wrap-break-words text-sm leading-6 text-red-700 dark:text-red-200/90">
           {message}
         </p>
       </div>

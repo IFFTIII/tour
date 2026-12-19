@@ -1,5 +1,6 @@
 
 import { Navigate, Route, Routes } from "react-router-dom";
+import type { ReactNode } from "react";
 
 // Scroll management
 import ScrollManager from "../components/layout/ScrollManager";
@@ -40,6 +41,9 @@ import BookingDetailsPage from "../pages/admin/BookingDetailsPage";
 import StaffManagementPage from "../pages/admin/StaffManagementPage";
 import DeparturesManagementPage from "../pages/admin/DeparturesManagementPage";
 import CustomersManagementPage from "../pages/admin/CustomersManagementPage";
+import DestinationsManagementPage from "../pages/admin/DestinationsManagementPage";
+import ProfilePage from "../pages/admin/ProfilePage";
+import SettingsPage from "../pages/admin/SettingsPage";
 
 // Authentication context
 import { useAuthContext } from "../context/AuthContext";
@@ -51,7 +55,7 @@ import Error404Page from "../pages/errors/404Page";
 type UserRole = "admin" | "staff" | "customer";
 
 interface ProtectedRouteProps {
-  children: React.ReactNode;
+  children: ReactNode;
   allowedRoles: UserRole[];
 }
 
@@ -81,11 +85,7 @@ function ProtectedRoute({
   return <>{children}</>;
 }
 
-function AdminOnly({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+function AdminOnly({ children }: { children: ReactNode }) {
   return (
     <ProtectedRoute allowedRoles={["admin"]}>
       {children}
@@ -109,7 +109,6 @@ function App() {
           element={<PackageDetailsPage />}
         />
 
-        {/* Destinations */}
         <Route
           path="/destinations"
           element={<DestinationsPage />}
@@ -120,7 +119,6 @@ function App() {
           element={<DestinationDetailsPage />}
         />
 
-        {/* About and Contact */}
         <Route path="/about" element={<AboutPage />} />
         <Route path="/contact" element={<ContactPage />} />
 
@@ -135,7 +133,6 @@ function App() {
           element={<BookingSuccessPage />}
         />
 
-        {/* Customer booking history */}
         <Route
           path="/my-bookings"
           element={
@@ -198,6 +195,17 @@ function App() {
             }
           />
 
+          {/* Destination management */}
+          <Route
+            path="destinations"
+            element={
+              <AdminOnly>
+                <DestinationsManagementPage />
+              </AdminOnly>
+            }
+          />
+
+          {/* Departure management */}
           <Route
             path="departures"
             element={
@@ -236,6 +244,18 @@ function App() {
                 <CustomersManagementPage />
               </AdminOnly>
             }
+          />
+
+          {/* Account profile */}
+          <Route
+            path="profile"
+            element={<ProfilePage />}
+          />
+
+          {/* Application settings */}
+          <Route
+            path="settings"
+            element={<SettingsPage />}
           />
         </Route>
 

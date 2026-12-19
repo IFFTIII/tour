@@ -1,170 +1,219 @@
 
-import { useState } from "react";
+import Button from "../../../components/ui/Button";
+import TextInput from "../../../components/ui/TextInput";
+import Textarea from "../../../components/ui/Textarea";
 
-export interface ItineraryDay {
-  id: string;
-  day: number;
-  title: string;
-  description: string;
-  activities?: string[];
-  overnight?: string;
+import type { PackageItineraryDay } from "../types/package.types";
+
+interface ItineraryEditorProps {
+  value: PackageItineraryDay[];
+  onChange: (value: PackageItineraryDay[]) => void;
+  disabled?: boolean;
+  error?: string;
 }
 
-interface ItineraryProps {
-  days: ItineraryDay[];
-  title?: string;
-  initiallyExpanded?: boolean;
-}
+function ItineraryEditor({
+  value,
+  onChange,
+  disabled = false,
+  error,
+}: ItineraryEditorProps) {
+  const handleAddDay = () => {
+    onChange([
+      ...value,
+      {
+        day: value.length + 1,
+        title: "",
+        description: "",
+      },
+    ]);
+  };
 
-function Itinerary({
-  days,
-  title = "Tour Itinerary",
-  initiallyExpanded = false,
-}: ItineraryProps) {
-  const [expandedDays, setExpandedDays] = useState<string[]>(
-    initiallyExpanded ? days.map((item) => item.id) : []
-  );
-
-  const toggleDay = (dayId: string) => {
-    setExpandedDays((current) =>
-      current.includes(dayId)
-        ? current.filter((id) => id !== dayId)
-        : [...current, dayId]
+  const handleUpdateDay = (
+    index: number,
+    field: "title" | "description",
+    newValue: string
+  ) => {
+    onChange(
+      value.map((item, itemIndex) =>
+        itemIndex === index
+          ? { ...item, [field]: newValue }
+          : item
+      )
     );
   };
 
-  if (days.length === 0) {
-    return (
-      <section className="relative overflow-hidden rounded-2xl border border-white/70 bg-white/45 p-6 shadow-lg shadow-slate-900/5 backdrop-blur-2xl">
-        <div className="pointer-events-none absolute -right-10 -top-12 h-32 w-32 rounded-full bg-blue-400/10 blur-3xl" />
-
-        <div className="relative z-10">
-          <h2 className="text-xl font-bold text-slate-900">
-            {title}
-          </h2>
-
-          <p className="mt-3 rounded-xl border border-dashed border-white/70 bg-white/25 px-4 py-5 text-sm text-slate-500">
-            The itinerary for this tour has not been added yet.
-          </p>
-        </div>
-      </section>
+  const handleRemoveDay = (index: number) => {
+    onChange(
+      value
+        .filter((_, itemIndex) => itemIndex !== index)
+        .map((item, itemIndex) => ({
+          ...item,
+          day: itemIndex + 1,
+        }))
     );
-  }
+  };
+
+  const moveDay = (index: number, direction: -1 | 1) => {
+    const targetIndex = index + direction;
+
+    if (targetIndex < 0 || targetIndex >= value.length) {
+      return;
+    }
+
+    const updated = [...value];
+
+    [updated[index], updated[targetIndex]] = [
+      updated[targetIndex],
+      updated[index],
+    ];
+
+    onChange(
+      updated.map((item, itemIndex) => ({
+        ...item,
+        day: itemIndex + 1,
+      }))
+    );
+  };
 
   return (
-    <section className="relative overflow-hidden rounded-2xl border border-white/70 bg-white/45 p-5 shadow-lg shadow-slate-900/5 backdrop-blur-2xl transition-all duration-300 hover:bg-white/55 hover:shadow-xl hover:shadow-slate-900/10 sm:p-6">
-      <div className="pointer-events-none absolute -right-10 -top-12 h-36 w-36 rounded-full bg-blue-400/10 blur-3xl" />
+    <section className="relative space-y-4 overflow-hidden rounded-2xl border border-white/80 bg-white/50 p-5 shadow-xl shadow-[#14243D]/5 backdrop-blur-2xl dark:border-white/10 dark:bg-slate-900/55 dark:shadow-black/20 sm:p-6">
+      <div className="pointer-events-none absolute -right-10 -top-12 h-36 w-36 rounded-full bg-[#78B5C0]/20 blur-3xl dark:bg-[#78B5C0]/10" />
 
-      <div className="relative z-10 mb-6">
-        <h2 className="text-xl font-bold text-slate-900 sm:text-2xl">
-          {title}
-        </h2>
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 className="text-sm font-semibold text-[#14243D] dark:text-slate-100">
+            Tour Itinerary
+          </h3>
+          <p className="mt-1 text-xs text-[#53616A] dark:text-slate-400">
+            Add daily activities, destinations and overnight stays.
+          </p>
+        </div>
 
-        <p className="mt-1 text-sm text-slate-500">
-          Explore the day-by-day travel plan.
-        </p>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={disabled}
+          onClick={handleAddDay}
+        >
+          + Add Day
+        </Button>
       </div>
 
-      <div className="relative z-10 space-y-3">
-        {days.map((item, index) => {
-          const isExpanded = expandedDays.includes(item.id);
-
-          return (
-            <article
-              key={item.id}
-              className="overflow-hidden rounded-xl border border-white/60 bg-white/25 shadow-sm shadow-slate-900/5 backdrop-blur-xl transition-all duration-200 hover:border-white/80 hover:bg-white/40"
+      {value.length === 0 ? (
+        <div className="relative z-10 rounded-xl border border-dashed border-[#367F91]/30 bg-white/35 px-4 py-8 text-center backdrop-blur-xl dark:border-[#78B5C0]/25 dark:bg-slate-950/30">
+          <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-[#367F91]/20 bg-[#367F91]/10 dark:border-[#78B5C0]/20 dark:bg-[#78B5C0]/10">
+            <svg
+              className="h-5 w-5 text-[#367F91] dark:text-[#78B5C0]"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              aria-hidden="true"
             >
-              <button
-                type="button"
-                onClick={() => toggleDay(item.id)}
-                aria-expanded={isExpanded}
-                aria-controls={`itinerary-content-${item.id}`}
-                className="flex w-full items-center gap-4 p-4 text-left transition-colors hover:bg-white/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500"
-              >
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-blue-400/20 bg-blue-400/10 text-sm font-bold text-blue-700 shadow-sm">
-                  {item.day}
-                </span>
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"
+              />
+            </svg>
+          </div>
 
-                <span className="min-w-0 flex-1">
-                  <span className="block text-xs font-semibold uppercase tracking-wide text-teal-700">
-                    Day {item.day}
+          <p className="text-sm font-medium text-[#263F59] dark:text-slate-200">
+            No itinerary days added yet.
+          </p>
+          <p className="mt-1 text-xs text-[#53616A] dark:text-slate-400">
+            Start by adding your first tour day.
+          </p>
+        </div>
+      ) : (
+        <div className="relative z-10 space-y-4">
+          {value.map((item, index) => (
+            <div
+              key={index}
+              className="overflow-hidden rounded-xl border border-white/80 bg-white/35 shadow-sm shadow-[#14243D]/5 backdrop-blur-xl transition-all duration-200 hover:border-[#367F91]/25 hover:bg-white/50 dark:border-white/10 dark:bg-slate-950/30 dark:shadow-black/10 dark:hover:border-[#78B5C0]/25 dark:hover:bg-slate-950/45"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/70 bg-white/30 p-4 dark:border-white/10 dark:bg-slate-900/45">
+                <div className="flex items-center gap-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#367F91]/20 bg-[#367F91]/10 text-sm font-bold text-[#367F91] dark:border-[#78B5C0]/20 dark:bg-[#78B5C0]/10 dark:text-[#78B5C0]">
+                    {index + 1}
                   </span>
-
-                  <span className="mt-1 block wrap-break-words font-semibold text-slate-900">
-                    {item.title}
+                  <span className="text-sm font-semibold text-[#14243D] dark:text-slate-100">
+                    Day {index + 1}
                   </span>
-                </span>
-
-                <span
-                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/70 bg-white/40 text-lg text-slate-500 transition-transform duration-200 ${
-                    isExpanded ? "rotate-180" : ""
-                  }`}
-                  aria-hidden="true"
-                >
-                  ⌄
-                </span>
-              </button>
-
-              {isExpanded && (
-                <div
-                  id={`itinerary-content-${item.id}`}
-                  className="border-t border-white/60 bg-white/15 px-4 pb-5 pt-4 sm:pl-20"
-                >
-                  <p className="text-sm leading-7 text-slate-600">
-                    {item.description}
-                  </p>
-
-                  {item.activities && item.activities.length > 0 && (
-                    <div className="mt-5">
-                      <h3 className="text-sm font-semibold text-slate-900">
-                        Activities and Highlights
-                      </h3>
-
-                      <ul className="mt-3 space-y-2">
-                        {item.activities.map((activity, activityIndex) => (
-                          <li
-                            key={`${item.id}-activity-${activityIndex}`}
-                            className="flex items-start gap-3 rounded-lg border border-white/40 bg-white/20 px-3 py-2 text-sm text-slate-600"
-                          >
-                            <span
-                              className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-teal-400/20 bg-teal-400/10 text-xs font-bold text-teal-700"
-                              aria-hidden="true"
-                            >
-                              ✓
-                            </span>
-
-                            <span className="min-w-0 wrap-break-words">
-                              {activity}
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-
-                  {item.overnight && (
-                    <div className="mt-5 rounded-xl border border-indigo-300/20 bg-indigo-50/40 p-4 backdrop-blur-xl">
-                      <p className="text-xs font-semibold uppercase tracking-wide text-indigo-600">
-                        Overnight Stay
-                      </p>
-
-                      <p className="mt-1 text-sm font-medium text-slate-800">
-                        {item.overnight}
-                      </p>
-                    </div>
-                  )}
                 </div>
-              )}
 
-              {index !== days.length - 1 && (
-                <span className="sr-only">Next itinerary day</span>
-              )}
-            </article>
-          );
-        })}
-      </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    aria-label={`Move day ${index + 1} up`}
+                    disabled={disabled || index === 0}
+                    onClick={() => moveDay(index, -1)}
+                    className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/80 bg-white/55 text-sm font-semibold text-[#263F59] shadow-sm transition-all hover:border-[#367F91]/40 hover:bg-[#367F91]/10 hover:text-[#367F91] disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:bg-slate-800/70 dark:text-slate-300 dark:hover:border-[#78B5C0]/40 dark:hover:bg-[#78B5C0]/10 dark:hover:text-[#78B5C0]"
+                  >
+                    ↑
+                  </button>
+
+                  <button
+                    type="button"
+                    aria-label={`Move day ${index + 1} down`}
+                    disabled={disabled || index === value.length - 1}
+                    onClick={() => moveDay(index, 1)}
+                    className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/80 bg-white/55 text-sm font-semibold text-[#263F59] shadow-sm transition-all hover:border-[#367F91]/40 hover:bg-[#367F91]/10 hover:text-[#367F91] disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:bg-slate-800/70 dark:text-slate-300 dark:hover:border-[#78B5C0]/40 dark:hover:bg-[#78B5C0]/10 dark:hover:text-[#78B5C0]"
+                  >
+                    ↓
+                  </button>
+
+                  <button
+                    type="button"
+                    aria-label={`Remove day ${index + 1}`}
+                    disabled={disabled}
+                    onClick={() => handleRemoveDay(index)}
+                    className="rounded-lg border border-red-300/40 bg-red-50/60 px-3 py-2 text-xs font-semibold text-red-700 transition-all hover:border-red-400/50 hover:bg-red-100/80 disabled:cursor-not-allowed disabled:opacity-50 dark:border-red-400/20 dark:bg-red-950/30 dark:text-red-300 dark:hover:border-red-400/40 dark:hover:bg-red-950/50"
+                  >
+                    Remove
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-4 p-4">
+                <TextInput
+                  label="Day Title"
+                  value={item.title}
+                  onChange={(newValue) =>
+                    handleUpdateDay(index, "title", newValue)
+                  }
+                  placeholder={`Day ${index + 1} title`}
+                  disabled={disabled}
+                />
+
+                <Textarea
+                  label="Day Description"
+                  value={item.description}
+                  onChange={(newValue) =>
+                    handleUpdateDay(index, "description", newValue)
+                  }
+                  placeholder="Describe activities, destinations and overnight stay..."
+                  rows={4}
+                  disabled={disabled}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {error && (
+        <p
+          role="alert"
+          className="relative z-10 rounded-xl border border-red-300/40 bg-red-50/70 px-3 py-2 text-sm text-red-700 backdrop-blur-xl dark:border-red-400/20 dark:bg-red-950/30 dark:text-red-300"
+        >
+          {error}
+        </p>
+      )}
     </section>
   );
 }
 
-export default Itinerary;
+export default ItineraryEditor;

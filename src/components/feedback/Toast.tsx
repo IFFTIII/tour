@@ -13,13 +13,13 @@ interface ToastProps {
 
 const toastStyles: Record<ToastType, string> = {
   success:
-    "border-green-300/50 bg-green-50/55 text-green-800 shadow-green-900/5",
+    "border-green-300/50 bg-green-50/55 text-green-800 shadow-green-900/5 dark:border-green-800/70 dark:bg-green-950/70 dark:text-green-300 dark:shadow-black/20",
   error:
-    "border-red-300/50 bg-red-50/55 text-red-800 shadow-red-900/5",
+    "border-red-300/50 bg-red-50/55 text-red-800 shadow-red-900/5 dark:border-red-800/70 dark:bg-red-950/70 dark:text-red-300 dark:shadow-black/20",
   warning:
-    "border-amber-300/50 bg-amber-50/55 text-amber-800 shadow-amber-900/5",
+    "border-amber-300/50 bg-amber-50/55 text-amber-800 shadow-amber-900/5 dark:border-amber-800/70 dark:bg-amber-950/70 dark:text-amber-300 dark:shadow-black/20",
   info:
-    "border-blue-300/50 bg-blue-50/55 text-blue-800 shadow-blue-900/5",
+    "border-blue-300/50 bg-blue-50/55 text-blue-800 shadow-blue-900/5 dark:border-blue-800/70 dark:bg-blue-950/70 dark:text-blue-300 dark:shadow-black/20",
 };
 
 function ToastIcon({ type }: { type: ToastType }) {
@@ -90,7 +90,7 @@ function Toast({
       `}
     >
       <div
-        className="pointer-events-none absolute inset-0 bg-white/10"
+        className="pointer-events-none absolute inset-0 bg-white/10 dark:bg-black/10"
         aria-hidden="true"
       />
 
@@ -107,7 +107,7 @@ function Toast({
           type="button"
           onClick={onClose}
           aria-label="Dismiss notification"
-          className="relative z-10 shrink-0 rounded-lg p-1 opacity-70 transition-all duration-200 hover:bg-white/40 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current"
+          className="relative z-10 shrink-0 rounded-lg p-1 opacity-70 transition-all duration-200 hover:bg-white/40 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current dark:hover:bg-white/10"
         >
           <svg
             viewBox="0 0 24 24"

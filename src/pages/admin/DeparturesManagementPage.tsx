@@ -1,5 +1,5 @@
 
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import {
   useMutation,
   useQuery,
@@ -13,6 +13,9 @@ import {
   Trash2,
   X,
   Users,
+  CheckCircle2,
+  Ban,
+  LoaderCircle,
 } from "lucide-react";
 
 import packageService from "../../features/packages/services/packageService";
@@ -48,10 +51,7 @@ const initialForm: DepartureFormState = {
   notes: "",
 };
 
-function getErrorMessage(
-  error: unknown,
-  fallback: string,
-): string {
+function getErrorMessage(error: unknown, fallback: string): string {
   if (
     typeof error === "object" &&
     error !== null &&
@@ -119,6 +119,7 @@ function formatDate(date: string): string {
     day: "2-digit",
     month: "short",
     year: "numeric",
+    timeZone: "UTC",
   }).format(parsedDate);
 }
 
@@ -132,9 +133,9 @@ function getDateInputValue(date: string): string {
   }
 
   return [
-    parsedDate.getFullYear(),
-    String(parsedDate.getMonth() + 1).padStart(2, "0"),
-    String(parsedDate.getDate()).padStart(2, "0"),
+    parsedDate.getUTCFullYear(),
+    String(parsedDate.getUTCMonth() + 1).padStart(2, "0"),
+    String(parsedDate.getUTCDate()).padStart(2, "0"),
   ].join("-");
 }
 
@@ -151,16 +152,16 @@ function getTodayInputValue(): string {
 function statusClasses(status: DepartureStatus): string {
   switch (status) {
     case "scheduled":
-      return "border-emerald-400/20 bg-emerald-400/10 text-emerald-700";
+      return "border-[#367F91]/25 bg-[#367F91]/10 text-[#246779] dark:border-[#78B5C0]/25 dark:bg-[#367F91]/20 dark:text-[#9BD4DE]";
 
     case "cancelled":
-      return "border-rose-400/20 bg-rose-400/10 text-rose-700";
+      return "border-rose-300/50 bg-rose-50/80 text-rose-700 dark:border-rose-400/25 dark:bg-rose-950/40 dark:text-rose-300";
 
     case "completed":
-      return "border-slate-300/60 bg-slate-400/10 text-slate-600";
+      return "border-[#DCE2E3] bg-[#DCE2E3]/40 text-[#64747D] dark:border-white/10 dark:bg-slate-700/60 dark:text-slate-300";
 
     default:
-      return "border-slate-300/60 bg-slate-400/10 text-slate-600";
+      return "border-[#DCE2E3] bg-[#DCE2E3]/40 text-[#64747D] dark:border-white/10 dark:bg-slate-700/60 dark:text-slate-300";
   }
 }
 
@@ -173,36 +174,36 @@ function StatCard({
 }: {
   title: string;
   value: number;
-  icon: React.ReactNode;
+  icon: ReactNode;
   iconClass: string;
   description?: string;
 }) {
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-white/70 bg-white/45 p-5 shadow-lg shadow-slate-900/5 backdrop-blur-2xl transition-all duration-300 hover:bg-white/55 hover:shadow-xl hover:shadow-slate-900/10">
+    <div className="relative isolate overflow-hidden rounded-2xl border border-white/85 bg-white/65 p-5 shadow-[0_10px_35px_rgba(20,36,61,0.055)] backdrop-blur-2xl transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/80 hover:shadow-[0_14px_40px_rgba(20,36,61,0.09)] dark:border-white/10 dark:bg-slate-900/65 dark:shadow-[0_10px_35px_rgba(0,0,0,0.2)] dark:hover:bg-slate-900/85 dark:hover:shadow-black/30">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full bg-blue-400/10 blur-3xl"
+        className="pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full bg-[#78B5C0]/20 blur-3xl"
       />
 
       <div className="relative z-10 flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-sm font-medium text-slate-500">
+          <p className="text-sm font-semibold text-[#64747D] dark:text-slate-400">
             {title}
           </p>
 
-          <p className="mt-3 text-3xl font-bold tracking-tight text-slate-900">
+          <p className="mt-3 text-3xl font-extrabold tracking-tight text-[#14243D] dark:text-slate-100">
             {value.toLocaleString()}
           </p>
 
           {description && (
-            <p className="mt-2 text-xs text-slate-500">
+            <p className="mt-2 text-xs leading-5 text-[#71818B] dark:text-slate-500">
               {description}
             </p>
           )}
         </div>
 
         <div
-          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/50 ${iconClass}`}
+          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/80 dark:border-white/10 ${iconClass}`}
         >
           {icon}
         </div>
@@ -212,10 +213,13 @@ function StatCard({
 }
 
 const inputClasses =
-  "w-full rounded-xl border border-white/70 bg-white/40 px-3 py-2.5 text-sm text-slate-700 shadow-sm outline-none backdrop-blur-xl transition placeholder:text-slate-400 hover:bg-white/55 focus:border-blue-400/60 focus:bg-white/65 focus:ring-2 focus:ring-blue-400/15 disabled:cursor-not-allowed disabled:bg-slate-100/60 disabled:opacity-70";
+  "w-full rounded-xl border border-white/90 bg-white/70 px-3 py-2.5 text-sm font-medium text-[#14243D] shadow-sm outline-none backdrop-blur-xl transition placeholder:text-[#87949B] hover:border-[#367F91]/30 hover:bg-white/85 focus:border-[#367F91] focus:ring-4 focus:ring-[#367F91]/10 disabled:cursor-not-allowed disabled:bg-[#DCE2E3]/40 disabled:opacity-70 dark:border-white/10 dark:bg-slate-800/80 dark:text-slate-100 dark:placeholder:text-slate-500 dark:hover:border-[#78B5C0]/40 dark:hover:bg-slate-800 dark:focus:border-[#78B5C0] dark:focus:ring-[#78B5C0]/15 dark:disabled:bg-slate-800/40";
 
 const labelClasses =
-  "mb-2 block text-sm font-semibold text-slate-700";
+  "mb-2 block text-sm font-bold text-[#344955] dark:text-slate-300";
+
+const actionButtonBase =
+  "inline-flex h-9 w-9 items-center justify-center rounded-xl border shadow-sm backdrop-blur-xl transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-white disabled:cursor-not-allowed disabled:opacity-50 dark:focus-visible:ring-offset-slate-900";
 
 function DeparturesManagementPage() {
   const queryClient = useQueryClient();
@@ -325,13 +329,13 @@ function DeparturesManagementPage() {
     },
 
     onError: (error: unknown) => {
+      const message = getErrorMessage(
+        error,
+        "Unable to update departure status.",
+      );
+
       if (cancellingDeparture) {
-        setCancellationError(
-          getErrorMessage(
-            error,
-            "Unable to cancel departure.",
-          ),
-        );
+        setCancellationError(message);
       }
     },
   });
@@ -398,6 +402,11 @@ function DeparturesManagementPage() {
       return;
     }
 
+    if (form.departureDate < getTodayInputValue()) {
+      setFormError("Departure date cannot be in the past.");
+      return;
+    }
+
     if (form.endDate < form.departureDate) {
       setFormError(
         "Return date cannot be before departure date.",
@@ -437,6 +446,8 @@ function DeparturesManagementPage() {
   }
 
   function handleDelete(departure: Departure) {
+    if (deleteMutation.isPending) return;
+
     const confirmed = window.confirm(
       `Are you sure you want to delete the departure for ${getDeparturePackageName(departure)}?`,
     );
@@ -560,13 +571,12 @@ function DeparturesManagementPage() {
       : "";
 
   return (
-    <div className="min-h-screen space-y-7 bg-linear-to-br from-slate-50 via-blue-50/40 to-indigo-50/40 p-4 sm:p-6 lg:p-8">
+    <div className="min-h-screen space-y-7 bg-linear-to-br from-[#FAF9F5] via-[#E9F1F2]/70 to-[#DCE7EC]/70 p-4 dark:from-slate-950 dark:via-slate-900 dark:to-[#14243D] sm:p-6 lg:p-8">
       <AdminPageHeader
         title="Departure Management"
         description="Create, review and manage tour departure schedules, availability and cancellation requests."
       />
 
-      {/* Page Actions */}
       <div className="flex flex-col justify-end gap-3 sm:flex-row">
         <Button
           variant="outline"
@@ -589,13 +599,12 @@ function DeparturesManagementPage() {
         </Button>
       </div>
 
-      {/* Summary Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <StatCard
           title="Total Departures"
           value={departures.length}
           icon={<CalendarDays className="h-5 w-5" />}
-          iconClass="bg-blue-400/10 text-blue-700"
+          iconClass="bg-[#263F59]/10 text-[#263F59] dark:bg-slate-700/70 dark:text-slate-200"
           description="All departure schedules"
         />
 
@@ -603,7 +612,7 @@ function DeparturesManagementPage() {
           title="Scheduled Departures"
           value={scheduledCount}
           icon={<CalendarDays className="h-5 w-5" />}
-          iconClass="bg-emerald-400/10 text-emerald-700"
+          iconClass="bg-[#367F91]/10 text-[#246779] dark:bg-[#367F91]/20 dark:text-[#9BD4DE]"
           description="Currently available schedules"
         />
 
@@ -611,28 +620,27 @@ function DeparturesManagementPage() {
           title="Available Seats"
           value={availableSeats}
           icon={<Users className="h-5 w-5" />}
-          iconClass="bg-violet-400/10 text-violet-700"
+          iconClass="bg-[#78B5C0]/20 text-[#246779] dark:bg-[#367F91]/20 dark:text-[#9BD4DE]"
           description={`Total capacity: ${totalSeats.toLocaleString()} seats`}
         />
       </div>
 
-      {/* Create / Edit Form */}
       {showForm && (
-        <section className="relative overflow-hidden rounded-2xl border border-white/70 bg-white/45 p-5 shadow-lg shadow-slate-900/5 backdrop-blur-2xl sm:p-6">
+        <section className="relative isolate overflow-hidden rounded-2xl border border-white/85 bg-white/65 p-5 shadow-[0_12px_40px_rgba(20,36,61,0.06)] backdrop-blur-2xl dark:border-white/10 dark:bg-slate-900/70 dark:shadow-[0_12px_40px_rgba(0,0,0,0.25)] sm:p-6">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-blue-400/10 blur-3xl"
+            className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#78B5C0]/20 blur-3xl"
           />
 
-          <div className="relative z-10 mb-6 flex items-center justify-between gap-4 border-b border-white/60 pb-5">
+          <div className="relative z-10 mb-6 flex items-center justify-between gap-4 border-b border-white/80 pb-5 dark:border-white/10">
             <div>
-              <h2 className="text-lg font-bold text-slate-900">
+              <h2 className="text-lg font-extrabold text-[#14243D] dark:text-slate-100">
                 {editingDeparture
                   ? "Edit Departure"
                   : "Create New Departure"}
               </h2>
 
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="mt-1 text-sm text-[#64747D] dark:text-slate-400">
                 Enter the tour schedule and available capacity.
               </p>
             </div>
@@ -640,7 +648,7 @@ function DeparturesManagementPage() {
             <button
               type="button"
               onClick={closeForm}
-              className="rounded-xl border border-white/60 bg-white/40 p-2 text-slate-500 shadow-sm transition hover:bg-white/80 hover:text-slate-800"
+              className="rounded-xl border border-white/90 bg-white/65 p-2 text-[#64747D] shadow-sm transition hover:border-[#367F91]/30 hover:bg-[#367F91]/10 hover:text-[#246779] dark:border-white/10 dark:bg-slate-800/70 dark:text-slate-400 dark:hover:border-[#78B5C0]/30 dark:hover:bg-[#367F91]/20 dark:hover:text-[#9BD4DE]"
               aria-label="Close form"
             >
               <X className="h-5 w-5" />
@@ -690,20 +698,20 @@ function DeparturesManagementPage() {
                 </select>
 
                 {packagesQuery.isLoading && (
-                  <p className="mt-2 text-xs text-slate-500">
+                  <p className="mt-2 text-xs text-[#71818B] dark:text-slate-500">
                     Loading packages...
                   </p>
                 )}
 
                 {!packagesQuery.isLoading &&
                   packages.length === 0 && (
-                    <p className="mt-2 text-xs text-amber-700">
+                    <p className="mt-2 text-xs font-medium text-[#805B3E] dark:text-amber-300">
                       No active packages available. Create or activate a package first.
                     </p>
                   )}
 
                 {packagesQuery.isError && (
-                  <p className="mt-2 text-xs text-rose-600">
+                  <p className="mt-2 text-xs font-medium text-rose-600 dark:text-rose-400">
                     Unable to load packages. Refresh and try again.
                   </p>
                 )}
@@ -783,7 +791,7 @@ function DeparturesManagementPage() {
                 />
 
                 {editingDeparture && (
-                  <p className="mt-2 text-xs text-slate-500">
+                  <p className="mt-2 text-xs text-[#71818B] dark:text-slate-500">
                     Capacity cannot be lower than already reserved seats.
                   </p>
                 )}
@@ -817,13 +825,13 @@ function DeparturesManagementPage() {
             {formError && (
               <div
                 role="alert"
-                className="rounded-xl border border-rose-300/50 bg-rose-50/70 px-4 py-3 text-sm text-rose-700 shadow-sm"
+                className="rounded-xl border border-rose-200/90 bg-rose-50/85 px-4 py-3 text-sm font-medium text-rose-700 shadow-sm dark:border-rose-400/20 dark:bg-rose-950/40 dark:text-rose-300"
               >
                 {formError}
               </div>
             )}
 
-            <div className="flex flex-wrap justify-end gap-3 border-t border-white/60 pt-5">
+            <div className="flex flex-wrap justify-end gap-3 border-t border-white/80 pt-5 dark:border-white/10">
               <Button
                 type="button"
                 variant="outline"
@@ -850,41 +858,40 @@ function DeparturesManagementPage() {
         </section>
       )}
 
-      {/* Departure Table */}
-      <section className="relative overflow-hidden rounded-2xl border border-white/70 bg-white/45 shadow-lg shadow-slate-900/5 backdrop-blur-2xl transition-all duration-300 hover:shadow-xl hover:shadow-slate-900/10">
+      <section className="relative isolate overflow-hidden rounded-2xl border border-white/85 bg-white/65 shadow-[0_12px_40px_rgba(20,36,61,0.06)] backdrop-blur-2xl transition-all duration-300 hover:shadow-[0_16px_45px_rgba(20,36,61,0.09)] dark:border-white/10 dark:bg-slate-900/65 dark:shadow-[0_12px_40px_rgba(0,0,0,0.25)] dark:hover:shadow-black/30">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-indigo-400/10 blur-3xl"
+          className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[#78B5C0]/15 blur-3xl"
         />
 
-        <div className="relative z-10 flex flex-col gap-2 border-b border-white/60 p-5">
-          <h2 className="text-lg font-bold text-slate-900">
+        <div className="relative z-10 flex flex-col gap-2 border-b border-white/80 p-5 dark:border-white/10">
+          <h2 className="text-lg font-extrabold text-[#14243D] dark:text-slate-100">
             All Departures
           </h2>
 
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-[#64747D] dark:text-slate-400">
             Manage the scheduled dates for your tour packages.
           </p>
         </div>
 
         {departuresQuery.isLoading ? (
           <div className="relative z-10 space-y-3 p-6">
-            <div className="h-10 animate-pulse rounded-xl bg-white/40" />
-            <div className="h-14 animate-pulse rounded-xl bg-white/30" />
-            <div className="h-14 animate-pulse rounded-xl bg-white/30" />
-            <div className="h-14 animate-pulse rounded-xl bg-white/30" />
+            <div className="h-10 animate-pulse rounded-xl bg-[#DCE7EC]/60 dark:bg-slate-800/80" />
+            <div className="h-14 animate-pulse rounded-xl bg-white/75 dark:bg-slate-800/70" />
+            <div className="h-14 animate-pulse rounded-xl bg-white/75 dark:bg-slate-800/70" />
+            <div className="h-14 animate-pulse rounded-xl bg-white/75 dark:bg-slate-800/70" />
           </div>
         ) : departuresQuery.isError ? (
           <div className="relative z-10 px-6 py-14 text-center">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-rose-300/30 bg-rose-400/10 text-rose-600">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-rose-200/70 bg-rose-50/80 text-rose-600 dark:border-rose-400/20 dark:bg-rose-950/40 dark:text-rose-300">
               <CalendarDays className="h-6 w-6" />
             </div>
 
-            <h3 className="mt-4 font-semibold text-slate-900">
+            <h3 className="mt-4 font-bold text-[#14243D] dark:text-slate-100">
               Unable to load departures
             </h3>
 
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-sm text-[#71818B] dark:text-slate-400">
               Something went wrong while retrieving departure schedules.
             </p>
 
@@ -893,22 +900,22 @@ function DeparturesManagementPage() {
               onClick={() => {
                 void departuresQuery.refetch();
               }}
-              className="mt-4 rounded-lg border border-blue-400/25 bg-blue-400/10 px-4 py-2 text-sm font-semibold text-blue-700 transition hover:bg-blue-400/20"
+              className="mt-4 rounded-lg border border-[#367F91]/25 bg-[#367F91]/10 px-4 py-2 text-sm font-bold text-[#246779] transition hover:bg-[#367F91]/20 dark:border-[#78B5C0]/25 dark:bg-[#367F91]/20 dark:text-[#9BD4DE] dark:hover:bg-[#367F91]/30"
             >
               Try again
             </button>
           </div>
         ) : departures.length === 0 ? (
           <div className="relative z-10 px-6 py-14 text-center">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-white/60 bg-white/40 text-slate-400">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-white/90 bg-white/70 text-[#87949B] shadow-sm dark:border-white/10 dark:bg-slate-800/70 dark:text-slate-400">
               <CalendarDays className="h-7 w-7" />
             </div>
 
-            <h3 className="mt-4 font-semibold text-slate-900">
+            <h3 className="mt-4 font-bold text-[#14243D] dark:text-slate-100">
               No departures created
             </h3>
 
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-sm text-[#71818B] dark:text-slate-400">
               Create a departure schedule so customers can book your tours.
             </p>
 
@@ -922,75 +929,75 @@ function DeparturesManagementPage() {
         ) : (
           <div className="relative z-10 overflow-x-auto">
             <table className="w-full min-w-225 text-left text-sm">
-              <thead className="bg-white/25">
+              <thead className="bg-[#E9F1F2]/70 dark:bg-slate-800/80">
                 <tr>
-                  <th className="px-5 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  <th className="px-5 py-4 text-xs font-extrabold uppercase tracking-wider text-[#64747D] dark:text-slate-400">
                     Package
                   </th>
-                  <th className="px-5 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  <th className="px-5 py-4 text-xs font-extrabold uppercase tracking-wider text-[#64747D] dark:text-slate-400">
                     Departure
                   </th>
-                  <th className="px-5 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  <th className="px-5 py-4 text-xs font-extrabold uppercase tracking-wider text-[#64747D] dark:text-slate-400">
                     Return
                   </th>
-                  <th className="px-5 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  <th className="px-5 py-4 text-xs font-extrabold uppercase tracking-wider text-[#64747D] dark:text-slate-400">
                     Capacity
                   </th>
-                  <th className="px-5 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  <th className="px-5 py-4 text-xs font-extrabold uppercase tracking-wider text-[#64747D] dark:text-slate-400">
                     Available
                   </th>
-                  <th className="px-5 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  <th className="px-5 py-4 text-xs font-extrabold uppercase tracking-wider text-[#64747D] dark:text-slate-400">
                     Status
                   </th>
-                  <th className="px-5 py-4 text-right text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  <th className="px-5 py-4 text-right text-xs font-extrabold uppercase tracking-wider text-[#64747D] dark:text-slate-400">
                     Actions
                   </th>
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-white/50">
+              <tbody className="divide-y divide-[#DCE2E3]/70 dark:divide-white/10">
                 {departures.map((departure) => (
                   <tr
                     key={departure.id}
-                    className="transition-colors hover:bg-white/35"
+                    className="transition-colors hover:bg-white/75 dark:hover:bg-slate-800/55"
                   >
                     <td className="px-5 py-4">
-                      <p className="font-semibold text-slate-900">
+                      <p className="font-bold text-[#14243D] dark:text-slate-100">
                         {getDeparturePackageName(departure)}
                       </p>
 
-                      <p className="mt-1 max-w-xs truncate text-xs text-slate-500">
+                      <p className="mt-1 max-w-xs truncate text-xs text-[#71818B] dark:text-slate-500">
                         {departure.notes || "No additional notes"}
                       </p>
                     </td>
 
-                    <td className="whitespace-nowrap px-5 py-4 text-slate-600">
+                    <td className="whitespace-nowrap px-5 py-4 text-[#53616A] dark:text-slate-300">
                       {formatDate(departure.departureDate)}
                     </td>
 
-                    <td className="whitespace-nowrap px-5 py-4 text-slate-600">
+                    <td className="whitespace-nowrap px-5 py-4 text-[#53616A] dark:text-slate-300">
                       {formatDate(departure.endDate)}
                     </td>
 
-                    <td className="px-5 py-4 font-medium text-slate-700">
+                    <td className="px-5 py-4 font-semibold text-[#344955] dark:text-slate-300">
                       {departure.capacity.toLocaleString()}
                     </td>
 
-                    <td className="px-5 py-4 font-semibold text-slate-700">
+                    <td className="px-5 py-4 font-extrabold text-[#246779] dark:text-[#9BD4DE]">
                       {departure.remainingSeats.toLocaleString()}
                     </td>
 
                     <td className="px-5 py-4">
                       <span
-                        className={`inline-flex items-center rounded-full border px-3 py-1.5 text-xs font-semibold capitalize ${statusClasses(departure.status)}`}
+                        className={`inline-flex items-center rounded-full border px-3 py-1.5 text-xs font-bold capitalize ${statusClasses(departure.status)}`}
                       >
                         <span
                           className={`mr-2 h-1.5 w-1.5 rounded-full ${
                             departure.status === "scheduled"
-                              ? "bg-emerald-500"
+                              ? "bg-[#367F91] dark:bg-[#78B5C0]"
                               : departure.status === "cancelled"
                                 ? "bg-rose-500"
-                                : "bg-slate-400"
+                                : "bg-[#87949B]"
                           }`}
                         />
                         {departure.status}
@@ -998,7 +1005,7 @@ function DeparturesManagementPage() {
                     </td>
 
                     <td className="px-5 py-4">
-                      <div className="flex items-center justify-end gap-1.5">
+                      <div className="flex items-center justify-end gap-2">
                         {departure.status === "scheduled" && (
                           <>
                             <button
@@ -1006,7 +1013,7 @@ function DeparturesManagementPage() {
                               title="Edit departure"
                               aria-label="Edit departure"
                               onClick={() => openEditForm(departure)}
-                              className="rounded-lg border border-blue-400/20 bg-blue-400/10 p-2 text-blue-700 transition hover:bg-blue-400/20"
+                              className={`${actionButtonBase} border-[#367F91]/25 bg-[#367F91]/10 text-[#246779] hover:border-[#367F91]/40 hover:bg-[#367F91]/20 focus-visible:ring-[#367F91]/40 dark:border-[#78B5C0]/25 dark:bg-[#367F91]/20 dark:text-[#9BD4DE] dark:hover:border-[#78B5C0]/40 dark:hover:bg-[#367F91]/30`}
                             >
                               <Pencil className="h-4 w-4" />
                             </button>
@@ -1014,18 +1021,25 @@ function DeparturesManagementPage() {
                             <button
                               type="button"
                               title="Cancel departure"
+                              aria-label="Cancel departure"
                               onClick={() =>
                                 openCancellationDialog(departure)
                               }
                               disabled={statusMutation.isPending}
-                              className="rounded-lg border border-amber-400/20 bg-amber-400/10 px-2.5 py-2 text-xs font-semibold text-amber-700 transition hover:bg-amber-400/20 disabled:cursor-not-allowed disabled:opacity-50"
+                              className={`${actionButtonBase} border-[#A77E5A]/25 bg-[#A77E5A]/10 text-[#805B3E] hover:border-[#A77E5A]/40 hover:bg-[#A77E5A]/20 focus-visible:ring-[#A77E5A]/40 dark:border-amber-300/20 dark:bg-amber-950/30 dark:text-amber-300 dark:hover:border-amber-300/40 dark:hover:bg-amber-950/50`}
                             >
-                              Cancel
+                              {statusMutation.isPending &&
+                              cancellingDeparture?.id === departure.id ? (
+                                <LoaderCircle className="h-4 w-4 animate-spin" />
+                              ) : (
+                                <Ban className="h-4 w-4" />
+                              )}
                             </button>
 
                             <button
                               type="button"
                               title="Mark completed"
+                              aria-label="Mark departure completed"
                               onClick={() =>
                                 handleStatusChange(
                                   departure,
@@ -1033,9 +1047,14 @@ function DeparturesManagementPage() {
                                 )
                               }
                               disabled={statusMutation.isPending}
-                              className="rounded-lg border border-emerald-400/20 bg-emerald-400/10 px-2.5 py-2 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-400/20 disabled:cursor-not-allowed disabled:opacity-50"
+                              className={`${actionButtonBase} border-[#367F91]/25 bg-[#367F91]/10 text-[#246779] hover:border-[#367F91]/40 hover:bg-[#367F91]/20 focus-visible:ring-[#367F91]/40 dark:border-[#78B5C0]/25 dark:bg-[#367F91]/20 dark:text-[#9BD4DE] dark:hover:border-[#78B5C0]/40 dark:hover:bg-[#367F91]/30`}
                             >
-                              Complete
+                              {statusMutation.isPending &&
+                              !cancellingDeparture ? (
+                                <LoaderCircle className="h-4 w-4 animate-spin" />
+                              ) : (
+                                <CheckCircle2 className="h-4 w-4" />
+                              )}
                             </button>
 
                             <button
@@ -1044,9 +1063,13 @@ function DeparturesManagementPage() {
                               aria-label="Delete departure"
                               onClick={() => handleDelete(departure)}
                               disabled={deleteMutation.isPending}
-                              className="rounded-lg border border-rose-400/20 bg-rose-400/10 p-2 text-rose-700 transition hover:bg-rose-400/20 disabled:cursor-not-allowed disabled:opacity-50"
+                              className={`${actionButtonBase} border-rose-300/50 bg-rose-50/80 text-rose-700 hover:border-rose-300 hover:bg-rose-100 focus-visible:ring-rose-400/40 dark:border-rose-400/25 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:border-rose-400/40 dark:hover:bg-rose-950/60`}
                             >
-                              <Trash2 className="h-4 w-4" />
+                              {deleteMutation.isPending ? (
+                                <LoaderCircle className="h-4 w-4 animate-spin" />
+                              ) : (
+                                <Trash2 className="h-4 w-4" />
+                              )}
                             </button>
                           </>
                         )}
@@ -1060,10 +1083,9 @@ function DeparturesManagementPage() {
         )}
       </section>
 
-      {/* Cancellation Dialog */}
       {cancellingDeparture && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#14243D]/60 p-4 backdrop-blur-md"
           role="presentation"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) {
@@ -1075,18 +1097,18 @@ function DeparturesManagementPage() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="cancel-departure-title"
-            className="my-auto w-full max-w-lg overflow-hidden rounded-2xl border border-white/70 bg-white/85 shadow-2xl shadow-slate-950/20 backdrop-blur-2xl"
+            className="my-auto w-full max-w-lg overflow-hidden rounded-2xl border border-white/85 bg-[#FAF9F5]/95 shadow-[0_25px_80px_rgba(20,36,61,0.3)] backdrop-blur-2xl dark:border-white/10 dark:bg-slate-900/95 dark:shadow-[0_25px_80px_rgba(0,0,0,0.55)]"
           >
-            <div className="flex items-start justify-between gap-4 border-b border-white/60 bg-white/50 px-6 py-5">
+            <div className="flex items-start justify-between gap-4 border-b border-white/80 bg-white/70 px-6 py-5 backdrop-blur-xl dark:border-white/10 dark:bg-slate-800/80">
               <div>
                 <h2
                   id="cancel-departure-title"
-                  className="text-lg font-bold text-slate-900"
+                  className="text-lg font-extrabold text-[#14243D] dark:text-slate-100"
                 >
                   Cancel Departure
                 </h2>
 
-                <p className="mt-1 text-sm text-slate-500">
+                <p className="mt-1 text-sm text-[#64747D] dark:text-slate-400">
                   {getDeparturePackageName(cancellingDeparture)}
                 </p>
               </div>
@@ -1095,7 +1117,7 @@ function DeparturesManagementPage() {
                 type="button"
                 onClick={closeCancellationDialog}
                 disabled={statusMutation.isPending}
-                className="rounded-lg border border-white/60 bg-white/40 p-2 text-slate-500 transition hover:bg-white/80 hover:text-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-lg border border-white/90 bg-white/70 p-2 text-[#64747D] shadow-sm transition hover:border-[#367F91]/30 hover:bg-[#367F91]/10 hover:text-[#246779] disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/10 dark:bg-slate-700/70 dark:text-slate-400 dark:hover:border-[#78B5C0]/30 dark:hover:bg-[#367F91]/20 dark:hover:text-[#9BD4DE]"
                 aria-label="Close cancellation dialog"
               >
                 <X className="h-5 w-5" />
@@ -1130,7 +1152,7 @@ function DeparturesManagementPage() {
                   className={`${inputClasses} resize-y`}
                 />
 
-                <p className="mt-2 text-xs text-slate-500">
+                <p className="mt-2 text-xs text-[#71818B] dark:text-slate-500">
                   Minimum 5 and maximum 1000 characters.
                 </p>
               </div>
@@ -1138,13 +1160,13 @@ function DeparturesManagementPage() {
               {cancellationError && (
                 <div
                   role="alert"
-                  className="rounded-xl border border-rose-300/50 bg-rose-50/70 px-4 py-3 text-sm text-rose-700"
+                  className="rounded-xl border border-rose-200/90 bg-rose-50/85 px-4 py-3 text-sm font-medium text-rose-700 dark:border-rose-400/20 dark:bg-rose-950/40 dark:text-rose-300"
                 >
                   {cancellationError}
                 </div>
               )}
 
-              <div className="flex flex-wrap justify-end gap-3 border-t border-white/60 pt-5">
+              <div className="flex flex-wrap justify-end gap-3 border-t border-white/80 pt-5 dark:border-white/10">
                 <Button
                   type="button"
                   variant="outline"
@@ -1172,11 +1194,10 @@ function DeparturesManagementPage() {
         </div>
       )}
 
-      {/* Operation Error */}
       {operationError && (
         <div
           role="alert"
-          className="rounded-xl border border-rose-300/50 bg-rose-50/70 px-4 py-3 text-sm text-rose-700 shadow-sm"
+          className="rounded-xl border border-rose-200/90 bg-rose-50/85 px-4 py-3 text-sm font-medium text-rose-700 shadow-sm backdrop-blur-xl dark:border-rose-400/20 dark:bg-rose-950/40 dark:text-rose-300"
         >
           {operationError}
         </div>

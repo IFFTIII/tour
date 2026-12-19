@@ -28,12 +28,21 @@ const variantStyles: Record<CardVariant, string> = {
     "shadow-lg shadow-slate-900/5",
     "hover:bg-white/55",
     "hover:shadow-xl hover:shadow-slate-900/10",
+    "dark:border-slate-600/60",
+    "dark:bg-slate-900/55",
+    "dark:shadow-black/20",
+    "dark:hover:border-slate-500/70",
+    "dark:hover:bg-slate-800/70",
+    "dark:hover:shadow-black/30",
   ].join(" "),
 
   solid: [
     "border border-slate-200/80",
     "bg-white",
     "shadow-sm shadow-slate-900/5",
+    "dark:border-slate-700",
+    "dark:bg-slate-900",
+    "dark:shadow-black/20",
   ].join(" "),
 };
 

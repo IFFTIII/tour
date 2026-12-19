@@ -3,8 +3,8 @@ export interface Destination {
   _id?: string;
   name: string;
   slug: string;
-  country: string;
   region?: string;
+  country?: string;
   shortDescription: string;
   description: string;
   coverImage: string | null;
@@ -14,6 +14,8 @@ export interface Destination {
   travelInformation?: string;
   isFeatured: boolean;
   isActive: boolean;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface RelatedPackage {
@@ -30,14 +32,18 @@ export interface RelatedPackage {
   isActive: boolean;
 }
 
+export interface DestinationPagination {
+  currentPage: number;
+  totalPages: number;
+  totalItems: number;
+  limit: number;
+  hasNextPage?: boolean;
+  hasPreviousPage?: boolean;
+}
+
 export interface DestinationListData {
   destinations: Destination[];
-  pagination?: {
-    currentPage: number;
-    totalPages: number;
-    totalItems: number;
-    limit: number;
-  };
+  pagination?: DestinationPagination;
 }
 
 export interface DestinationDetailsData {

@@ -27,7 +27,7 @@ const defaultValues: BookingFormValues = {
 };
 
 const inputClasses =
-  "w-full min-w-0 rounded-xl border border-white/70 bg-white/40 px-4 py-3 text-sm text-slate-800 shadow-sm shadow-slate-900/5 backdrop-blur-xl outline-none transition-all duration-200 placeholder:text-slate-400 hover:bg-white/55 focus:border-blue-400/70 focus:bg-white/60 focus:ring-2 focus:ring-blue-400/15";
+  "w-full min-w-0 rounded-xl border border-white/70 bg-white/40 px-4 py-3 text-sm text-slate-800 shadow-sm shadow-slate-900/5 backdrop-blur-xl outline-none transition-all duration-200 placeholder:text-slate-400 hover:bg-white/55 focus:border-blue-400/70 focus:bg-white/60 focus:ring-2 focus:ring-blue-400/15 dark:border-slate-600/70 dark:bg-slate-800/55 dark:text-slate-100 dark:placeholder:text-slate-500 dark:hover:bg-slate-800/75 dark:focus:border-cyan-400/70 dark:focus:bg-slate-800/80 dark:focus:ring-cyan-400/15";
 
 function BookingForm({
   onSubmit,
@@ -74,12 +74,12 @@ function BookingForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
-      <div className="border-b border-white/60 pb-4">
-        <h2 className="text-xl font-bold text-slate-900">
+      <div className="border-b border-white/60 pb-4 dark:border-slate-700/70">
+        <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">
           Booking Information
         </h2>
 
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
           Enter your details to submit a booking request.
         </p>
       </div>
@@ -88,9 +88,9 @@ function BookingForm({
       <div>
         <label
           htmlFor="booking-full-name"
-          className="mb-2 block text-sm font-medium text-slate-700"
+          className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-200"
         >
-          Full Name <span className="text-red-600">*</span>
+          Full Name <span className="text-red-600 dark:text-red-400">*</span>
         </label>
 
         <input
@@ -113,9 +113,9 @@ function BookingForm({
         <div className="min-w-0">
           <label
             htmlFor="booking-email"
-            className="mb-2 block text-sm font-medium text-slate-700"
+            className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-200"
           >
-            Email Address <span className="text-red-600">*</span>
+            Email Address <span className="text-red-600 dark:text-red-400">*</span>
           </label>
 
           <input
@@ -136,9 +136,9 @@ function BookingForm({
         <div className="min-w-0">
           <label
             htmlFor="booking-phone"
-            className="mb-2 block text-sm font-medium text-slate-700"
+            className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-200"
           >
-            Phone Number <span className="text-red-600">*</span>
+            Phone Number <span className="text-red-600 dark:text-red-400">*</span>
           </label>
 
           <input
@@ -161,9 +161,9 @@ function BookingForm({
       <div>
         <label
           htmlFor="booking-travellers"
-          className="mb-2 block text-sm font-medium text-slate-700"
+          className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-200"
         >
-          Number of Travellers <span className="text-red-600">*</span>
+          Number of Travellers <span className="text-red-600 dark:text-red-400">*</span>
         </label>
 
         <input
@@ -185,7 +185,7 @@ function BookingForm({
           className={inputClasses}
         />
 
-        <p className="mt-2 text-xs leading-5 text-slate-500">
+        <p className="mt-2 text-xs leading-5 text-slate-500 dark:text-slate-400">
           Maximum 50 travellers per booking request. Actual capacity is
           confirmed by the booking team.
         </p>
@@ -195,10 +195,10 @@ function BookingForm({
       <div>
         <label
           htmlFor="booking-special-requests"
-          className="mb-2 block text-sm font-medium text-slate-700"
+          className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-200"
         >
           Special Requests
-          <span className="ml-1 font-normal text-slate-400">
+          <span className="ml-1 font-normal text-slate-400 dark:text-slate-500">
             (Optional)
           </span>
         </label>
@@ -215,13 +215,13 @@ function BookingForm({
           className={`${inputClasses} resize-y`}
         />
 
-        <p className="mt-2 text-right text-xs text-slate-400">
+        <p className="mt-2 text-right text-xs text-slate-400 dark:text-slate-500">
           {values.specialRequests.length}/1000
         </p>
       </div>
 
       {/* Terms */}
-      <div className="flex items-start gap-3 rounded-xl border border-white/60 bg-white/25 p-4 backdrop-blur-xl">
+      <div className="flex items-start gap-3 rounded-xl border border-white/60 bg-white/25 p-4 backdrop-blur-xl dark:border-slate-700/70 dark:bg-slate-800/45">
         <input
           id="booking-terms"
           type="checkbox"
@@ -229,23 +229,23 @@ function BookingForm({
           onChange={(event) =>
             updateField("acceptedTerms", event.target.checked)
           }
-          className="mt-1 h-4 w-4 shrink-0 cursor-pointer rounded border-slate-300 bg-white/70 text-blue-600 accent-blue-600 focus:ring-2 focus:ring-blue-500/30"
+          className="mt-1 h-4 w-4 shrink-0 cursor-pointer rounded border-slate-300 bg-white/70 text-blue-600 accent-blue-600 focus:ring-2 focus:ring-blue-500/30 dark:border-slate-500 dark:bg-slate-700 dark:accent-cyan-500 dark:focus:ring-cyan-400/30"
         />
 
         <label
           htmlFor="booking-terms"
-          className="cursor-pointer text-sm leading-6 text-slate-600"
+          className="cursor-pointer text-sm leading-6 text-slate-600 dark:text-slate-300"
         >
           I confirm that the information provided is correct and agree to
           the booking terms and conditions.
-          <span className="text-red-600"> *</span>
+          <span className="text-red-600 dark:text-red-400"> *</span>
         </label>
       </div>
 
       {error && (
         <p
           role="alert"
-          className="rounded-xl border border-red-200/70 bg-red-50/50 px-4 py-3 text-sm font-medium text-red-700 backdrop-blur-xl"
+          className="rounded-xl border border-red-200/70 bg-red-50/50 px-4 py-3 text-sm font-medium text-red-700 backdrop-blur-xl dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
         >
           {error}
         </p>
@@ -254,12 +254,12 @@ function BookingForm({
       <button
         type="submit"
         disabled={submitting}
-        className="flex w-full items-center justify-center rounded-xl bg-linear-to-r from-blue-600 to-blue-700 px-5 py-3 font-semibold text-white shadow-md shadow-blue-900/15 transition-all duration-200 hover:-translate-y-0.5 hover:from-blue-700 hover:to-blue-800 hover:shadow-lg hover:shadow-blue-900/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+        className="flex w-full items-center justify-center rounded-xl bg-linear-to-r from-blue-600 to-blue-700 px-5 py-3 font-semibold text-white shadow-md shadow-blue-900/15 transition-all duration-200 hover:-translate-y-0.5 hover:from-blue-700 hover:to-blue-800 hover:shadow-lg hover:shadow-blue-900/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 dark:from-cyan-700 dark:to-blue-800 dark:shadow-black/25 dark:hover:from-cyan-600 dark:hover:to-blue-700 dark:focus-visible:ring-offset-slate-900"
       >
         {submitting ? "Submitting Request..." : "Submit Booking Request"}
       </button>
 
-      <p className="text-center text-xs leading-5 text-slate-500">
+      <p className="text-center text-xs leading-5 text-slate-500 dark:text-slate-400">
         Your booking will remain pending until reviewed and confirmed by
         our team. No online payment is collected at this stage.
       </p>

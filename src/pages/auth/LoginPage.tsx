@@ -1,4 +1,3 @@
-
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -21,7 +20,6 @@ import type { LoginCredentials } from "../../features/auth/types/auth.types";
 
 function LoginPage() {
   const navigate = useNavigate();
-
   const { login, isLoggingIn } = useAuthContext();
 
   const [credentials, setCredentials] = useState<LoginCredentials>({
@@ -31,11 +29,7 @@ function LoginPage() {
 
   const [error, setError] = useState("");
 
-  // Handle input changes.
-  const handleChange = (
-    field: keyof LoginCredentials,
-    value: string
-  ) => {
+  const handleChange = (field: keyof LoginCredentials, value: string) => {
     setCredentials((previous) => ({
       ...previous,
       [field]: value,
@@ -44,7 +38,6 @@ function LoginPage() {
     setError("");
   };
 
-  // Validate login form.
   const validateForm = (): boolean => {
     const email = credentials.email.trim();
 
@@ -66,10 +59,7 @@ function LoginPage() {
     return true;
   };
 
-  // Submit login form.
-  const handleSubmit = async (
-    event: FormEvent<HTMLFormElement>
-  ) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     if (isLoggingIn) return;
@@ -79,16 +69,13 @@ function LoginPage() {
     if (!validateForm()) return;
 
     try {
-      // Step 1: Authenticate user.
       const response = await login({
         email: credentials.email.trim().toLowerCase(),
         password: credentials.password,
       });
 
-      // Step 2: Get authenticated user.
       const authenticatedUser = response.data.user;
 
-      // Step 3: Navigate according to user role.
       switch (authenticatedUser.role) {
         case "admin":
         case "staff":
@@ -124,11 +111,9 @@ function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 lg:grid lg:grid-cols-2">
-
-      {/* Left: Travel Visual Panel */}
-      <section className="relative hidden min-h-screen overflow-hidden bg-[#10213f] p-12 text-white lg:flex lg:flex-col lg:justify-between">
-
+    <main className="min-h-screen bg-[#F4F7F7] lg:grid lg:grid-cols-2">
+      {/* Left travel panel */}
+      <section className="relative hidden min-h-screen overflow-hidden bg-[#14243D] p-12 text-white lg:flex lg:flex-col lg:justify-between xl:p-16">
         <div
           className="absolute inset-0 bg-cover bg-center opacity-35"
           style={{
@@ -137,26 +122,22 @@ function LoginPage() {
           }}
         />
 
-        <div className="absolute inset-0 bg-linear-to-br from-[#10213f]/95 via-[#10213f]/65 to-blue-950/80" />
+        <div className="absolute inset-0 bg-linear-to-br from-[#14243D]/95 via-[#14243D]/75 to-[#367F91]/70" />
 
-        {/* Brand */}
         <div className="relative z-10">
           <Link to="/" className="inline-flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-xl font-black text-blue-900">
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-xl font-black text-[#14243D]">
               T
-            </div>
-
+            </span>
             <span className="text-2xl font-bold tracking-tight">
               TourFlow
             </span>
           </Link>
         </div>
 
-        {/* Main Content */}
         <div className="relative z-10 max-w-xl py-16">
-
-          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm text-blue-100 backdrop-blur">
-            <Sparkles size={15} />
+          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm text-[#D6E0E7] backdrop-blur-md">
+            <Sparkles size={15} className="text-[#A9D6DE]" />
             Welcome back to your journey
           </div>
 
@@ -165,211 +146,172 @@ function LoginPage() {
             <br />
             Your memories.
             <br />
-            <span className="text-sky-300">
-              Your adventure.
-            </span>
+            <span className="text-[#A9D6DE]">Your adventure.</span>
           </h1>
 
-          <p className="mt-6 max-w-md text-base leading-8 text-blue-100/80">
+          <p className="mt-6 max-w-md text-base leading-8 text-[#D6E0E7]/85">
             Sign in to your TourFlow account and continue discovering
             remarkable destinations and unforgettable travel experiences.
           </p>
 
-          {/* Benefits */}
           <div className="mt-10 space-y-5">
-
             <div className="flex items-center gap-4">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10">
-                <Globe2 size={21} className="text-sky-300" />
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/10">
+                <Globe2 size={21} className="text-[#A9D6DE]" />
               </div>
-
               <div>
-                <p className="font-semibold">
-                  Explore destinations
-                </p>
-
-                <p className="text-sm text-blue-100/60">
+                <p className="font-semibold">Explore destinations</p>
+                <p className="text-sm text-[#D6E0E7]/65">
                   Discover places worth visiting.
                 </p>
               </div>
             </div>
 
             <div className="flex items-center gap-4">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10">
-                <ShieldCheck size={21} className="text-sky-300" />
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/10">
+                <ShieldCheck size={21} className="text-[#A9D6DE]" />
               </div>
-
               <div>
-                <p className="font-semibold">
-                  Secure account access
-                </p>
-
-                <p className="text-sm text-blue-100/60">
+                <p className="font-semibold">Secure account access</p>
+                <p className="text-sm text-[#D6E0E7]/65">
                   Access your account with confidence.
                 </p>
               </div>
             </div>
 
             <div className="flex items-center gap-4">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10">
-                <Compass size={21} className="text-sky-300" />
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/10">
+                <Compass size={21} className="text-[#A9D6DE]" />
               </div>
-
               <div>
-                <p className="font-semibold">
-                  Manage your bookings
-                </p>
-
-                <p className="text-sm text-blue-100/60">
+                <p className="font-semibold">Manage your bookings</p>
+                <p className="text-sm text-[#D6E0E7]/65">
                   Keep your travel plans organized.
                 </p>
               </div>
             </div>
-
           </div>
         </div>
 
-        {/* Footer */}
-        <div className="relative z-10 flex items-center justify-between border-t border-white/15 pt-6 text-xs text-blue-100/60">
+        <div className="relative z-10 flex items-center justify-between border-t border-white/15 pt-6 text-xs text-[#D6E0E7]/60">
           <span>© {new Date().getFullYear()} TourFlow</span>
           <span>Discover. Book. Experience.</span>
         </div>
       </section>
 
-      {/* Right: Login Form */}
-      <section className="flex min-h-screen items-center justify-center px-5 py-10 sm:px-10 lg:px-12">
+      {/* Login form */}
+      <section className="relative flex min-h-screen items-center justify-center overflow-hidden px-5 py-10 sm:px-10 lg:px-12">
+        <div className="pointer-events-none absolute -right-32 -top-32 h-80 w-80 rounded-full bg-[#78B5C0]/20 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-32 -left-32 h-80 w-80 rounded-full bg-[#367F91]/10 blur-3xl" />
 
-        <div className="w-full max-w-md">
-
-          {/* Mobile Brand */}
+        <div className="relative w-full max-w-md">
           <div className="mb-10 flex items-center justify-between lg:hidden">
-
             <Link to="/" className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-700 text-lg font-bold text-white">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#14243D] text-lg font-bold text-white">
                 T
-              </div>
-
-              <span className="text-xl font-bold text-slate-900">
-                TourFlow
+              </span>
+              <span className="text-xl font-bold text-[#14243D]">
+                Tour<span className="text-[#367F91]">Flow</span>
               </span>
             </Link>
 
             <Link
               to="/signup"
-              className="text-sm font-semibold text-blue-700 hover:text-blue-800"
+              className="text-sm font-semibold text-[#367F91] transition hover:text-[#14243D]"
             >
               Create Account
             </Link>
-
           </div>
 
-          {/* Heading */}
           <div className="mb-8">
-
-            <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-100 text-blue-700">
+            <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#367F91]/10 text-[#367F91]">
               <Compass size={25} />
             </div>
 
-            <p className="mb-2 text-sm font-semibold uppercase tracking-wider text-blue-700">
+            <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-[#367F91]">
               Welcome back
             </p>
 
-            <h2 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+            <h2 className="text-3xl font-bold tracking-tight text-[#14243D] sm:text-4xl">
               Sign in to TourFlow
             </h2>
 
-            <p className="mt-3 text-sm leading-6 text-slate-500">
+            <p className="mt-3 text-sm leading-7 text-slate-500">
               Enter your account details to continue your journey.
             </p>
-
           </div>
 
-          {/* Login Error */}
-          <FormError
-            message={error || null}
-            title="Login Failed"
-          />
+          <div className="rounded-3xl border border-white/80 bg-white/85 p-6 shadow-xl shadow-[#14243D]/8 backdrop-blur-xl sm:p-8">
+            <FormError message={error || null} title="Login Failed" />
 
-          {/* Login Form */}
-          <form
-            onSubmit={handleSubmit}
-            className="space-y-5"
-            noValidate
-          >
+            <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+              <TextInput
+                label="Email Address"
+                name="email"
+                type="email"
+                value={credentials.email}
+                onChange={(value) => handleChange("email", value)}
+                placeholder="you@example.com"
+                required
+                autoComplete="email"
+              />
 
-            <TextInput
-              label="Email Address"
-              name="email"
-              type="email"
-              value={credentials.email}
-              onChange={(value) =>
-                handleChange("email", value)
-              }
-              placeholder="you@example.com"
-              required
-              autoComplete="email"
-            />
+              <PasswordInput
+                label="Password"
+                name="password"
+                value={credentials.password}
+                onChange={(value) => handleChange("password", value)}
+                placeholder="Enter your password"
+              />
 
-            <PasswordInput
-              label="Password"
-              name="password"
-              value={credentials.password}
-              onChange={(value) =>
-                handleChange("password", value)
-              }
-              placeholder="Enter your password"
-            />
+              <div className="flex justify-end">
+                <Link
+                  to="/forgot-password"
+                  className="text-sm font-semibold text-[#367F91] transition hover:text-[#14243D]"
+                >
+                  Forgot Password?
+                </Link>
+              </div>
 
-            {/* Submit Button */}
-            <Button
-              type="submit"
-              block
-              loading={isLoggingIn}
-              disabled={isLoggingIn}
-            >
-              <span className="inline-flex items-center justify-center gap-2">
-                Sign In
-                <ArrowRight size={17} />
-              </span>
-            </Button>
+              <Button
+                type="submit"
+                block
+                loading={isLoggingIn}
+                disabled={isLoggingIn}
+              >
+                <span className="inline-flex items-center justify-center gap-2">
+                  Sign In
+                  <ArrowRight size={17} />
+                </span>
+              </Button>
+            </form>
 
-          </form>
-
-          {/* Signup and Forgot Password */}
-          <div className="mt-8 border-t border-slate-200 pt-6 text-center">
-
-            <p className="text-sm text-slate-600">
-              Don't have an account?{" "}
+            <div className="mt-7 border-t border-slate-100 pt-6 text-center">
+              <p className="text-sm text-slate-600">
+                Don&apos;t have an account?{" "}
+                <Link
+                  to="/signup"
+                  className="font-semibold text-[#367F91] transition hover:text-[#14243D]"
+                >
+                  Create Account
+                </Link>
+              </p>
 
               <Link
-                to="/signup"
-                className="font-semibold text-blue-700 transition hover:text-blue-800"
+                to="/"
+                className="mt-5 inline-block text-xs font-medium text-slate-400 transition hover:text-[#367F91]"
               >
-                Create Account
-              </Link>
-            </p>
-
-            <div className="mt-4">
-              <Link
-                to="/forgot-password"
-                className="text-sm font-medium text-slate-500 transition hover:text-blue-700"
-              >
-                Forgot Password?
+                Back to Home
               </Link>
             </div>
-
-            <Link
-              to="/"
-              className="mt-5 inline-block text-xs font-medium text-slate-400 transition hover:text-slate-600"
-            >
-              Back to Home
-            </Link>
-
           </div>
 
+          <p className="mt-6 text-center text-xs text-slate-400">
+            Discover. Book. Experience.
+          </p>
         </div>
       </section>
-    </div>
+    </main>
   );
 }
 

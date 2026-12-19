@@ -76,16 +76,22 @@ function UserMenu({
           flex items-center gap-3 rounded-xl border border-transparent p-1.5
           transition-all duration-300
           hover:border-white/70 hover:bg-white/45 hover:shadow-sm
+          dark:hover:border-slate-600/70 dark:hover:bg-slate-800/60
           focus-visible:outline-none focus-visible:ring-2
           focus-visible:ring-blue-500 focus-visible:ring-offset-2
           focus-visible:ring-offset-white/50
+          dark:focus-visible:ring-offset-slate-950
         "
       >
         {user.avatarUrl ? (
           <img
             src={user.avatarUrl}
             alt=""
-            className="h-10 w-10 rounded-full border-2 border-white/80 object-cover shadow-md ring-1 ring-slate-200/70"
+            className="
+              h-10 w-10 rounded-full border-2 border-white/80
+              object-cover shadow-md ring-1 ring-slate-200/70
+              dark:border-slate-600 dark:ring-slate-700
+            "
           />
         ) : (
           <span
@@ -101,12 +107,12 @@ function UserMenu({
         )}
 
         <span className="hidden min-w-0 text-left sm:block">
-          <span className="block max-w-36 truncate text-sm font-semibold text-slate-800">
+          <span className="block max-w-36 truncate text-sm font-semibold text-slate-800 dark:text-slate-100">
             {user.name}
           </span>
 
           {user.role && (
-            <span className="block text-xs capitalize text-slate-500">
+            <span className="block text-xs capitalize text-slate-500 dark:text-slate-400">
               {user.role}
             </span>
           )}
@@ -115,7 +121,8 @@ function UserMenu({
         <svg
           viewBox="0 0 24 24"
           className={`
-            hidden h-4 w-4 shrink-0 text-slate-400 transition-transform duration-300 sm:block
+            hidden h-4 w-4 shrink-0 text-slate-400 transition-transform duration-300
+            dark:text-slate-500 sm:block
             ${open ? "rotate-180" : ""}
           `}
           fill="none"
@@ -140,16 +147,24 @@ function UserMenu({
             border border-white/70
             bg-white/75 backdrop-blur-2xl
             shadow-xl shadow-slate-900/10
+            dark:border-slate-700/80
+            dark:bg-slate-900/95
+            dark:shadow-black/30
           "
         >
           {/* User Information */}
-          <div className="border-b border-white/70 bg-white/20 px-4 py-4">
-            <p className="truncate text-sm font-semibold text-slate-900">
+          <div
+            className="
+              border-b border-white/70 bg-white/20 px-4 py-4
+              dark:border-slate-700 dark:bg-slate-800/60
+            "
+          >
+            <p className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
               {user.name}
             </p>
 
             {user.role && (
-              <p className="mt-1 text-xs capitalize text-slate-500">
+              <p className="mt-1 text-xs capitalize text-slate-500 dark:text-slate-400">
                 {user.role}
               </p>
             )}
@@ -169,11 +184,18 @@ function UserMenu({
                   transition-all duration-200
                   hover:border-white/70 hover:bg-white/55 hover:text-blue-700
                   focus-visible:outline-none focus-visible:bg-white/60
+                  dark:text-slate-300
+                  dark:hover:border-slate-600/70 dark:hover:bg-slate-800
+                  dark:hover:text-blue-300
+                  dark:focus-visible:bg-slate-800
                 "
               >
                 <svg
                   viewBox="0 0 24 24"
-                  className="h-5 w-5 shrink-0 text-slate-400 transition-colors group-hover:text-blue-600"
+                  className="
+                    h-5 w-5 shrink-0 text-slate-400 transition-colors
+                    dark:text-slate-500
+                  "
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="1.8"
@@ -201,11 +223,15 @@ function UserMenu({
                   transition-all duration-200
                   hover:border-white/70 hover:bg-white/55 hover:text-blue-700
                   focus-visible:outline-none focus-visible:bg-white/60
+                  dark:text-slate-300
+                  dark:hover:border-slate-600/70 dark:hover:bg-slate-800
+                  dark:hover:text-blue-300
+                  dark:focus-visible:bg-slate-800
                 "
               >
                 <svg
                   viewBox="0 0 24 24"
-                  className="h-5 w-5 shrink-0 text-slate-400"
+                  className="h-5 w-5 shrink-0 text-slate-400 dark:text-slate-500"
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="1.8"
@@ -223,7 +249,7 @@ function UserMenu({
           </div>
 
           {/* Logout */}
-          <div className="border-t border-white/70 p-2">
+          <div className="border-t border-white/70 p-2 dark:border-slate-700">
             <button
               type="button"
               role="menuitem"
@@ -235,6 +261,9 @@ function UserMenu({
                 transition-all duration-200
                 hover:border-red-300/30 hover:bg-red-500/10
                 focus-visible:outline-none focus-visible:bg-red-500/10
+                dark:text-red-400
+                dark:hover:border-red-400/20 dark:hover:bg-red-500/15
+                dark:focus-visible:bg-red-500/15
               "
             >
               <svg

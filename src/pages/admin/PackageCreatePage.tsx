@@ -77,8 +77,9 @@ function PackageCreatePage() {
         description="Add a new tour package to your TourFlow inventory by providing its details, pricing, itinerary and availability."
       />
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-slate-500">
+      {/* Navigation and Instructions */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/70 bg-white/40 p-4 shadow-sm backdrop-blur-xl dark:border-slate-700/70 dark:bg-slate-900/50 dark:shadow-black/15">
+        <p className="text-sm font-medium text-[#53616A] dark:text-slate-300">
           Create and publish a new tour package.
         </p>
 
@@ -90,13 +91,14 @@ function PackageCreatePage() {
         </Button>
       </div>
 
+      {/* Success Notification */}
       {successMessage && (
         <div
           role="status"
-          className="relative overflow-hidden rounded-2xl border border-emerald-200/70 bg-emerald-50/70 p-5 shadow-lg shadow-emerald-900/5 backdrop-blur-xl"
+          className="relative overflow-hidden rounded-2xl border border-[#367F91]/25 bg-[#EAF4F3]/80 p-5 shadow-lg shadow-[#14243D]/5 backdrop-blur-2xl dark:border-[#78B5C0]/30 dark:bg-[#367F91]/15 dark:shadow-black/15"
         >
           <div className="flex items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-300/40 bg-emerald-100/70 text-emerald-700">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#367F91]/25 bg-[#367F91]/10 text-[#367F91] dark:border-[#78B5C0]/30 dark:bg-[#78B5C0]/15 dark:text-[#9ACBD3]">
               <svg
                 aria-hidden="true"
                 viewBox="0 0 24 24"
@@ -114,11 +116,11 @@ function PackageCreatePage() {
             </div>
 
             <div className="min-w-0 flex-1">
-              <h3 className="font-semibold text-emerald-900">
+              <h3 className="font-semibold text-[#14243D] dark:text-slate-100">
                 Package Saved Successfully
               </h3>
 
-              <p className="mt-1 text-sm leading-6 text-emerald-800">
+              <p className="mt-1 text-sm leading-6 text-[#367F91] dark:text-[#9ACBD3]">
                 {successMessage}
               </p>
 
@@ -135,13 +137,14 @@ function PackageCreatePage() {
         </div>
       )}
 
+      {/* Error Notification */}
       {errorMessage && (
         <div
           role="alert"
-          className="relative overflow-hidden rounded-2xl border border-red-200/70 bg-red-50/70 p-5 shadow-lg shadow-red-900/5 backdrop-blur-xl"
+          className="relative overflow-hidden rounded-2xl border border-red-200/70 bg-red-50/75 p-5 shadow-lg shadow-red-900/5 backdrop-blur-2xl dark:border-red-400/25 dark:bg-red-950/35 dark:shadow-black/10"
         >
           <div className="flex items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-red-300/40 bg-red-100/70 text-red-700">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-red-300/40 bg-red-100/70 text-red-700 dark:border-red-400/25 dark:bg-red-900/35 dark:text-red-300">
               <svg
                 aria-hidden="true"
                 viewBox="0 0 24 24"
@@ -153,17 +156,17 @@ function PackageCreatePage() {
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  d="M12 9v4m0 4h.01M10.3 3.9 2.8 17a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3l-7.5-13.1a2 2 0 0 0-3.4 0Z"
+                  d="M12 9v4m0 4h.01M10.3 3.9 2.8 17a2 2 0 0 1 1.7 3h15a2 2 0 0 0 1.7-3l-7.5-13.1a2 2 0 0 0-3.4 0Z"
                 />
               </svg>
             </div>
 
             <div className="min-w-0 flex-1">
-              <h3 className="font-semibold text-red-900">
+              <h3 className="font-semibold text-red-900 dark:text-red-200">
                 Package Could Not Be Saved
               </h3>
 
-              <p className="mt-1 wrap-break-words text-sm leading-6 text-red-800">
+              <p className="mt-1 wrap-break-words text-sm leading-6 text-red-800 dark:text-red-300">
                 {errorMessage}
               </p>
             </div>
@@ -171,18 +174,21 @@ function PackageCreatePage() {
         </div>
       )}
 
-      <section className="relative overflow-hidden rounded-2xl border border-white/70 bg-white/45 shadow-lg shadow-slate-900/5 backdrop-blur-2xl transition-all duration-300 hover:bg-white/55 hover:shadow-xl hover:shadow-slate-900/10">
+      {/* Package Form Panel */}
+      <section className="relative overflow-hidden rounded-3xl border border-white/75 bg-white/50 shadow-xl shadow-[#14243D]/6 backdrop-blur-2xl transition-all duration-300 hover:bg-white/60 hover:shadow-2xl hover:shadow-[#14243D]/8 dark:border-slate-700/70 dark:bg-slate-900/50 dark:shadow-black/20 dark:hover:bg-slate-900/65 dark:hover:shadow-black/30">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-16 -top-20 h-48 w-48 rounded-full bg-blue-400/10 blur-3xl"
+          className="pointer-events-none absolute -right-16 -top-20 h-48 w-48 rounded-full bg-[#367F91]/10 blur-3xl dark:bg-[#78B5C0]/10"
         />
 
-        <div className="relative z-10 border-b border-white/60 p-5 sm:p-6">
-          <h2 className="text-lg font-bold text-slate-900">
+        <div className="relative z-10 border-b border-white/70 bg-white/20 p-5 sm:p-6 dark:border-slate-700/70 dark:bg-slate-800/25">
+          <div className="mb-3 h-1 w-12 rounded-full bg-[#367F91] dark:bg-[#78B5C0]" />
+
+          <h2 className="text-lg font-bold text-[#14243D] dark:text-slate-100">
             Package Information
           </h2>
 
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-[#53616A] dark:text-slate-300">
             Complete the form below to add your tour package.
           </p>
         </div>

@@ -20,23 +20,23 @@ function SuccessState({
   return (
     <div
       role="status"
-      className={`relative flex flex-col items-center justify-center overflow-hidden rounded-2xl border border-green-200/70 bg-white/45 px-6 py-10 text-center shadow-lg shadow-green-900/5 backdrop-blur-2xl transition-all duration-300 hover:bg-white/55 hover:shadow-xl hover:shadow-green-900/10 ${className}`}
+      className={`relative flex flex-col items-center justify-center overflow-hidden rounded-2xl border border-green-200/70 bg-white/45 px-6 py-10 text-center shadow-lg shadow-green-900/5 backdrop-blur-2xl transition-all duration-300 hover:bg-white/55 hover:shadow-xl hover:shadow-green-900/10 dark:border-green-800/60 dark:bg-slate-900/75 dark:shadow-black/20 dark:hover:border-green-700/70 dark:hover:bg-slate-800/80 ${className}`}
     >
       {/* Subtle success ambient background */}
       <div
-        className="pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full bg-green-400/10 blur-3xl"
+        className="pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full bg-green-400/10 blur-3xl dark:bg-green-400/15"
         aria-hidden="true"
       />
 
-      <div className="relative z-10 mb-5 flex h-16 w-16 items-center justify-center rounded-full border border-green-300/30 bg-green-100/60 text-green-600 shadow-sm backdrop-blur-xl">
+      <div className="relative z-10 mb-5 flex h-16 w-16 items-center justify-center rounded-full border border-green-300/30 bg-green-100/60 text-green-600 shadow-sm backdrop-blur-xl dark:border-green-700/50 dark:bg-green-900/40 dark:text-green-400">
         {icon || <CheckCircle2 size={36} strokeWidth={2} />}
       </div>
 
-      <h2 className="relative z-10 text-xl font-bold text-slate-900">
+      <h2 className="relative z-10 text-xl font-bold text-slate-900 dark:text-slate-100">
         {title}
       </h2>
 
-      <p className="relative z-10 mt-3 max-w-md text-sm leading-6 text-slate-600">
+      <p className="relative z-10 mt-3 max-w-md text-sm leading-6 text-slate-600 dark:text-slate-300">
         {description}
       </p>
 

@@ -1,9 +1,12 @@
 
 import { useState, type FormEvent } from "react";
+
 import type { LoginCredentials } from "../types/auth.types";
+
 import TextInput from "../../../components/ui/TextInput";
 import PasswordInput from "../../../components/ui/PasswordInput";
 import Button from "../../../components/ui/Button";
+
 import FormError from "./FormError";
 
 interface LoginFormProps {
@@ -11,12 +14,17 @@ interface LoginFormProps {
   loading?: boolean;
 }
 
-function LoginForm({ onSubmit, loading = false }: LoginFormProps) {
+function LoginForm({
+  onSubmit,
+  loading = false,
+}: LoginFormProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (
+    event: FormEvent<HTMLFormElement>,
+  ) => {
     event.preventDefault();
 
     if (!email.trim() || !password) {
@@ -27,20 +35,25 @@ function LoginForm({ onSubmit, loading = false }: LoginFormProps) {
     setError("");
 
     try {
-      await onSubmit({ email: email.trim(), password });
+      await onSubmit({
+        email: email.trim(),
+        password,
+      });
     } catch {
-      setError("Unable to sign in. Please check your credentials.");
+      setError(
+        "Unable to sign in. Please check your credentials.",
+      );
     }
   };
 
   return (
     <form
       onSubmit={handleSubmit}
-      className="relative space-y-5"
+      className="relative space-y-6"
     >
       <FormError message={error} />
 
-      <div className="space-y-4">
+      <div className="space-y-5">
         <TextInput
           label="Email Address"
           type="email"
@@ -59,7 +72,7 @@ function LoginForm({ onSubmit, loading = false }: LoginFormProps) {
         />
       </div>
 
-      <div className="pt-1">
+      <div className="pt-2">
         <Button
           type="submit"
           block

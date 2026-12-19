@@ -7,12 +7,12 @@ import type {
   CurrentUserResponse,
   LoginCredentials,
   LogoutResponse,
+  ProfileResponse,
+  UpdateProfilePayload,
 } from "../types/auth.types";
 
 export const authService = {
-  async login(
-    credentials: LoginCredentials
-  ): Promise<AuthResponse> {
+  async login(credentials: LoginCredentials): Promise<AuthResponse> {
     const response = await apiClient.post<AuthResponse>(
       "/auth/login",
       credentials
@@ -33,17 +33,43 @@ export const authService = {
   },
 
   async getCurrentUser(): Promise<CurrentUserResponse> {
-    const response = await apiClient.get<CurrentUserResponse>(
-      "/auth/me"
+    const response = await apiClient.get<CurrentUserResponse>("/auth/me");
+
+    return response.data;
+  },
+
+  async getProfile(): Promise<ProfileResponse> {
+    const response = await apiClient.get<ProfileResponse>("/profile/");
+
+    return response.data;
+  },
+
+  async updateProfile(
+    payload: UpdateProfilePayload
+  ): Promise<ProfileResponse> {
+    const response = await apiClient.patch<ProfileResponse>(
+      "/profile/",
+      payload
+    );
+
+    return response.data;
+  },
+
+  async uploadProfilePhoto(file: File): Promise<ProfileResponse> {
+    const formData = new FormData();
+
+    formData.append("avatar", file);
+
+    const response = await apiClient.patch<ProfileResponse>(
+      "/profile/photo",
+      formData
     );
 
     return response.data;
   },
 
   async logout(): Promise<LogoutResponse> {
-    const response = await apiClient.post<LogoutResponse>(
-      "/auth/logout"
-    );
+    const response = await apiClient.post<LogoutResponse>("/auth/logout");
 
     return response.data;
   },

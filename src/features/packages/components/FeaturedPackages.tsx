@@ -24,43 +24,47 @@ function FeaturedPackages({
   onBook,
 }: FeaturedPackagesProps) {
   return (
-    <section className="py-12 sm:py-16">
+    <section className="relative py-12 sm:py-16">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-          <div className="max-w-2xl">
-            <p className="mb-2 text-sm font-semibold uppercase tracking-wider text-teal-700">
-              Explore Pakistan
-            </p>
+        <div className="relative mb-8 overflow-hidden rounded-3xl border border-white/70 bg-white/45 p-5 shadow-xl shadow-[#14243D]/5 backdrop-blur-2xl dark:border-white/10 dark:bg-slate-900/60 dark:shadow-black/20 sm:p-6">
+          <div className="pointer-events-none absolute -right-12 -top-16 h-40 w-40 rounded-full bg-[#78B5C0]/15 blur-3xl dark:bg-[#78B5C0]/10" />
 
-            <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-              {title}
-            </h2>
+          <div className="relative z-10 flex flex-wrap items-end justify-between gap-5">
+            <div className="max-w-2xl">
+              <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-[#367F91] dark:text-[#78B5C0] sm:text-sm">
+                Explore Pakistan
+              </p>
 
-            <p className="mt-2 text-sm leading-6 text-slate-600 sm:text-base">
-              {description}
-            </p>
-          </div>
+              <h2 className="text-2xl font-bold tracking-tight text-[#14243D] dark:text-slate-100 sm:text-3xl">
+                {title}
+              </h2>
 
-          <Link
-            to={viewAllHref}
-            className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-white/70 bg-white/35 px-4 py-2.5 text-sm font-semibold text-blue-700 shadow-sm shadow-slate-900/5 backdrop-blur-xl transition-all duration-200 hover:border-blue-300/50 hover:bg-white/60 hover:text-blue-800 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
-          >
-            View all packages
+              <p className="mt-2 text-sm leading-6 text-[#53616A] dark:text-slate-400 sm:text-base">
+                {description}
+              </p>
+            </div>
 
-            <svg
-              viewBox="0 0 24 24"
-              className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
+            <Link
+              to={viewAllHref}
+              className="group inline-flex shrink-0 items-center gap-2 rounded-xl border border-white/80 bg-white/60 px-4 py-3 text-sm font-semibold text-[#263F59] shadow-md shadow-[#14243D]/5 backdrop-blur-xl transition-all duration-200 hover:-translate-y-0.5 hover:border-[#78B5C0] hover:bg-white/85 hover:text-[#367F91] hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#367F91] focus-visible:ring-offset-2 dark:border-white/10 dark:bg-slate-800/70 dark:text-slate-200 dark:shadow-black/10 dark:hover:border-[#78B5C0]/50 dark:hover:bg-slate-800 dark:hover:text-[#A9D2DB] dark:focus-visible:ring-offset-slate-950"
             >
-              <path d="M5 12h14" />
-              <path d="m13 6 6 6-6 6" />
-            </svg>
-          </Link>
+              View all packages
+
+              <svg
+                viewBox="0 0 24 24"
+                className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M5 12h14" />
+                <path d="m13 6 6 6-6 6" />
+              </svg>
+            </Link>
+          </div>
         </div>
 
         <PackageGrid

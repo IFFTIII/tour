@@ -51,6 +51,18 @@ function IconButton({
         disabled:hover:bg-white/35
         disabled:hover:shadow-sm
         disabled:active:scale-100
+
+        dark:border-slate-600/70
+        dark:bg-slate-800/60
+        dark:text-slate-300
+        dark:hover:border-slate-500
+        dark:hover:bg-slate-700/80
+        dark:hover:text-white
+        dark:hover:shadow-black/20
+        dark:focus-visible:ring-[#78B5C0]
+        dark:focus-visible:ring-offset-slate-900
+        dark:disabled:hover:bg-slate-800/60
+
         ${sizeStyles[size]}
         ${className}
       `}

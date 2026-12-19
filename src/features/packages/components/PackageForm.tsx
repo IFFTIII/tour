@@ -244,13 +244,19 @@ function PackageForm({
   ];
 
   const sectionClass =
-    "relative space-y-5 overflow-hidden rounded-2xl border border-white/70 bg-white/35 p-5 shadow-lg shadow-slate-900/5 backdrop-blur-2xl sm:p-6";
+    "relative space-y-5 overflow-hidden rounded-2xl border border-white/70 bg-white/35 p-5 shadow-lg shadow-[#14243D]/5 backdrop-blur-2xl dark:border-white/10 dark:bg-[#172B3C]/65 dark:shadow-black/15 sm:p-6";
 
   const sectionGlow =
-    "pointer-events-none absolute -right-10 -top-12 h-32 w-32 rounded-full bg-blue-400/10 blur-3xl";
+    "pointer-events-none absolute -right-10 -top-12 h-32 w-32 rounded-full bg-[#78B5C0]/15 blur-3xl";
 
   const sectionHeading =
-    "text-base font-bold text-slate-900";
+    "text-base font-bold text-[#14243D] dark:text-slate-100";
+
+  const sectionDescription =
+    "mt-1 text-xs leading-5 text-[#53616A] dark:text-slate-400";
+
+  const validationMessageClass =
+    "rounded-xl border border-red-300/40 bg-red-50/60 px-3 py-2 text-sm text-red-700 backdrop-blur-xl dark:border-red-400/20 dark:bg-red-950/30 dark:text-red-300";
 
   return (
     <form
@@ -267,7 +273,7 @@ function PackageForm({
             Basic Information
           </h2>
 
-          <p className="mt-1 text-xs text-slate-500">
+          <p className={sectionDescription}>
             Provide the essential details and description of your tour package.
           </p>
         </div>
@@ -330,7 +336,7 @@ function PackageForm({
             Pricing and Capacity
           </h2>
 
-          <p className="mt-1 text-xs text-slate-500">
+          <p className={sectionDescription}>
             Set the package price, travel dates, and maximum group size.
           </p>
         </div>
@@ -416,7 +422,7 @@ function PackageForm({
             Package Image
           </h2>
 
-          <p className="mt-1 text-xs text-slate-500">
+          <p className={sectionDescription}>
             Add a publicly accessible image to represent this package.
           </p>
         </div>
@@ -429,7 +435,7 @@ function PackageForm({
             error={errors.image}
           />
 
-          <p className="rounded-xl border border-blue-300/20 bg-blue-50/40 px-3 py-2 text-xs leading-5 text-slate-600">
+          <p className="rounded-xl border border-[#367F91]/20 bg-white/35 px-3 py-2 text-xs leading-5 text-[#53616A] backdrop-blur-xl dark:border-[#78B5C0]/20 dark:bg-white/5 dark:text-slate-400">
             Enter a publicly accessible HTTP or HTTPS image URL.
             Direct image file uploads are not currently supported.
           </p>
@@ -445,7 +451,7 @@ function PackageForm({
             Tour Itinerary
           </h2>
 
-          <p className="mt-1 text-xs text-slate-500">
+          <p className={sectionDescription}>
             Organize the daily schedule and activities for your tour.
           </p>
         </div>
@@ -471,7 +477,7 @@ function PackageForm({
             Package Inclusions
           </h2>
 
-          <p className="mt-1 text-xs text-slate-500">
+          <p className={sectionDescription}>
             Specify the services and benefits included in the package price.
           </p>
         </div>
@@ -487,7 +493,7 @@ function PackageForm({
           {errors.inclusions && (
             <p
               role="alert"
-              className="rounded-xl border border-red-300/40 bg-red-50/60 px-3 py-2 text-sm text-red-600"
+              className={validationMessageClass}
             >
               {errors.inclusions}
             </p>
@@ -504,7 +510,7 @@ function PackageForm({
             Package Exclusions
           </h2>
 
-          <p className="mt-1 text-xs text-slate-500">
+          <p className={sectionDescription}>
             Clearly identify expenses and services not covered by the package.
           </p>
         </div>
@@ -520,7 +526,7 @@ function PackageForm({
           {errors.exclusions && (
             <p
               role="alert"
-              className="rounded-xl border border-red-300/40 bg-red-50/60 px-3 py-2 text-sm text-red-600"
+              className={validationMessageClass}
             >
               {errors.exclusions}
             </p>
@@ -537,12 +543,12 @@ function PackageForm({
             Package Status
           </h2>
 
-          <p className="mt-1 text-xs text-slate-500">
+          <p className={sectionDescription}>
             Control whether this package is available to customers.
           </p>
         </div>
 
-        <label className="relative z-10 flex cursor-pointer items-center gap-3 rounded-xl border border-white/60 bg-white/25 p-4 transition-colors hover:bg-white/40">
+        <label className="relative z-10 flex cursor-pointer items-center gap-3 rounded-xl border border-white/70 bg-white/35 p-4 transition-colors hover:bg-white/55 dark:border-white/10 dark:bg-white/5 dark:hover:bg-white/10">
           <input
             type="checkbox"
             checked={formValues.isActive}
@@ -550,15 +556,15 @@ function PackageForm({
               updateField("isActive", event.target.checked)
             }
             disabled={loading}
-            className="h-4 w-4 shrink-0 rounded border-slate-300 accent-blue-600 focus:ring-2 focus:ring-blue-500/20 disabled:cursor-not-allowed"
+            className="h-4 w-4 shrink-0 rounded border-slate-300 accent-[#367F91] focus:ring-2 focus:ring-[#367F91]/20 disabled:cursor-not-allowed dark:border-slate-600 dark:accent-[#78B5C0]"
           />
 
           <span className="min-w-0">
-            <span className="block text-sm font-semibold text-slate-800">
+            <span className="block text-sm font-semibold text-[#14243D] dark:text-slate-100">
               Make this package active
             </span>
 
-            <span className="mt-0.5 block text-xs text-slate-500">
+            <span className="mt-0.5 block text-xs text-[#53616A] dark:text-slate-400">
               Active packages can be displayed to customers.
             </span>
           </span>
@@ -566,8 +572,8 @@ function PackageForm({
       </section>
 
       {/* Submit */}
-      <div className="flex flex-col-reverse gap-4 rounded-2xl border border-white/70 bg-white/35 p-5 shadow-lg shadow-slate-900/5 backdrop-blur-2xl sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <p className="text-xs leading-5 text-slate-500">
+      <div className="flex flex-col-reverse gap-4 rounded-2xl border border-white/70 bg-white/40 p-5 shadow-lg shadow-[#14243D]/5 backdrop-blur-2xl dark:border-white/10 dark:bg-[#172B3C]/65 dark:shadow-black/15 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <p className="text-xs leading-5 text-[#53616A] dark:text-slate-400">
           Review all package information before saving.
         </p>
 

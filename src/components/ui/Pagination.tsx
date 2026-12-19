@@ -67,6 +67,8 @@ function Pagination({
     focus-visible:ring-offset-2
     disabled:cursor-not-allowed
     disabled:opacity-40
+    dark:focus-visible:ring-[#78B5C0]
+    dark:focus-visible:ring-offset-slate-900
   `;
 
   const inactiveButtonStyles = `
@@ -75,6 +77,13 @@ function Pagination({
     hover:border-white hover:bg-white/65
     hover:shadow-md hover:shadow-slate-900/5
     active:scale-95
+    dark:border-slate-600/70
+    dark:bg-slate-800/60
+    dark:text-slate-300
+    dark:hover:border-slate-500
+    dark:hover:bg-slate-700/80
+    dark:hover:text-white
+    dark:hover:shadow-black/20
   `;
 
   return (
@@ -84,19 +93,20 @@ function Pagination({
         flex flex-col items-center justify-between
         gap-4 border-t border-white/60
         pt-5 sm:flex-row
+        dark:border-slate-700/80
       "
     >
       {/* Record Information */}
       <p
-        className="text-sm text-slate-500"
+        className="text-sm text-slate-500 dark:text-slate-400"
         aria-live="polite"
       >
         Showing{" "}
-        <span className="font-semibold text-slate-800">
+        <span className="font-semibold text-slate-800 dark:text-slate-100">
           {startItem}–{endItem}
         </span>{" "}
         of{" "}
-        <span className="font-semibold text-slate-800">
+        <span className="font-semibold text-slate-800 dark:text-slate-100">
           {total}
         </span>{" "}
         results
@@ -150,6 +160,11 @@ function Pagination({
                       text-white
                       shadow-md shadow-blue-600/20
                       hover:bg-blue-700
+                      dark:border-[#78B5C0]/70
+                      dark:bg-[#367F91]
+                      dark:text-white
+                      dark:shadow-[#367F91]/20
+                      dark:hover:bg-[#2D6D7D]
                     `
                     : inactiveButtonStyles
                 }

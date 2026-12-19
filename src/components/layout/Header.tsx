@@ -97,7 +97,7 @@ function Header({ activePath, onLogin }: HeaderProps) {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-white/65 bg-white/65 shadow-lg shadow-[#14243D]/5 backdrop-blur-2xl Warning: The class `supports-[backdrop-filter]:bg-white/55` can be written as `supports-backdrop-filter:bg-white/55`">
+    <header className="sticky top-0 z-40 w-full border-b border-white/65 bg-white/65 shadow-lg shadow-[#14243D]/5 backdrop-blur-2xl transition-colors duration-300 dark:border-slate-700/70 dark:bg-slate-950/85 dark:shadow-black/20">
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         <Link
           to="/"
@@ -123,10 +123,10 @@ function Header({ activePath, onLogin }: HeaderProps) {
           </div>
 
           <div className="min-w-0 leading-tight">
-            <span className="block truncate text-xl font-bold tracking-tight text-[#14243D]">
+            <span className="block truncate text-xl font-bold tracking-tight text-[#14243D] dark:text-slate-100">
               TourFlow
             </span>
-            <span className="mt-1 block text-[9px] font-semibold uppercase tracking-[0.2em] text-[#367F91]">
+            <span className="mt-1 block text-[9px] font-semibold uppercase tracking-[0.2em] text-[#367F91] dark:text-[#8BCBD5]">
               Explore Beyond
             </span>
           </div>
@@ -149,15 +149,15 @@ function Header({ activePath, onLogin }: HeaderProps) {
                   text-sm font-semibold transition-all duration-300
                   ${
                     active
-                      ? "border-[#367F91]/30 bg-[#367F91]/15 text-[#14243D] shadow-sm backdrop-blur-xl"
-                      : "border-transparent text-[#53616A] hover:border-white/80 hover:bg-white/65 hover:text-[#367F91]"
+                      ? "border-[#367F91]/30 bg-[#367F91]/15 text-[#14243D] shadow-sm backdrop-blur-xl dark:border-[#78B5C0]/30 dark:bg-[#367F91]/25 dark:text-[#B9E8EF]"
+                      : "border-transparent text-[#53616A] hover:border-white/80 hover:bg-white/65 hover:text-[#367F91] dark:text-slate-300 dark:hover:border-slate-600 dark:hover:bg-slate-800/80 dark:hover:text-[#8BCBD5]"
                   }
                 `}
               >
                 {link.label}
 
                 {active && (
-                  <span className="absolute bottom-0 left-1/2 h-0.5 w-6 -translate-x-1/2 rounded-full bg-[#367F91]" />
+                  <span className="absolute bottom-0 left-1/2 h-0.5 w-6 -translate-x-1/2 rounded-full bg-[#367F91] dark:bg-[#78B5C0]" />
                 )}
               </Link>
             );
@@ -172,7 +172,7 @@ function Header({ activePath, onLogin }: HeaderProps) {
               <button
                 type="button"
                 onClick={handleSignup}
-                className="rounded-xl border border-white/85 bg-white/55 px-5 py-2.5 text-sm font-semibold text-[#263F59] shadow-sm backdrop-blur-xl transition duration-300 hover:-translate-y-0.5 hover:bg-white/85 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#367F91]"
+                className="rounded-xl border border-white/85 bg-white/55 px-5 py-2.5 text-sm font-semibold text-[#263F59] shadow-sm backdrop-blur-xl transition duration-300 hover:-translate-y-0.5 hover:bg-white/85 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#367F91] dark:border-slate-600 dark:bg-slate-800/80 dark:text-slate-100 dark:hover:border-slate-500 dark:hover:bg-slate-700"
               >
                 Sign Up
               </button>
@@ -200,7 +200,7 @@ function Header({ activePath, onLogin }: HeaderProps) {
           }
           aria-expanded={isMobileMenuOpen}
           aria-controls="mobile-navigation"
-          className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/80 bg-white/65 text-[#263F59] shadow-sm backdrop-blur-xl transition duration-300 hover:border-[#367F91]/50 hover:bg-white/90 hover:text-[#367F91] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#367F91] lg:hidden"
+          className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/80 bg-white/65 text-[#263F59] shadow-sm backdrop-blur-xl transition duration-300 hover:border-[#367F91]/50 hover:bg-white/90 hover:text-[#367F91] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#367F91] dark:border-slate-600 dark:bg-slate-800/80 dark:text-slate-100 dark:hover:border-slate-500 dark:hover:bg-slate-700 dark:hover:text-[#8BCBD5] lg:hidden"
         >
           {isMobileMenuOpen ? (
             <X className="size-5" />
@@ -214,7 +214,7 @@ function Header({ activePath, onLogin }: HeaderProps) {
         <nav
           id="mobile-navigation"
           aria-label="Mobile navigation"
-          className="border-t border-white/70 bg-white/80 px-4 py-4 shadow-xl shadow-[#14243D]/10 backdrop-blur-2xl sm:px-6 lg:hidden"
+          className="border-t border-white/70 bg-white/80 px-4 py-4 shadow-xl shadow-[#14243D]/10 backdrop-blur-2xl transition-colors duration-300 dark:border-slate-700 dark:bg-slate-950/95 dark:shadow-black/30 sm:px-6 lg:hidden"
         >
           <div className="flex flex-col gap-1">
             {navigationLinks.map((link) => {
@@ -231,8 +231,8 @@ function Header({ activePath, onLogin }: HeaderProps) {
                     transition-all duration-200
                     ${
                       active
-                        ? "border-[#367F91]/30 bg-[#367F91]/15 text-[#14243D]"
-                        : "border-transparent text-[#53616A] hover:border-white/80 hover:bg-white/75 hover:text-[#367F91]"
+                        ? "border-[#367F91]/30 bg-[#367F91]/15 text-[#14243D] dark:border-[#78B5C0]/30 dark:bg-[#367F91]/25 dark:text-[#B9E8EF]"
+                        : "border-transparent text-[#53616A] hover:border-white/80 hover:bg-white/75 hover:text-[#367F91] dark:text-slate-300 dark:hover:border-slate-600 dark:hover:bg-slate-800/80 dark:hover:text-[#8BCBD5]"
                     }
                   `}
                 >
@@ -241,7 +241,7 @@ function Header({ activePath, onLogin }: HeaderProps) {
               );
             })}
 
-            <div className="mt-3 border-t border-[#DCE2E3]/80 pt-4">
+            <div className="mt-3 border-t border-[#DCE2E3]/80 pt-4 dark:border-slate-700">
               {user ? (
                 renderAccountLink(true)
               ) : (
@@ -249,7 +249,7 @@ function Header({ activePath, onLogin }: HeaderProps) {
                   <button
                     type="button"
                     onClick={handleSignup}
-                    className="rounded-xl border border-white/85 bg-white/65 px-4 py-3 text-sm font-semibold text-[#263F59] backdrop-blur-xl transition hover:bg-white"
+                    className="rounded-xl border border-white/85 bg-white/65 px-4 py-3 text-sm font-semibold text-[#263F59] backdrop-blur-xl transition hover:bg-white dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
                   >
                     Sign Up
                   </button>

@@ -1,6 +1,7 @@
 
 import { useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import { Compass, Search, SlidersHorizontal } from "lucide-react";
 
 import Header from "../../components/layout/Header";
 import Footer from "../../components/layout/Footer";
@@ -72,36 +73,27 @@ function matchesDuration(
   switch (selectedDuration) {
     case "1-3":
       return days >= 1 && days <= 3;
-
     case "4-7":
       return days >= 4 && days <= 7;
-
     case "8-14":
       return days >= 8 && days <= 14;
-
     case "15+":
       return days >= 15;
-
     default:
       return true;
   }
 }
 
-// Supports both normalized API IDs and MongoDB _id values.
-function mapPackageToCard(
-  item: ApiPackage,
-): CardPackage | null {
+function mapPackageToCard(item: ApiPackage): CardPackage | null {
   const packageData = item as ApiPackageWithMongoId;
 
   const packageId =
     typeof packageData.id === "string" && packageData.id.trim()
       ? packageData.id
-      : typeof packageData._id === "string" &&
-          packageData._id.trim()
+      : typeof packageData._id === "string" && packageData._id.trim()
         ? packageData._id
         : "";
 
-  // Never render a package card without a valid ID.
   if (!packageId) {
     console.error(
       "Package is missing its MongoDB ID:",
@@ -114,10 +106,7 @@ function mapPackageToCard(
     id: packageId,
     title: item.name,
     destination: item.destination,
-    duration: getPackageDuration(
-      item.departureDate,
-      item.endDate,
-    ),
+    duration: getPackageDuration(item.departureDate, item.endDate),
     price: item.price,
     currency: item.currency,
     description: item.shortSummary,
@@ -149,24 +138,19 @@ function PackagesPage() {
 
   const [page, setPage] = useState(1);
 
-  // Convert API packages into card format.
   const packages = useMemo(
     () =>
       apiPackages
         .map(mapPackageToCard)
-        .filter(
-          (item): item is CardPackage => item !== null,
-        ),
+        .filter((item): item is CardPackage => item !== null),
     [apiPackages],
   );
 
-  // Extract available destinations.
   const destinations = useMemo(
     () => [...new Set(packages.map((item) => item.destination))],
     [packages],
   );
 
-  // Search, filter and sort packages.
   const filteredPackages = useMemo(() => {
     let result = packages.filter((item) => {
       const searchValue = search.trim().toLowerCase();
@@ -175,9 +159,7 @@ function PackagesPage() {
         !searchValue ||
         item.title.toLowerCase().includes(searchValue) ||
         item.destination.toLowerCase().includes(searchValue) ||
-        (item.description ?? "")
-          .toLowerCase()
-          .includes(searchValue);
+        (item.description ?? "").toLowerCase().includes(searchValue);
 
       const matchesDestination =
         !filters.destination ||
@@ -219,23 +201,19 @@ function PackagesPage() {
       case "duration-asc":
         result.sort(
           (a, b) =>
-            getDurationDays(a.duration) -
-            getDurationDays(b.duration),
+            getDurationDays(a.duration) - getDurationDays(b.duration),
         );
         break;
 
       case "duration-desc":
         result.sort(
           (a, b) =>
-            getDurationDays(b.duration) -
-            getDurationDays(a.duration),
+            getDurationDays(b.duration) - getDurationDays(a.duration),
         );
         break;
 
       case "name-asc":
-        result.sort((a, b) =>
-          a.title.localeCompare(b.title),
-        );
+        result.sort((a, b) => a.title.localeCompare(b.title));
         break;
 
       default:
@@ -245,7 +223,6 @@ function PackagesPage() {
     return result;
   }, [packages, search, filters, sort]);
 
-  // Pagination.
   const total = filteredPackages.length;
   const totalPages = Math.ceil(total / PAGE_SIZE);
   const currentPage = Math.min(page, Math.max(totalPages, 1));
@@ -255,7 +232,6 @@ function PackagesPage() {
     currentPage * PAGE_SIZE,
   );
 
-  // Filter handlers.
   const handleFilterChange = (nextFilters: UIFilters) => {
     setFilters(nextFilters);
     setPage(1);
@@ -273,7 +249,6 @@ function PackagesPage() {
     setPage(1);
   };
 
-  // Open package details.
   const handleOpenPackage = (packageId: string) => {
     if (!packageId?.trim()) {
       console.error("Cannot open package: package ID is missing.");
@@ -283,84 +258,131 @@ function PackagesPage() {
     navigate(`/packages/${encodeURIComponent(packageId)}`);
   };
 
-  // Open booking form.
   const handleBookPackage = (packageId: string) => {
     if (!packageId?.trim()) {
       console.error("Cannot book package: package ID is missing.");
       return;
     }
 
-    navigate(
-      `/packages/${encodeURIComponent(packageId)}/book`,
-    );
+    navigate(`/packages/${encodeURIComponent(packageId)}/book`);
   };
 
   return (
     <>
       <Header activePath="/packages" />
 
-      <main className="min-h-screen bg-[#FAF9F5]">
-        {/* Hero section */}
-        <section className="relative isolate overflow-hidden bg-[#14243D] px-4 py-14 text-white sm:px-6 lg:py-16">
-          <div className="pointer-events-none absolute -right-24 -top-28 h-80 w-80 rounded-full bg-[#367F91]/15 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-32 left-1/3 h-80 w-80 rounded-full bg-[#78B5C0]/10 blur-3xl" />
+      <main className="min-h-screen bg-[#F4F7F7]">
+        <section className="relative isolate overflow-hidden bg-[#14243D] px-4 py-16 text-white sm:px-6 lg:py-20">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-24 -top-28 h-96 w-96 rounded-full bg-[#367F91]/25 blur-3xl"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-32 left-1/3 h-80 w-80 rounded-full bg-[#78B5C0]/15 blur-3xl"
+          />
 
           <PageContainer className="relative">
-            <p className="text-sm font-bold uppercase tracking-[0.18em] text-[#78B5C0]">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-[#B8D9DE] backdrop-blur-md">
+              <Compass size={15} />
               Explore Pakistan
-            </p>
+            </div>
 
-            <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
+            <h1 className="mt-6 text-4xl font-bold tracking-tight text-white sm:text-5xl">
               Tour Packages
             </h1>
 
-            <p className="mt-4 max-w-2xl text-sm leading-8 text-[#D6E0E7] sm:text-base">
+            <p className="mt-5 max-w-2xl text-sm leading-8 text-[#D6E0E7] sm:text-base">
               Find your next journey through the valleys, mountains,
               and cultural destinations of Pakistan.
             </p>
 
-            <div className="mt-6 h-1 w-16 rounded-full bg-[#367F91]" />
+            <div className="mt-8 h-1 w-20 rounded-full bg-[#78B5C0]" />
+
+            <div className="mt-9 flex flex-wrap gap-3 text-xs font-semibold text-[#D6E0E7]">
+              <span className="rounded-full border border-white/15 bg-white/10 px-4 py-2">
+                Discover Destinations
+              </span>
+              <span className="rounded-full border border-white/15 bg-white/10 px-4 py-2">
+                Compare Experiences
+              </span>
+              <span className="rounded-full border border-white/15 bg-white/10 px-4 py-2">
+                Plan Your Journey
+              </span>
+            </div>
           </PageContainer>
         </section>
 
-        <PageContainer className="py-8 sm:py-10 lg:py-12">
+        <PageContainer className="py-9 sm:py-12">
           <div className="space-y-8">
-            {/* Search */}
-            <PackageSearchBar
-              value={search}
-              onChange={handleSearchChange}
-              placeholder="Search by package or destination..."
-            />
+            <section className="rounded-3xl border border-white/80 bg-white/90 p-5 shadow-lg shadow-[#14243D]/5 backdrop-blur-xl sm:p-7">
+              <div className="mb-5 flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EAF2F3] text-[#367F91]">
+                  <Search size={19} />
+                </div>
+                <div>
+                  <h2 className="font-bold text-[#14243D]">
+                    Find Your Tour
+                  </h2>
+                  <p className="mt-1 text-xs text-[#718087]">
+                    Search packages by name or destination.
+                  </p>
+                </div>
+              </div>
 
-            {/* Filters */}
-            <FilterPanel
-              filters={filters}
-              destinations={destinations}
-              onChange={handleFilterChange}
-              onReset={handleReset}
-            />
+              <PackageSearchBar
+                value={search}
+                onChange={handleSearchChange}
+                placeholder="Search by package or destination..."
+              />
+            </section>
+
+            <section className="rounded-3xl border border-white/80 bg-white/90 p-5 shadow-lg shadow-[#14243D]/5 backdrop-blur-xl sm:p-7">
+              <div className="mb-5 flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EAF2F3] text-[#367F91]">
+                  <SlidersHorizontal size={19} />
+                </div>
+                <div>
+                  <h2 className="font-bold text-[#14243D]">
+                    Refine Your Search
+                  </h2>
+                  <p className="mt-1 text-xs text-[#718087]">
+                    Filter by destination, duration, and price.
+                  </p>
+                </div>
+              </div>
+
+              <FilterPanel
+                filters={filters}
+                destinations={destinations}
+                onChange={handleFilterChange}
+                onReset={handleReset}
+              />
+            </section>
 
             {isError ? (
-              <ErrorState
-                title="Unable to load tour packages"
-                description="We couldn't retrieve packages from the server. Please try again."
-                retry={() => {
-                  void refetch();
-                }}
-              />
+              <div className="rounded-3xl border border-white/80 bg-white/90 p-6 shadow-lg shadow-[#14243D]/5 sm:p-8">
+                <ErrorState
+                  title="Unable to load tour packages"
+                  description="We couldn't retrieve packages from the server. Please try again."
+                  retry={() => {
+                    void refetch();
+                  }}
+                />
+              </div>
             ) : (
-              <section className="min-w-0">
-                <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <section className="min-w-0 rounded-3xl border border-white/80 bg-white/90 p-5 shadow-lg shadow-[#14243D]/5 backdrop-blur-xl sm:p-7">
+                <div className="mb-7 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#367F91]">
-                      Find your next journey
+                      Find Your Next Journey
                     </p>
 
-                    <h2 className="mt-2 text-xl font-bold text-[#14243D] sm:text-2xl">
+                    <h2 className="mt-2 text-2xl font-bold text-[#14243D]">
                       Available Packages
                     </h2>
 
-                    <p className="mt-1 text-sm text-[#7B898F]">
+                    <p className="mt-2 text-sm text-[#718087]">
                       {isLoading
                         ? "Loading packages..."
                         : `${filteredPackages.length} package(s) found`}
@@ -378,7 +400,6 @@ function PackagesPage() {
                   </div>
                 </div>
 
-                {/* Package cards */}
                 <PackageGrid
                   packages={paginatedPackages}
                   loading={isLoading}
@@ -386,9 +407,8 @@ function PackagesPage() {
                   onBook={handleBookPackage}
                 />
 
-                {/* Pagination */}
                 {!isLoading && total > PAGE_SIZE && (
-                  <div className="mt-8">
+                  <div className="mt-9 border-t border-[#E4EBEC] pt-7">
                     <Pagination
                       page={currentPage}
                       pageSize={PAGE_SIZE}

@@ -32,16 +32,14 @@ function TourPackageCard({
   }).format(tourPackage.price);
 
   return (
-    <article className="group relative flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-white/70 bg-white/45 shadow-lg shadow-slate-900/5 backdrop-blur-2xl transition-all duration-300 hover:-translate-y-1 hover:bg-white/55 hover:shadow-xl hover:shadow-slate-900/10 motion-reduce:transform-none">
-      {/* Ambient glow */}
-      <div className="pointer-events-none absolute -right-12 -top-12 z-0 h-36 w-36 rounded-full bg-blue-400/10 blur-3xl" />
+    <article className="group relative flex h-full min-w-0 flex-col overflow-hidden rounded-3xl border border-white/75 bg-white/55 shadow-xl shadow-[#14243D]/5 backdrop-blur-2xl transition-all duration-300 hover:-translate-y-1 hover:border-[#367F91]/25 hover:bg-white/70 hover:shadow-2xl hover:shadow-[#14243D]/10 motion-reduce:transform-none dark:border-white/10 dark:bg-[#172B3C]/80 dark:shadow-black/20 dark:hover:border-[#78B5C0]/30 dark:hover:bg-[#1C3447] dark:hover:shadow-black/30">
+      <div className="pointer-events-none absolute -right-12 -top-12 z-0 h-36 w-36 rounded-full bg-[#78B5C0]/20 blur-3xl dark:bg-[#367F91]/20" />
 
-      {/* Package Image */}
       <button
         type="button"
         onClick={() => onOpen(tourPackage.id)}
         aria-label={`View ${tourPackage.title} details`}
-        className="relative z-10 block aspect-video w-full overflow-hidden bg-slate-100/60 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500"
+        className="relative z-10 block aspect-video w-full overflow-hidden bg-[#D6E0E7]/60 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#367F91] dark:bg-[#20394D]"
       >
         {tourPackage.imageUrl && !imageError ? (
           <img
@@ -49,13 +47,13 @@ function TourPackageCard({
             alt={`${tourPackage.destination} - ${tourPackage.title}`}
             loading="lazy"
             onError={() => setImageError(true)}
-            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transform-none"
+            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105 motion-reduce:transform-none"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center bg-linear-to-br from-blue-100/80 to-teal-50/80">
+          <div className="flex h-full w-full items-center justify-center bg-linear-to-br from-[#D6E0E7] via-[#E9E5DB] to-[#B8D9DE]/70 dark:from-[#263F59] dark:via-[#20394D] dark:to-[#367F91]/40">
             <svg
               viewBox="0 0 24 24"
-              className="h-16 w-16 text-blue-300"
+              className="h-16 w-16 text-[#367F91]/60 dark:text-[#78B5C0]/70"
               fill="none"
               stroke="currentColor"
               strokeWidth="1.2"
@@ -70,20 +68,16 @@ function TourPackageCard({
           </div>
         )}
 
-        {/* Image overlay */}
-        <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-slate-950/35 via-transparent to-transparent" />
+        <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-[#14243D]/55 via-transparent to-[#14243D]/5" />
 
-        {/* Destination */}
-        <span className="absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] truncate rounded-full border border-white/60 bg-white/75 px-3 py-1.5 text-xs font-semibold text-slate-800 shadow-lg backdrop-blur-xl">
+        <span className="absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] truncate rounded-full border border-white/70 bg-white/80 px-3 py-1.5 text-xs font-bold text-[#14243D] shadow-lg backdrop-blur-xl dark:border-white/20 dark:bg-[#14243D]/85 dark:text-slate-100">
           {tourPackage.destination}
         </span>
       </button>
 
-      {/* Package Information */}
       <div className="relative z-10 flex flex-1 flex-col p-5">
-        {/* Duration */}
-        <div className="mb-3 flex items-center gap-2 text-xs font-medium text-slate-500">
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-blue-400/20 bg-blue-400/10 text-blue-600">
+        <div className="mb-3 flex items-center gap-2 text-xs font-semibold text-[#53616A] dark:text-slate-400">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#367F91]/20 bg-[#367F91]/10 text-[#367F91] dark:border-[#78B5C0]/25 dark:bg-[#367F91]/20 dark:text-[#78B5C0]">
             <svg
               viewBox="0 0 24 24"
               className="h-4 w-4"
@@ -102,41 +96,37 @@ function TourPackageCard({
           <span>{tourPackage.duration}</span>
         </div>
 
-        {/* Title */}
         <button
           type="button"
           onClick={() => onOpen(tourPackage.id)}
-          className="mb-2 text-left text-lg font-bold leading-snug text-slate-900 transition-colors duration-200 hover:text-blue-700 focus-visible:outline-none focus-visible:underline"
+          className="mb-2 text-left text-lg font-bold leading-snug text-[#14243D] transition-colors duration-200 hover:text-[#367F91] focus-visible:outline-none focus-visible:underline dark:text-slate-100 dark:hover:text-[#78B5C0]"
         >
           {tourPackage.title}
         </button>
 
-        {/* Description */}
         {tourPackage.description && (
-          <p className="mb-4 line-clamp-2 text-sm leading-6 text-slate-500">
+          <p className="mb-4 line-clamp-2 text-sm leading-6 text-[#53616A] dark:text-slate-300">
             {tourPackage.description}
           </p>
         )}
 
-        {/* Price and Actions */}
-        <div className="mt-auto border-t border-white/60 pt-4">
+        <div className="mt-auto border-t border-white/70 pt-4 dark:border-white/10">
           <div className="mb-4 flex items-end justify-between gap-2">
             <div className="min-w-0">
-              <p className="text-xs font-medium text-slate-500">
+              <p className="text-xs font-semibold text-[#53616A] dark:text-slate-400">
                 Starting from
               </p>
 
-              <p className="mt-1 wrap-break-words text-xl font-bold tracking-tight text-slate-900">
+              <p className="mt-1 wrap-break-words text-xl font-bold tracking-tight text-[#14243D] dark:text-slate-100">
                 {tourPackage.currency ?? "PKR"} {formattedPrice}
               </p>
             </div>
 
-            <span className="shrink-0 text-xs text-slate-500">
+            <span className="shrink-0 text-xs font-medium text-[#53616A] dark:text-slate-400">
               Per person
             </span>
           </div>
 
-          {/* Action Buttons */}
           <div className="flex gap-2">
             <Button
               type="button"

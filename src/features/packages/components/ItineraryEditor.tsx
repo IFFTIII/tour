@@ -77,16 +77,16 @@ function ItineraryEditor({
   };
 
   return (
-    <section className="relative space-y-4 overflow-hidden rounded-2xl border border-white/70 bg-white/35 p-5 shadow-lg shadow-slate-900/5 backdrop-blur-2xl sm:p-6">
-      <div className="pointer-events-none absolute -right-10 -top-12 h-36 w-36 rounded-full bg-blue-400/10 blur-3xl" />
+    <section className="relative isolate space-y-4 overflow-hidden rounded-2xl border border-white/60 bg-white/45 p-5 shadow-xl shadow-[#14243D]/10 backdrop-blur-2xl dark:border-white/10 dark:bg-slate-900/55 dark:shadow-black/25 sm:p-6">
+      <div className="pointer-events-none absolute -right-10 -top-12 h-36 w-36 rounded-full bg-[#78B5C0]/20 blur-3xl dark:bg-[#78B5C0]/10" />
+      <div className="pointer-events-none absolute -bottom-16 -left-12 h-36 w-36 rounded-full bg-[#367F91]/10 blur-3xl dark:bg-[#78B5C0]/10" />
 
       <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-sm font-semibold text-slate-900">
+          <h3 className="text-sm font-semibold text-[#14243D] dark:text-slate-100">
             Tour Itinerary
           </h3>
-
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs leading-5 text-[#53616A] dark:text-slate-400">
             Add daily activities, destinations and overnight stays.
           </p>
         </div>
@@ -103,10 +103,10 @@ function ItineraryEditor({
       </div>
 
       {value.length === 0 ? (
-        <div className="relative z-10 rounded-xl border border-dashed border-white/70 bg-white/25 px-4 py-8 text-center backdrop-blur-xl">
-          <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-blue-400/20 bg-blue-400/10">
+        <div className="relative z-10 rounded-xl border border-dashed border-[#367F91]/30 bg-white/35 px-4 py-8 text-center backdrop-blur-xl dark:border-[#78B5C0]/25 dark:bg-slate-950/30">
+          <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-[#367F91]/20 bg-[#367F91]/10 dark:border-[#78B5C0]/20 dark:bg-[#78B5C0]/10">
             <svg
-              className="h-5 w-5 text-blue-600"
+              className="h-5 w-5 text-[#367F91] dark:text-[#78B5C0]"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -121,11 +121,10 @@ function ItineraryEditor({
             </svg>
           </div>
 
-          <p className="text-sm font-medium text-slate-600">
+          <p className="text-sm font-medium text-[#263F59] dark:text-slate-200">
             No itinerary days added yet.
           </p>
-
-          <p className="mt-1 text-xs text-slate-400">
+          <p className="mt-1 text-xs text-[#53616A] dark:text-slate-400">
             Start by adding your first tour day.
           </p>
         </div>
@@ -134,15 +133,14 @@ function ItineraryEditor({
           {value.map((item, index) => (
             <div
               key={index}
-              className="overflow-hidden rounded-xl border border-white/60 bg-white/25 shadow-sm shadow-slate-900/5 backdrop-blur-xl transition-all duration-200 hover:border-white/80 hover:bg-white/40"
+              className="overflow-hidden rounded-xl border border-white/70 bg-white/35 shadow-sm shadow-[#14243D]/5 backdrop-blur-xl transition-all duration-200 hover:border-[#78B5C0]/50 hover:bg-white/50 dark:border-white/10 dark:bg-slate-950/30 dark:shadow-black/15 dark:hover:border-[#78B5C0]/30 dark:hover:bg-slate-950/45"
             >
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/50 bg-white/20 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/60 bg-white/25 p-4 dark:border-white/10 dark:bg-slate-900/45">
                 <div className="flex items-center gap-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-blue-400/20 bg-blue-400/10 text-sm font-bold text-blue-700">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#367F91]/20 bg-[#367F91]/10 text-sm font-bold text-[#263F59] dark:border-[#78B5C0]/20 dark:bg-[#78B5C0]/10 dark:text-[#78B5C0]">
                     {index + 1}
                   </span>
-
-                  <span className="text-sm font-semibold text-slate-800">
+                  <span className="text-sm font-semibold text-[#14243D] dark:text-slate-100">
                     Day {index + 1}
                   </span>
                 </div>
@@ -153,7 +151,7 @@ function ItineraryEditor({
                     aria-label={`Move day ${index + 1} up`}
                     disabled={disabled || index === 0}
                     onClick={() => moveDay(index, -1)}
-                    className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/70 bg-white/40 text-sm font-semibold text-slate-600 shadow-sm transition-all hover:border-blue-300/60 hover:bg-blue-50/70 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/70 bg-white/50 text-sm font-semibold text-[#263F59] shadow-sm transition-all hover:border-[#78B5C0]/60 hover:bg-[#DCE2E3]/60 hover:text-[#14243D] disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:bg-slate-800/70 dark:text-slate-300 dark:hover:border-[#78B5C0]/50 dark:hover:bg-[#78B5C0]/10 dark:hover:text-[#78B5C0]"
                   >
                     ↑
                   </button>
@@ -163,7 +161,7 @@ function ItineraryEditor({
                     aria-label={`Move day ${index + 1} down`}
                     disabled={disabled || index === value.length - 1}
                     onClick={() => moveDay(index, 1)}
-                    className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/70 bg-white/40 text-sm font-semibold text-slate-600 shadow-sm transition-all hover:border-blue-300/60 hover:bg-blue-50/70 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/70 bg-white/50 text-sm font-semibold text-[#263F59] shadow-sm transition-all hover:border-[#78B5C0]/60 hover:bg-[#DCE2E3]/60 hover:text-[#14243D] disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:bg-slate-800/70 dark:text-slate-300 dark:hover:border-[#78B5C0]/50 dark:hover:bg-[#78B5C0]/10 dark:hover:text-[#78B5C0]"
                   >
                     ↓
                   </button>
@@ -173,7 +171,7 @@ function ItineraryEditor({
                     aria-label={`Remove day ${index + 1}`}
                     disabled={disabled}
                     onClick={() => handleRemoveDay(index)}
-                    className="rounded-lg border border-red-400/15 bg-red-50/50 px-3 py-2 text-xs font-semibold text-red-600 transition-all hover:border-red-400/30 hover:bg-red-100/70 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="rounded-lg border border-red-400/20 bg-red-50/70 px-3 py-2 text-xs font-semibold text-red-700 transition-all hover:border-red-400/40 hover:bg-red-100/80 disabled:cursor-not-allowed disabled:opacity-50 dark:border-red-400/20 dark:bg-red-950/30 dark:text-red-300 dark:hover:border-red-400/40 dark:hover:bg-red-950/50"
                   >
                     Remove
                   </button>
@@ -210,7 +208,7 @@ function ItineraryEditor({
       {error && (
         <p
           role="alert"
-          className="relative z-10 rounded-xl border border-red-300/40 bg-red-50/60 px-3 py-2 text-sm text-red-600"
+          className="relative z-10 rounded-xl border border-red-300/50 bg-red-50/75 px-3 py-2 text-sm text-red-700 backdrop-blur-xl dark:border-red-400/20 dark:bg-red-950/30 dark:text-red-300"
         >
           {error}
         </p>

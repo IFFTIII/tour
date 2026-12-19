@@ -54,20 +54,20 @@ function BookingFilters({
   };
 
   return (
-    <section className="relative overflow-hidden rounded-2xl border border-white/70 bg-white/45 p-5 shadow-lg shadow-slate-900/5 backdrop-blur-2xl transition-all duration-300 hover:bg-white/55 hover:shadow-xl hover:shadow-slate-900/10">
+    <section className="relative overflow-hidden rounded-2xl border border-white/70 bg-white/45 p-5 shadow-lg shadow-slate-900/5 backdrop-blur-2xl transition-all duration-300 hover:bg-white/55 hover:shadow-xl hover:shadow-slate-900/10 dark:border-slate-700/70 dark:bg-slate-900/45 dark:shadow-black/20 dark:hover:bg-slate-900/60 dark:hover:shadow-black/30">
       {/* Subtle ambient background */}
       <div
-        className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-blue-400/10 blur-3xl"
+        className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-blue-400/10 blur-3xl dark:bg-cyan-400/10"
         aria-hidden="true"
       />
 
-      <div className="relative z-10 mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-white/60 pb-4">
+      <div className="relative z-10 mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-white/60 pb-4 dark:border-slate-700/70">
         <div>
-          <h3 className="text-base font-semibold text-slate-900">
+          <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
             Filter Bookings
           </h3>
 
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             Search and narrow down booking records.
           </p>
         </div>
