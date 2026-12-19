@@ -192,21 +192,42 @@ function PackageDetailsPage() {
 
   if (!tourPackage) {
     return (
-      <main className="mx-auto max-w-3xl px-4 py-20 text-center sm:px-6">
-        <h1 className="text-2xl font-bold text-slate-900">
-          Tour Package Not Found
-        </h1>
+      <main className="relative flex min-h-[70vh] items-center justify-center overflow-hidden bg-linear-to-br from-slate-100 via-blue-50/70 to-indigo-50/50 px-4 py-20">
+        <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-blue-400/10 blur-3xl" />
 
-        <p className="mt-3 text-sm text-slate-500">
-          This package may have been removed or is no longer available.
-        </p>
+        <div className="relative w-full max-w-3xl rounded-2xl border border-white/70 bg-white/45 p-8 text-center shadow-xl shadow-slate-900/5 backdrop-blur-2xl sm:p-12">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-blue-400/20 bg-blue-400/10">
+            <svg
+              className="h-8 w-8 text-blue-600"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              aria-hidden="true"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M9.5 9.5a3 3 0 0 1 5.7 1.2c0 2-3.2 2.3-3.2 4.3m0 3h.01M12 2.75a9.25 9.25 0 1 0 0 18.5 9.25 9.25 0 0 0 0-18.5Z"
+              />
+            </svg>
+          </div>
 
-        <Link
-          to="/packages"
-          className="mt-6 inline-flex rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700"
-        >
-          Browse Tour Packages
-        </Link>
+          <h1 className="mt-5 text-2xl font-bold text-slate-900">
+            Tour Package Not Found
+          </h1>
+
+          <p className="mt-3 text-sm leading-6 text-slate-500">
+            This package may have been removed or is no longer available.
+          </p>
+
+          <Link
+            to="/packages"
+            className="mt-6 inline-flex items-center justify-center rounded-xl bg-linear-to-r from-blue-600 to-blue-700 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-600/20 transition-all duration-200 hover:-translate-y-0.5 hover:from-blue-700 hover:to-blue-800 hover:shadow-xl"
+          >
+            Browse Tour Packages
+          </Link>
+        </div>
       </main>
     );
   }
@@ -218,32 +239,45 @@ function PackageDetailsPage() {
   };
 
   return (
-    <main className="min-h-screen bg-slate-50">
+    <main className="relative min-h-screen overflow-hidden bg-linear-to-br from-slate-100 via-blue-50/60 to-indigo-50/40">
+      <div className="pointer-events-none absolute -left-32 top-40 h-96 w-96 rounded-full bg-blue-400/10 blur-3xl" />
+      <div className="pointer-events-none absolute -right-32 top-175 h-96 w-96 rounded-full bg-indigo-400/10 blur-3xl" />
+
       {/* Breadcrumb */}
-      <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
+      <div className="relative z-10 mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
         <nav
           aria-label="Breadcrumb"
-          className="flex flex-wrap items-center gap-2 text-sm text-slate-500"
+          className="flex flex-wrap items-center gap-2 rounded-xl border border-white/60 bg-white/30 px-4 py-3 text-sm text-slate-500 shadow-sm shadow-slate-900/5 backdrop-blur-xl"
         >
-          <Link to="/" className="hover:text-blue-600">
+          <Link
+            to="/"
+            className="font-medium transition-colors hover:text-blue-600"
+          >
             Home
           </Link>
 
-          <span aria-hidden="true">/</span>
+          <span aria-hidden="true" className="text-slate-300">
+            /
+          </span>
 
-          <Link to="/packages" className="hover:text-blue-600">
+          <Link
+            to="/packages"
+            className="font-medium transition-colors hover:text-blue-600"
+          >
             Packages
           </Link>
 
-          <span aria-hidden="true">/</span>
+          <span aria-hidden="true" className="text-slate-300">
+            /
+          </span>
 
-          <span className="font-medium text-slate-900">
+          <span className="min-w-0 wrap-break-words font-semibold text-slate-800">
             {tourPackage.title}
           </span>
         </nav>
       </div>
 
-      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+      <div className="relative z-10 mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
         {/* Gallery */}
         <ImageGallery
           images={tourPackage.images}
@@ -251,8 +285,8 @@ function PackageDetailsPage() {
         />
 
         {/* Main Content */}
-        <div className="mt-8 grid grid-cols-1 items-start gap-8 lg:grid-cols-3">
-          <div className="space-y-8 lg:col-span-2">
+        <div className="mt-8 grid min-w-0 grid-cols-1 items-start gap-8 lg:grid-cols-3">
+          <div className="min-w-0 space-y-8 lg:col-span-2">
             <PackageSummary
               package={tourPackage}
               onBook={() => {
@@ -264,7 +298,7 @@ function PackageDetailsPage() {
 
             <Itinerary days={tourPackage.itinerary} />
 
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <div className="grid min-w-0 grid-cols-1 gap-6 md:grid-cols-2">
               <InclusionsList items={tourPackage.inclusions} />
               <ExclusionsList items={tourPackage.exclusions} />
             </div>
@@ -273,7 +307,7 @@ function PackageDetailsPage() {
           {/* Booking / Availability Sidebar */}
           <aside
             id="package-availability"
-            className="lg:sticky lg:top-6"
+            className="min-w-0 space-y-4 lg:sticky lg:top-6"
           >
             <Availability
               departures={tourPackage.departures}
@@ -284,30 +318,73 @@ function PackageDetailsPage() {
 
             {bookingMessage && (
               <div
-                className="mt-4 rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm leading-6 text-blue-800"
+                className="relative overflow-hidden rounded-xl border border-blue-300/30 bg-blue-50/50 p-4 text-sm leading-6 text-blue-800 shadow-sm shadow-blue-900/5 backdrop-blur-xl"
                 role="status"
               >
-                {bookingMessage}
+                <div className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full bg-blue-400/10 blur-2xl" />
+
+                <p className="relative z-10">
+                  {bookingMessage}
+                </p>
               </div>
             )}
 
-            <div className="mt-4 rounded-xl border border-slate-200 bg-white p-4">
-              <p className="text-sm font-semibold text-slate-900">
-                Need assistance?
-              </p>
+            <div className="relative overflow-hidden rounded-2xl border border-white/70 bg-white/45 p-5 shadow-lg shadow-slate-900/5 backdrop-blur-2xl transition-all duration-300 hover:bg-white/55 hover:shadow-xl hover:shadow-slate-900/10">
+              <div className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full bg-blue-400/10 blur-3xl" />
 
-              <p className="mt-1 text-sm leading-6 text-slate-500">
-                Contact our team for customized tour arrangements and
-                departure information.
-              </p>
+              <div className="relative z-10">
+                <div className="flex items-center gap-3">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-blue-400/20 bg-blue-400/10">
+                    <svg
+                      className="h-5 w-5 text-blue-600"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.7"
+                      aria-hidden="true"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M21 10c0 7-9 12-9 12S3 17 3 10a9 9 0 1 1 18 0Z"
+                      />
+                      <circle cx="12" cy="10" r="3" />
+                    </svg>
+                  </span>
 
-              <button
-                type="button"
-                onClick={() => navigate("/packages")}
-                className="mt-3 text-sm font-semibold text-blue-700 hover:text-blue-800"
-              >
-                Explore more packages
-              </button>
+                  <p className="text-sm font-bold text-slate-900">
+                    Need assistance?
+                  </p>
+                </div>
+
+                <p className="mt-3 text-sm leading-6 text-slate-500">
+                  Contact our team for customized tour arrangements and
+                  departure information.
+                </p>
+
+                <button
+                  type="button"
+                  onClick={() => navigate("/packages")}
+                  className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-blue-700 transition-colors hover:text-blue-800"
+                >
+                  Explore more packages
+
+                  <svg
+                    className="h-4 w-4 transition-transform duration-200"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    aria-hidden="true"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M5 12h14m-6-6 6 6-6 6"
+                    />
+                  </svg>
+                </button>
+              </div>
             </div>
           </aside>
         </div>

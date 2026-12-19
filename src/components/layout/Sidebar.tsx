@@ -1,4 +1,3 @@
-
 import { type ReactNode } from "react";
 import { Link } from "react-router-dom";
 
@@ -25,29 +24,22 @@ function Sidebar({
       return activePath === path;
     }
 
-    return (
-      activePath === path ||
-      activePath.startsWith(`${path}/`)
-    );
+    return activePath === path || activePath.startsWith(`${path}/`);
   };
 
   return (
     <aside
-      className={`
-        flex h-full min-h-screen shrink-0 flex-col
-        border-r border-slate-200 bg-white
-        transition-all duration-200
-        ${collapsed ? "w-20" : "w-64"}
-      `}
+      className={`flex h-full min-h-screen shrink-0 flex-col border-r border-white/70 bg-white/65 shadow-[12px_0_45px_rgba(20,36,61,0.07)] backdrop-blur-2xl transition-[width] duration-300 ${
+        collapsed ? "w-20" : "w-64"
+      }`}
     >
-      {/* Sidebar Brand */}
+      {/* Brand */}
       <div
-        className={`
-          flex h-20 shrink-0 items-center border-b border-slate-200
-          ${collapsed ? "justify-center px-2" : "gap-3 px-6"}
-        `}
+        className={`flex h-20 shrink-0 items-center border-b border-white/80 ${
+          collapsed ? "justify-center px-2" : "gap-3 px-5"
+        }`}
       >
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/50 bg-linear-to-br from-[#14243D] to-[#367F91] text-white shadow-lg shadow-[#14243D]/15">
           <svg
             viewBox="0 0 24 24"
             className="h-6 w-6"
@@ -66,11 +58,11 @@ function Sidebar({
 
         {!collapsed && (
           <div className="min-w-0">
-            <h2 className="text-lg font-bold tracking-tight text-blue-950">
+            <h2 className="truncate text-lg font-extrabold tracking-tight text-[#14243D]">
               TourFlow
             </h2>
-            <p className="text-xs font-medium text-slate-500">
-              Admin Dashboard
+            <p className="mt-0.5 text-[11px] font-semibold uppercase tracking-[0.13em] text-[#367F91]">
+              Admin Workspace
             </p>
           </div>
         )}
@@ -79,10 +71,10 @@ function Sidebar({
       {/* Navigation */}
       <nav
         aria-label="Admin navigation"
-        className="flex-1 space-y-1 overflow-y-auto px-3 py-6"
+        className="min-h-0 flex-1 space-y-1.5 overflow-y-auto px-3 py-6"
       >
         {!collapsed && (
-          <p className="mb-3 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-[#71818B]">
             Main Menu
           </p>
         )}
@@ -96,49 +88,41 @@ function Sidebar({
               to={item.path}
               aria-current={active ? "page" : undefined}
               title={collapsed ? item.label : undefined}
-              className={`
-                group flex min-h-11 items-center rounded-xl
-                text-sm font-medium transition-colors duration-200
-                ${
-                  collapsed
-                    ? "justify-center px-2"
-                    : "justify-between gap-3 px-3"
-                }
-                ${
-                  active
-                    ? "bg-blue-50 text-blue-700"
-                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-                }
-              `}
+              className={`group relative flex min-h-12 items-center rounded-xl border text-sm transition-all duration-200 ${
+                collapsed
+                  ? "justify-center px-2"
+                  : "justify-between gap-3 px-3"
+              } ${
+                active
+                  ? "border-[#367F91]/25 Warning: The class bg-[#367F91]/13 font-bold text-[#14243D] shadow-[0_4px_14px_rgba(54,127,145,0.08)]"
+                  : "border-transparent font-medium text-[#53616A] hover:border-white/90 hover:bg-white/75 hover:text-[#14243D] hover:shadow-sm"
+              }`}
             >
+              {active && (
+                <span className="absolute bottom-2 left-0 top-2 w-0.75 rounded-r-full bg-[#367F91]" />
+              )}
+
               <span className="flex min-w-0 items-center gap-3">
                 <span
-                  className={`
-                    flex h-5 w-5 shrink-0 items-center justify-center
-                    ${
-                      active
-                        ? "text-blue-600"
-                        : "text-slate-400 group-hover:text-slate-700"
-                    }
-                  `}
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-base transition-all duration-200 ${
+                    active
+                      ? "bg-[#367F91]/15 text-[#246779]"
+                      : "bg-white/45 text-[#71818B] group-hover:bg-[#367F91]/10 group-hover:text-[#367F91]"
+                  }`}
                 >
                   {item.icon}
                 </span>
 
                 {!collapsed && (
-                  <span className="truncate">
-                    {item.label}
-                  </span>
+                  <span className="truncate">{item.label}</span>
                 )}
               </span>
 
               {item.badge !== undefined && (
                 <span
-                  className={`
-                    rounded-full bg-blue-100 px-2 py-0.5
-                    text-xs font-semibold text-blue-700
-                    ${collapsed ? "absolute ml-8 -mt-7" : ""}
-                  `}
+                  className={`shrink-0 rounded-full border border-[#367F91]/20 bg-[#367F91]/10 px-2 py-0.5 text-[11px] font-bold text-[#246779] ${
+                    collapsed ? "absolute -right-1 -top-1" : ""
+                  }`}
                 >
                   {item.badge}
                 </span>
@@ -148,24 +132,23 @@ function Sidebar({
         })}
       </nav>
 
-      {/* Sidebar Footer */}
-      <div className="shrink-0 border-t border-slate-200 p-3">
+      {/* Sidebar footer */}
+      <div className="shrink-0 border-t border-white/80 p-3">
         <div
-          className={`
-            flex items-center rounded-xl bg-slate-50 p-3
-            ${collapsed ? "justify-center" : "gap-3"}
-          `}
+          className={`flex items-center rounded-xl border border-white/80 bg-white/55 p-3 shadow-sm backdrop-blur-xl transition-colors hover:bg-white/80 ${
+            collapsed ? "justify-center" : "gap-3"
+          }`}
         >
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-teal-100 text-sm font-bold text-teal-700">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#367F91]/20 bg-[#367F91]/10 text-xs font-extrabold tracking-wide text-[#246779]">
             TF
           </div>
 
           {!collapsed && (
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-slate-800">
+              <p className="truncate text-sm font-bold text-[#14243D]">
                 TourFlow
               </p>
-              <p className="text-xs text-slate-500">
+              <p className="truncate text-[11px] text-[#71818B]">
                 Booking Management
               </p>
             </div>

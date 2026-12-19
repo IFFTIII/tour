@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -38,9 +37,7 @@ function DashboardPage() {
     isLoading: statsLoading,
     isError: statsError,
     statsError: statsErrorDetails,
-  } = useDashboardStats(
-    isDateRangeInvalid ? undefined : filters,
-  );
+  } = useDashboardStats(isDateRangeInvalid ? undefined : filters);
 
   const {
     bookings,
@@ -107,37 +104,102 @@ function DashboardPage() {
     },
   ];
 
+  const panelClass =
+    "rounded-2xl border border-white/80 bg-white/65 p-5 shadow-[0_10px_35px_rgba(20,36,61,0.055)] backdrop-blur-2xl sm:rounded-3xl sm:p-6";
+
+  const innerCardClass =
+    "rounded-xl border border-white/90 bg-white/60 p-4 shadow-[0_4px_18px_rgba(20,36,61,0.045)] backdrop-blur-xl transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/80 hover:shadow-md";
+
+  const sectionHeadingClass =
+    "text-lg font-extrabold tracking-tight text-[#14243D]";
+
+  const supportingTextClass = "mt-1 text-sm leading-6 text-[#64747D]";
+
+  const smallLabelClass = "text-xs font-semibold text-[#71818B]";
+
+  const valueClass =
+    "mt-1 text-lg font-extrabold tabular-nums text-[#14243D]";
+
   return (
-    <div className="space-y-6">
-      {/* Dashboard Heading */}
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">
-          Dashboard
-        </h1>
+    <div className="min-w-0 space-y-6 sm:space-y-7">
+      {/* Dashboard heading */}
+      <section className="relative isolate overflow-hidden rounded-2xl border border-white/80 bg-white/65 p-6 shadow-[0_12px_40px_rgba(20,36,61,0.07)] backdrop-blur-2xl sm:rounded-3xl sm:p-8">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-[#78B5C0]/20 blur-[75px]"
+        />
 
-        <p className="mt-1 text-sm text-slate-500">
-          Welcome to your TourFlow administration dashboard.
-        </p>
-      </div>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-28 right-1/3 h-56 w-56 rounded-full bg-[#367F91]/10 blur-[70px]"
+        />
 
-      {/* Date Filters */}
-      <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-        <div className="mb-4">
-          <h2 className="text-lg font-semibold text-slate-900">
-            Dashboard Date Filter
-          </h2>
+        <div className="relative z-10">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#367F91]/20 bg-[#367F91]/10 px-3 py-1.5">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#367F91]" />
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#246779] sm:text-xs">
+              TourFlow Administration
+            </p>
+          </div>
 
-          <p className="mt-1 text-sm text-slate-500">
-            Filter booking statistics, financial values, monthly trends,
-            and recent bookings by booking creation date.
+          <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-[#14243D] sm:text-3xl">
+            Dashboard
+          </h1>
+
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-[#53616A] sm:text-base">
+            Welcome to your TourFlow administration dashboard. Monitor booking
+            activity, package performance, customers, and upcoming departures
+            from one workspace.
+          </p>
+
+          <div
+            aria-hidden="true"
+            className="mt-5 h-1 w-16 rounded-full bg-linear-to-r from-[#367F91] to-[#78B5C0]"
+          />
+        </div>
+      </section>
+
+      {/* Date filters */}
+      <section className={panelClass}>
+        <div className="mb-5">
+          <div className="flex items-start gap-3">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#367F91]/15 bg-[#367F91]/10 text-[#246779]">
+              <svg
+                viewBox="0 0 24 24"
+                className="h-5 w-5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="3" y="5" width="18" height="16" rx="2" />
+                <path d="M16 3v4M8 3v4M3 11h18" />
+              </svg>
+            </div>
+
+            <div className="min-w-0">
+              <h2 className={sectionHeadingClass}>
+                Dashboard Date Filter
+              </h2>
+              <p className={supportingTextClass}>
+                Filter dashboard reports by booking creation date.
+              </p>
+            </div>
+          </div>
+
+          <p className="mt-4 text-sm leading-6 text-[#64747D]">
+            Filter booking statistics, financial values, monthly trends, and
+            recent bookings by booking creation date.
           </p>
         </div>
 
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
-          <div className="flex-1">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+          <div className="min-w-0">
             <label
               htmlFor="dashboard-start-date"
-              className="mb-1 block text-sm font-medium text-slate-700"
+              className="mb-2 block text-sm font-semibold text-[#344955]"
             >
               Start Date
             </label>
@@ -148,14 +210,14 @@ function DashboardPage() {
               value={startDate}
               max={endDate || undefined}
               onChange={(event) => setStartDate(event.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              className="h-11 w-full min-w-0 rounded-xl border border-white/90 bg-white/75 px-3 text-sm font-medium text-[#14243D] shadow-sm outline-none backdrop-blur-xl transition placeholder:text-[#71818B] hover:border-[#367F91]/30 focus:border-[#367F91] focus:ring-4 focus:ring-[#367F91]/10"
             />
           </div>
 
-          <div className="flex-1">
+          <div className="min-w-0">
             <label
               htmlFor="dashboard-end-date"
-              className="mb-1 block text-sm font-medium text-slate-700"
+              className="mb-2 block text-sm font-semibold text-[#344955]"
             >
               End Date
             </label>
@@ -166,7 +228,7 @@ function DashboardPage() {
               value={endDate}
               min={startDate || undefined}
               onChange={(event) => setEndDate(event.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              className="h-11 w-full min-w-0 rounded-xl border border-white/90 bg-white/75 px-3 text-sm font-medium text-[#14243D] shadow-sm outline-none backdrop-blur-xl transition placeholder:text-[#71818B] hover:border-[#367F91]/30 focus:border-[#367F91] focus:ring-4 focus:ring-[#367F91]/10"
             />
           </div>
 
@@ -174,132 +236,197 @@ function DashboardPage() {
             type="button"
             onClick={handleClearFilters}
             disabled={!startDate && !endDate}
-            className="rounded-lg border border-slate-300 px-5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex h-11 items-center justify-center rounded-xl border border-white/90 bg-white/65 px-5 text-sm font-bold text-[#344955] shadow-sm backdrop-blur-xl transition hover:border-[#367F91]/25 hover:bg-[#367F91]/10 hover:text-[#246779] disabled:cursor-not-allowed disabled:opacity-45"
           >
             Clear Filters
           </button>
         </div>
 
         {isDateRangeInvalid && (
-          <p className="mt-3 text-sm text-red-600">
+          <p className="mt-4 rounded-xl border border-red-200 bg-red-50/85 px-4 py-3 text-sm font-medium text-red-700">
             Start date cannot be later than end date.
           </p>
         )}
 
         {Boolean(startDate) !== Boolean(endDate) && (
-          <p className="mt-3 text-sm text-amber-600">
+          <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50/85 px-4 py-3 text-sm font-medium text-amber-800">
             Select both dates to apply the date filter.
           </p>
         )}
 
         {startDate && endDate && !isDateRangeInvalid && (
-          <p className="mt-3 text-sm text-slate-500">
-            Showing bookings created from {startDate} to {endDate}.
+          <p className="mt-4 text-sm font-medium text-[#53616A]">
+            Showing bookings created from{" "}
+            <span className="font-bold text-[#246779]">{startDate}</span> to{" "}
+            <span className="font-bold text-[#246779]">{endDate}</span>.
           </p>
         )}
       </section>
 
-      {/* Dashboard Error */}
+      {/* Dashboard error */}
       {statsError && (
-        <div className="rounded-lg border border-red-200 bg-red-50 p-4">
-          <p className="font-medium text-red-700">
-            Unable to load dashboard statistics.
-          </p>
+        <div className="rounded-2xl border border-red-200/90 bg-red-50/85 p-5 shadow-sm backdrop-blur-xl">
+          <div className="flex items-start gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-red-200 bg-white/70 text-red-600">
+              <svg
+                viewBox="0 0 24 24"
+                className="h-5 w-5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 8v4M12 16h.01" />
+              </svg>
+            </div>
 
-          <p className="mt-1 text-sm text-red-600">
-            {statsErrorDetails instanceof Error
-              ? statsErrorDetails.message
-              : "An unexpected error occurred."}
-          </p>
+            <div className="min-w-0">
+              <p className="font-bold text-red-800">
+                Unable to load dashboard statistics.
+              </p>
+              <p className="mt-1 text-sm leading-6 text-red-700">
+                {statsErrorDetails instanceof Error
+                  ? statsErrorDetails.message
+                  : "An unexpected error occurred."}
+              </p>
+            </div>
+          </div>
         </div>
       )}
 
-      {/* Booking and Package Statistics */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        <StatCard
-          title="Total Bookings"
-          value={stats?.totalBookings ?? 0}
-          description="All booking requests"
-          color="blue"
-          icon={<span>📋</span>}
-        />
-
-        <StatCard
-          title="Pending Bookings"
-          value={stats?.pendingBookings ?? 0}
-          description="Awaiting review"
-          color="amber"
-          icon={<span>⏳</span>}
-        />
-
-        <StatCard
-          title="Approved Bookings"
-          value={stats?.approvedBookings ?? 0}
-          description="Confirmed bookings"
-          color="green"
-          icon={<span>✓</span>}
-        />
-
-        <StatCard
-          title="Rejected Bookings"
-          value={stats?.rejectedBookings ?? 0}
-          description="Rejected requests"
-          color="red"
-          icon={<span>✕</span>}
-        />
-
-        <StatCard
-          title="Active Packages"
-          value={stats?.activePackages ?? 0}
-          description="Published tour packages"
-          color="teal"
-          icon={<span>🏔️</span>}
-        />
-      </div>
-
-      {/* Customer and Departure Statistics */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
-          title="Registered Customers"
-          value={stats?.customers.total ?? 0}
-          description="All registered customer accounts"
-          color="blue"
-          icon={<span>👥</span>}
-        />
-
-        <StatCard
-          title="Active Customers"
-          value={stats?.customers.active ?? 0}
-          description="Currently active accounts"
-          color="teal"
-          icon={<span>✓</span>}
-        />
-
-        <StatCard
-          title="Customers With Bookings"
-          value={stats?.customers.withBookings ?? 0}
-          description="Customers with bookings in this date range"
-          color="green"
-          icon={<span>📊</span>}
-        />
-
-        <StatCard
-          title="Scheduled Departures"
-          value={stats?.totalDepartures ?? 0}
-          description="Future scheduled departures"
-          color="amber"
-          icon={<span>🚌</span>}
-        />
-      </div>
-
-      {/* Financial Reporting */}
-      <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-        <div className="mb-5">
-          <h2 className="text-lg font-semibold text-slate-900">
-            Booking Value Overview
+      {/* Booking and package statistics */}
+      <section>
+        <div className="mb-4">
+          <h2 className={sectionHeadingClass}>
+            Booking &amp; Package Statistics
           </h2>
+          <p className={supportingTextClass}>
+            An overview of booking activity and package availability.
+          </p>
+        </div>
 
-          <p className="mt-1 text-sm text-slate-500">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
+          <StatCard
+            title="Total Bookings"
+            value={stats?.totalBookings ?? 0}
+            description="All booking requests"
+            color="blue"
+            icon={<span>📋</span>}
+          />
+
+          <StatCard
+            title="Pending Bookings"
+            value={stats?.pendingBookings ?? 0}
+            description="Awaiting review"
+            color="amber"
+            icon={<span>⏳</span>}
+          />
+
+          <StatCard
+            title="Approved Bookings"
+            value={stats?.approvedBookings ?? 0}
+            description="Confirmed bookings"
+            color="green"
+            icon={<span>✓</span>}
+          />
+
+          <StatCard
+            title="Rejected Bookings"
+            value={stats?.rejectedBookings ?? 0}
+            description="Rejected requests"
+            color="red"
+            icon={<span>✕</span>}
+          />
+
+          <StatCard
+            title="Active Packages"
+            value={stats?.activePackages ?? 0}
+            description="Published tour packages"
+            color="teal"
+            icon={<span>🏔️</span>}
+          />
+        </div>
+      </section>
+
+      {/* Customer and departure statistics */}
+      <section>
+        <div className="mb-4">
+          <h2 className={sectionHeadingClass}>
+            Customers &amp; Departures
+          </h2>
+          <p className={supportingTextClass}>
+            Customer account activity and scheduled tour departures.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <StatCard
+            title="Registered Customers"
+            value={stats?.customers.total ?? 0}
+            description="All registered customer accounts"
+            color="blue"
+            icon={<span>👥</span>}
+          />
+
+          <StatCard
+            title="Active Customers"
+            value={stats?.customers.active ?? 0}
+            description="Currently active accounts"
+            color="teal"
+            icon={<span>✓</span>}
+          />
+
+          <StatCard
+            title="Customers With Bookings"
+            value={stats?.customers.withBookings ?? 0}
+            description="Customers with bookings in this date range"
+            color="green"
+            icon={<span>📊</span>}
+          />
+
+          <StatCard
+            title="Scheduled Departures"
+            value={stats?.totalDepartures ?? 0}
+            description="Future scheduled departures"
+            color="amber"
+            icon={<span>🚌</span>}
+          />
+        </div>
+      </section>
+
+      {/* Financial reporting */}
+      <section className={panelClass}>
+        <div className="mb-5">
+          <div className="flex items-start gap-3">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#367F91]/15 bg-[#367F91]/10 text-[#246779]">
+              <svg
+                viewBox="0 0 24 24"
+                className="h-5 w-5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+              </svg>
+            </div>
+
+            <div className="min-w-0">
+              <h2 className={sectionHeadingClass}>
+                Booking Value Overview
+              </h2>
+              <p className={supportingTextClass}>
+                Financial summary across booking statuses.
+              </p>
+            </div>
+          </div>
+
+          <p className="mt-4 text-sm leading-6 text-[#64747D]">
             Quoted booking values based on stored booking price snapshots.
             These figures do not represent collected payments or revenue.
           </p>
@@ -307,25 +434,22 @@ function DashboardPage() {
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {financialRows.map((row) => (
-            <div
-              key={row.title}
-              className="rounded-lg border border-slate-100 bg-slate-50 p-4"
-            >
-              <h3 className="text-sm font-medium text-slate-600">
+            <div key={row.title} className={innerCardClass}>
+              <h3 className="text-sm font-bold leading-relaxed text-[#344955]">
                 {row.title}
               </h3>
 
-              <div className="mt-3 space-y-2">
+              <div className="mt-4 space-y-3">
                 {(["PKR", "USD", "EUR"] as const).map((currency) => (
                   <div
                     key={currency}
-                    className="flex items-center justify-between gap-3"
+                    className="flex items-center justify-between gap-3 border-b border-[#DCE2E3]/80 pb-2 last:border-0 last:pb-0"
                   >
-                    <span className="text-sm font-medium text-slate-500">
+                    <span className="text-sm font-semibold text-[#71818B]">
                       {currency}
                     </span>
 
-                    <span className="text-sm font-semibold tabular-nums text-slate-900">
+                    <span className="text-sm font-extrabold tabular-nums text-[#14243D]">
                       {row.amounts
                         ? formatAmount(row.amounts[currency])
                         : statsLoading
@@ -340,21 +464,17 @@ function DashboardPage() {
         </div>
       </section>
 
-      {/* Monthly Booking Trends */}
-      <BookingChart
-        data={chartData}
-        loading={statsLoading}
-      />
+      {/* Monthly booking trends */}
+      <BookingChart data={chartData} loading={statsLoading} />
 
-      {/* Upcoming Departures and Capacity */}
-      <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-        <div className="mb-5 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+      {/* Upcoming departures and capacity */}
+      <section className={panelClass}>
+        <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div>
-            <h2 className="text-lg font-semibold text-slate-900">
+            <h2 className={sectionHeadingClass}>
               Upcoming Departures
             </h2>
-
-            <p className="mt-1 text-sm text-slate-500">
+            <p className={supportingTextClass}>
               Future scheduled departures and current seat availability.
             </p>
           </div>
@@ -362,18 +482,19 @@ function DashboardPage() {
           <button
             type="button"
             onClick={() => navigate("/admin/departures")}
-            className="text-sm font-medium text-blue-600 hover:text-blue-700"
+            className="inline-flex w-fit items-center justify-center gap-2 rounded-xl border border-[#367F91]/20 bg-[#367F91]/10 px-4 py-2.5 text-sm font-bold text-[#246779] transition hover:border-[#367F91]/35 hover:bg-[#367F91]/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#367F91]"
           >
-            Manage Departures →
+            Manage Departures
+            <span aria-hidden="true">→</span>
           </button>
         </div>
 
         {statsLoading ? (
-          <p className="py-6 text-center text-sm text-slate-500">
+          <p className="rounded-xl border border-white/90 bg-white/55 py-8 text-center text-sm font-medium text-[#71818B]">
             Loading upcoming departures...
           </p>
         ) : upcomingDepartures.length === 0 ? (
-          <p className="rounded-lg bg-slate-50 py-8 text-center text-sm text-slate-500">
+          <p className="rounded-xl border border-white/90 bg-white/55 py-8 text-center text-sm font-medium text-[#71818B]">
             No upcoming scheduled departures found.
           </p>
         ) : (
@@ -381,63 +502,68 @@ function DashboardPage() {
             {upcomingDepartures.map((departure) => (
               <div
                 key={departure._id}
-                className="rounded-lg border border-slate-200 p-4"
+                className="rounded-2xl border border-white/90 bg-white/55 p-4 shadow-sm backdrop-blur-xl transition-all duration-200 hover:border-[#367F91]/20 hover:bg-white/75 hover:shadow-md sm:p-5"
               >
                 <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
-                  <div>
-                    <h3 className="font-semibold text-slate-900">
+                  <div className="min-w-0">
+                    <h3 className="font-bold text-[#14243D]">
                       {departure.packageId?.name ?? "Unavailable package"}
                     </h3>
 
-                    <p className="mt-1 text-sm text-slate-500">
+                    <p className="mt-1 text-sm text-[#64747D]">
                       {departure.packageId?.destination ?? "Unknown destination"}
                     </p>
 
-                    <p className="mt-2 text-sm text-slate-600">
+                    <p className="mt-2 text-sm font-medium text-[#53616A]">
                       Departure: {formatDate(departure.departureDate)}
-                      {departure.endDate &&
-                        ` – ${formatDate(departure.endDate)}`}
+                      {departure.endDate && ` – ${formatDate(departure.endDate)}`}
                     </p>
                   </div>
 
-                  <span className="w-fit rounded-full bg-green-50 px-3 py-1 text-xs font-medium text-green-700">
+                  <span className="w-fit rounded-full border border-emerald-200 bg-emerald-50/90 px-3 py-1 text-xs font-bold text-emerald-700">
                     Scheduled
                   </span>
                 </div>
 
-                <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
                   <div>
-                    <p className="text-xs text-slate-500">Capacity</p>
-                    <p className="mt-1 font-semibold text-slate-900">
-                      {departure.capacity}
-                    </p>
+                    <p className={smallLabelClass}>Capacity</p>
+                    <p className={valueClass}>{departure.capacity}</p>
                   </div>
 
                   <div>
-                    <p className="text-xs text-slate-500">Reserved Seats</p>
-                    <p className="mt-1 font-semibold text-slate-900">
-                      {departure.reservedSeats}
-                    </p>
+                    <p className={smallLabelClass}>Reserved Seats</p>
+                    <p className={valueClass}>{departure.reservedSeats}</p>
                   </div>
 
                   <div>
-                    <p className="text-xs text-slate-500">Available Seats</p>
-                    <p className="mt-1 font-semibold text-slate-900">
+                    <p className={smallLabelClass}>Available Seats</p>
+                    <p className="mt-1 text-lg font-extrabold tabular-nums text-[#246779]">
                       {departure.remainingSeats}
                     </p>
                   </div>
 
                   <div>
-                    <p className="text-xs text-slate-500">Availability</p>
-                    <p className="mt-1 font-semibold text-slate-900">
+                    <p className={smallLabelClass}>Availability</p>
+                    <p className={valueClass}>
                       {departure.availabilityPercentage}%
                     </p>
                   </div>
                 </div>
 
-                <div className="mt-4 h-2 overflow-hidden rounded-full bg-slate-100">
+                <div
+                  className="mt-4 h-2 overflow-hidden rounded-full border border-white/80 bg-[#DCE2E3]/80"
+                  role="progressbar"
+                  aria-label="Departure seat availability"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={Math.min(
+                    100,
+                    Math.max(0, departure.availabilityPercentage),
+                  )}
+                >
                   <div
-                    className="h-full rounded-full bg-blue-600 transition-all"
+                    className="h-full rounded-full bg-linear-to-r from-[#367F91] to-[#78B5C0] transition-all"
                     style={{
                       width: `${Math.min(
                         100,
@@ -452,25 +578,49 @@ function DashboardPage() {
         )}
       </section>
 
-      {/* Top Performing Packages */}
-      <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      {/* Top performing packages */}
+      <section className={panelClass}>
         <div className="mb-5">
-          <h2 className="text-lg font-semibold text-slate-900">
-            Top Performing Packages
-          </h2>
+          <div className="flex items-start gap-3">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#367F91]/15 bg-[#367F91]/10 text-[#246779]">
+              <svg
+                viewBox="0 0 24 24"
+                className="h-5 w-5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3 3v18h18" />
+                <path d="m7 14 4-4 4 4 6-7" />
+              </svg>
+            </div>
 
-          <p className="mt-1 text-sm text-slate-500">
+            <div className="min-w-0">
+              <h2 className={sectionHeadingClass}>
+                Top Performing Packages
+              </h2>
+
+              <p className={supportingTextClass}>
+                Package performance and approved booking values.
+              </p>
+            </div>
+          </div>
+
+          <p className="mt-4 text-sm leading-6 text-[#64747D]">
             Ranked by approved booking count. Booking values remain separated
             by currency.
           </p>
         </div>
 
         {statsLoading ? (
-          <p className="py-6 text-center text-sm text-slate-500">
+          <p className="rounded-xl border border-white/90 bg-white/55 py-8 text-center text-sm font-medium text-[#71818B]">
             Loading package performance...
           </p>
         ) : topPackages.length === 0 ? (
-          <p className="rounded-lg bg-slate-50 py-8 text-center text-sm text-slate-500">
+          <p className="rounded-xl border border-white/90 bg-white/55 py-8 text-center text-sm font-medium text-[#71818B]">
             No approved package bookings found for this date range.
           </p>
         ) : (
@@ -478,52 +628,40 @@ function DashboardPage() {
             {topPackages.map((item, index) => (
               <div
                 key={item._id}
-                className="rounded-lg border border-slate-200 p-4"
+                className="rounded-2xl border border-white/90 bg-white/55 p-4 shadow-sm backdrop-blur-xl transition-all duration-200 hover:border-[#367F91]/20 hover:bg-white/75 hover:shadow-md sm:p-5"
               >
                 <div className="flex items-start gap-3">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-50 text-sm font-bold text-blue-700">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#367F91]/20 bg-[#367F91]/10 text-sm font-extrabold text-[#246779]">
                     {index + 1}
                   </span>
 
                   <div className="min-w-0 flex-1">
-                    <h3 className="font-semibold text-slate-900">
+                    <h3 className="font-bold text-[#14243D]">
                       {item.name}
                     </h3>
 
-                    <p className="mt-1 text-sm text-slate-500">
+                    <p className="mt-1 text-sm text-[#64747D]">
                       {item.destination}
                     </p>
                   </div>
                 </div>
 
-                <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
                   <div>
-                    <p className="text-xs text-slate-500">
-                      Approved Bookings
-                    </p>
-                    <p className="mt-1 font-semibold text-slate-900">
-                      {item.approvedBookings}
-                    </p>
+                    <p className={smallLabelClass}>Approved Bookings</p>
+                    <p className={valueClass}>{item.approvedBookings}</p>
                   </div>
 
                   <div>
-                    <p className="text-xs text-slate-500">
-                      Travellers
-                    </p>
-                    <p className="mt-1 font-semibold text-slate-900">
-                      {item.travellers}
-                    </p>
+                    <p className={smallLabelClass}>Travellers</p>
+                    <p className={valueClass}>{item.travellers}</p>
                   </div>
 
                   {(["PKR", "USD", "EUR"] as const).map((currency) => (
                     <div key={currency}>
-                      <p className="text-xs text-slate-500">
-                        {currency} Value
-                      </p>
-                      <p className="mt-1 font-semibold text-slate-900">
-                        {formatAmount(
-                          item.approvedBookingValue[currency],
-                        )}
+                      <p className={smallLabelClass}>{currency} Value</p>
+                      <p className={valueClass}>
+                        {formatAmount(item.approvedBookingValue[currency])}
                       </p>
                     </div>
                   ))}
@@ -534,10 +672,10 @@ function DashboardPage() {
         )}
       </section>
 
-      {/* Quick Actions */}
+      {/* Quick actions */}
       <DashboardQuickActions onNavigate={handleNavigate} />
 
-      {/* Recent Bookings */}
+      {/* Recent bookings */}
       <RecentBookings
         bookings={bookings ?? []}
         loading={bookingsLoading}

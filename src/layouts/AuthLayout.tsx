@@ -3,13 +3,37 @@ import { Outlet } from "react-router-dom";
 
 function AuthLayout() {
   return (
-    <div className="flex min-h-screen bg-slate-50">
+    <div className="relative flex min-h-screen overflow-hidden bg-linear-to-br from-slate-100 via-blue-50 to-slate-100">
+      {/* Background decoration */}
+      <div
+        className="pointer-events-none absolute -left-32 top-0 h-96 w-96 rounded-full bg-blue-400/10 blur-3xl"
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute -bottom-32 right-0 h-96 w-96 rounded-full bg-teal-400/10 blur-3xl"
+        aria-hidden="true"
+      />
 
       {/* Branding section */}
-      <aside className="relative hidden w-1/2 flex-col justify-between overflow-hidden bg-blue-950 p-12 text-white lg:flex">
+      <aside className="relative hidden w-1/2 flex-col justify-between overflow-hidden border-r border-white/10 bg-linear-to-br from-blue-950 via-blue-900 to-slate-950 p-12 text-white lg:flex">
+        <div
+          className="pointer-events-none absolute -bottom-32 -right-24 h-96 w-96 rounded-full border-[5px] border-teal-400/10"
+          aria-hidden="true"
+        />
+
+        <div
+          className="pointer-events-none absolute -right-20 top-1/3 h-72 w-72 rounded-full bg-blue-500/20 blur-3xl"
+          aria-hidden="true"
+        />
+
+        <div
+          className="pointer-events-none absolute -left-20 bottom-1/4 h-64 w-64 rounded-full bg-teal-400/10 blur-3xl"
+          aria-hidden="true"
+        />
+
         <div className="relative z-10">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-teal-500 text-xl font-bold">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-teal-300/30 bg-teal-400/15 text-xl font-bold text-teal-200 shadow-lg shadow-teal-950/20 backdrop-blur-xl">
               T
             </div>
 
@@ -40,28 +64,20 @@ function AuthLayout() {
           </p>
         </div>
 
-        {/* Decorative background elements */}
-        <div
-          className="pointer-events-none absolute -bottom-32 -right-24 h-96 w-96 rounded-full border-5 border-teal-400/10"
-          aria-hidden="true"
-        />
-
-        <div
-          className="pointer-events-none absolute -right-20 top-1/3 h-72 w-72 rounded-full bg-blue-500/20 blur-3xl"
-          aria-hidden="true"
-        />
-
         <p className="relative z-10 text-sm text-blue-300">
           © {new Date().getFullYear()} TourFlow. All rights reserved.
         </p>
       </aside>
 
       {/* Authentication content */}
-      <main className="flex min-h-screen w-full items-center justify-center px-5 py-12 lg:w-1/2 lg:px-12">
+      <main className="relative z-10 flex min-h-screen w-full items-center justify-center px-5 py-12 lg:w-1/2 lg:px-12">
         <div className="w-full max-w-md">
-
           {/* Mobile branding */}
           <div className="mb-10 text-center lg:hidden">
+            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-teal-400/20 bg-teal-500/10 text-xl font-bold text-teal-700 shadow-sm">
+              T
+            </div>
+
             <h1 className="text-3xl font-bold text-blue-950">
               TourFlow
             </h1>

@@ -1,3 +1,4 @@
+
 import { useEffect, useRef, useState } from "react";
 
 interface UserMenuUser {
@@ -72,23 +73,27 @@ function UserMenu({
         aria-expanded={open}
         aria-label={`Open account menu for ${user.name}`}
         className="
-          flex items-center gap-3 rounded-xl p-1.5
-          transition-colors hover:bg-slate-100
+          flex items-center gap-3 rounded-xl border border-transparent p-1.5
+          transition-all duration-300
+          hover:border-white/70 hover:bg-white/45 hover:shadow-sm
           focus-visible:outline-none focus-visible:ring-2
-          focus-visible:ring-blue-500
+          focus-visible:ring-blue-500 focus-visible:ring-offset-2
+          focus-visible:ring-offset-white/50
         "
       >
         {user.avatarUrl ? (
           <img
             src={user.avatarUrl}
             alt=""
-            className="h-10 w-10 rounded-full border border-slate-200 object-cover"
+            className="h-10 w-10 rounded-full border-2 border-white/80 object-cover shadow-md ring-1 ring-slate-200/70"
           />
         ) : (
           <span
             className="
-              flex h-10 w-10 items-center justify-center rounded-full
-              bg-blue-100 text-sm font-bold text-blue-700
+              flex h-10 w-10 shrink-0 items-center justify-center rounded-full
+              border border-blue-300/30
+              bg-linear-to-br from-blue-500 to-indigo-600
+              text-sm font-bold text-white shadow-md shadow-blue-500/20
             "
           >
             {initials || "U"}
@@ -101,7 +106,7 @@ function UserMenu({
           </span>
 
           {user.role && (
-            <span className="block text-xs text-slate-500">
+            <span className="block text-xs capitalize text-slate-500">
               {user.role}
             </span>
           )}
@@ -110,7 +115,7 @@ function UserMenu({
         <svg
           viewBox="0 0 24 24"
           className={`
-            hidden h-4 w-4 text-slate-400 transition-transform sm:block
+            hidden h-4 w-4 shrink-0 text-slate-400 transition-transform duration-300 sm:block
             ${open ? "rotate-180" : ""}
           `}
           fill="none"
@@ -131,40 +136,44 @@ function UserMenu({
           aria-label="User account menu"
           className="
             absolute right-0 top-full z-50 mt-3 w-64
-            overflow-hidden rounded-xl border border-slate-200
-            bg-white shadow-xl shadow-slate-900/10
+            overflow-hidden rounded-2xl
+            border border-white/70
+            bg-white/75 backdrop-blur-2xl
+            shadow-xl shadow-slate-900/10
           "
         >
           {/* User Information */}
-          <div className="border-b border-slate-100 px-4 py-4">
+          <div className="border-b border-white/70 bg-white/20 px-4 py-4">
             <p className="truncate text-sm font-semibold text-slate-900">
               {user.name}
             </p>
 
             {user.role && (
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs capitalize text-slate-500">
                 {user.role}
               </p>
             )}
           </div>
 
           {/* Account Actions */}
-          <div className="p-2">
+          <div className="space-y-1 p-2">
             {onProfileClick && (
               <button
                 type="button"
                 role="menuitem"
                 onClick={() => handleAction(onProfileClick)}
                 className="
-                  flex w-full items-center gap-3 rounded-lg px-3 py-2.5
-                  text-left text-sm text-slate-700 transition-colors
-                  hover:bg-slate-100 focus-visible:outline-none
-                  focus-visible:bg-slate-100
+                  flex w-full items-center gap-3 rounded-xl
+                  border border-transparent px-3 py-2.5
+                  text-left text-sm font-medium text-slate-700
+                  transition-all duration-200
+                  hover:border-white/70 hover:bg-white/55 hover:text-blue-700
+                  focus-visible:outline-none focus-visible:bg-white/60
                 "
               >
                 <svg
                   viewBox="0 0 24 24"
-                  className="h-5 w-5 text-slate-400"
+                  className="h-5 w-5 shrink-0 text-slate-400 transition-colors group-hover:text-blue-600"
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="1.8"
@@ -186,15 +195,17 @@ function UserMenu({
                 role="menuitem"
                 onClick={() => handleAction(onSettingsClick)}
                 className="
-                  flex w-full items-center gap-3 rounded-lg px-3 py-2.5
-                  text-left text-sm text-slate-700 transition-colors
-                  hover:bg-slate-100 focus-visible:outline-none
-                  focus-visible:bg-slate-100
+                  flex w-full items-center gap-3 rounded-xl
+                  border border-transparent px-3 py-2.5
+                  text-left text-sm font-medium text-slate-700
+                  transition-all duration-200
+                  hover:border-white/70 hover:bg-white/55 hover:text-blue-700
+                  focus-visible:outline-none focus-visible:bg-white/60
                 "
               >
                 <svg
                   viewBox="0 0 24 24"
-                  className="h-5 w-5 text-slate-400"
+                  className="h-5 w-5 shrink-0 text-slate-400"
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="1.8"
@@ -212,21 +223,23 @@ function UserMenu({
           </div>
 
           {/* Logout */}
-          <div className="border-t border-slate-100 p-2">
+          <div className="border-t border-white/70 p-2">
             <button
               type="button"
               role="menuitem"
               onClick={() => handleAction(onLogout)}
               className="
-                flex w-full items-center gap-3 rounded-lg px-3 py-2.5
-                text-left text-sm font-medium text-red-600
-                transition-colors hover:bg-red-50
-                focus-visible:outline-none focus-visible:bg-red-50
+                flex w-full items-center gap-3 rounded-xl
+                border border-transparent px-3 py-2.5
+                text-left text-sm font-semibold text-red-600
+                transition-all duration-200
+                hover:border-red-300/30 hover:bg-red-500/10
+                focus-visible:outline-none focus-visible:bg-red-500/10
               "
             >
               <svg
                 viewBox="0 0 24 24"
-                className="h-5 w-5"
+                className="h-5 w-5 shrink-0"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="1.8"

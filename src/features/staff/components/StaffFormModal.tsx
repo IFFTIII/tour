@@ -1,9 +1,11 @@
 
 import { useEffect, useState, type FormEvent } from "react";
+
 import Button from "../../../components/ui/Button";
 import Modal from "../../../components/ui/Modal";
 import TextInput from "../../../components/ui/TextInput";
 import Select from "../../../components/ui/Select";
+
 import type {
   StaffFormValues,
   StaffRole,
@@ -118,73 +120,124 @@ function StaffFormModal({
       title={mode === "create" ? "Add Staff Member" : "Edit Staff Member"}
       onClose={onClose}
     >
-      <form onSubmit={handleSubmit} className="space-y-5">
-        <TextInput
-          label="Full Name"
-          name="name"
-          value={values.name}
-          onChange={(value) => updateField("name", value)}
-          placeholder="Enter full name"
-          error={errors.name}
-          required
-          disabled={loading}
-        />
+      <form onSubmit={handleSubmit} className="space-y-6">
+        {/* Personal information */}
+        <div className="space-y-4">
+          <div className="border-b border-white/60 pb-3">
+            <h3 className="text-sm font-bold text-slate-800">
+              Personal Information
+            </h3>
+            <p className="mt-1 text-xs text-slate-500">
+              Enter the staff member's contact details.
+            </p>
+          </div>
 
-        <TextInput
-          label="Email Address"
-          name="email"
-          type="email"
-          value={values.email}
-          onChange={(value) => updateField("email", value)}
-          placeholder="name@example.com"
-          error={errors.email}
-          required
-          disabled={loading}
-        />
+          <TextInput
+            label="Full Name"
+            name="name"
+            value={values.name}
+            onChange={(value) => updateField("name", value)}
+            placeholder="Enter full name"
+            error={errors.name}
+            required
+            disabled={loading}
+          />
 
-        <TextInput
-          label="Phone Number"
-          name="phone"
-          type="tel"
-          value={values.phone}
-          onChange={(value) => updateField("phone", value)}
-          placeholder="Enter phone number"
-          error={errors.phone}
-          disabled={loading}
-        />
+          <TextInput
+            label="Email Address"
+            name="email"
+            type="email"
+            value={values.email}
+            onChange={(value) => updateField("email", value)}
+            placeholder="name@example.com"
+            error={errors.email}
+            required
+            disabled={loading}
+          />
 
-        <Select
-          label="Staff Role"
-          value={values.role}
-          onChange={(value) => updateField("role", value as StaffRole)}
-          options={[
-            { label: "Staff", value: "staff" },
-            { label: "Administrator", value: "admin" },
-          ]}
-          disabled={loading}
-        />
+          <TextInput
+            label="Phone Number"
+            name="phone"
+            type="tel"
+            value={values.phone}
+            onChange={(value) => updateField("phone", value)}
+            placeholder="Enter phone number"
+            error={errors.phone}
+            disabled={loading}
+          />
+        </div>
 
-        <TextInput
-          label={
-            mode === "create"
-              ? "Password"
-              : "New Password (optional)"
-          }
-          name="password"
-          type="password"
-          value={values.password}
-          onChange={(value) => updateField("password", value)}
-          placeholder={
-            mode === "create"
-              ? "Enter a password"
-              : "Leave blank to keep current password"
-          }
-          error={errors.password}
-          required={mode === "create"}
-          disabled={loading}
-        />
+        {/* Account settings */}
+        <div className="space-y-4">
+          <div className="border-b border-white/60 pb-3">
+            <h3 className="text-sm font-bold text-slate-800">
+              Account Settings
+            </h3>
+            <p className="mt-1 text-xs text-slate-500">
+              Configure the staff member's access and credentials.
+            </p>
+          </div>
 
-        <div className="flex justify-end gap-3 border-t border-slate-100 pt-4">
+          <Select
+            label="Staff Role"
+            value={values.role}
+            onChange={(value) => updateField("role", value as StaffRole)}
+            options={[
+              { label: "Staff", value: "staff" },
+              { label: "Administrator", value: "admin" },
+            ]}
+            disabled={loading}
+          />
+
+          <TextInput
+            label={
+              mode === "create"
+                ? "Password"
+                : "New Password (optional)"
+            }
+            name="password"
+            type="password"
+            value={values.password}
+            onChange={(value) => updateField("password", value)}
+            placeholder={
+              mode === "create"
+                ? "Enter a password"
+                : "Leave blank to keep current password"
+            }
+            error={errors.password}
+            required={mode === "create"}
+            disabled={loading}
+          />
+
+          <div className="flex items-start gap-3 rounded-xl border border-blue-400/20 bg-blue-400/5 p-3">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-blue-400/20 bg-blue-400/10 text-blue-600">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                className="h-4 w-4"
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M12 9v3m0 4h.01M10.3 3.9 2.8 17a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3l-7.5-13.1a2 2 0 0 0-3.4 0Z"
+                />
+              </svg>
+            </span>
+
+            <p className="text-xs leading-5 text-slate-600">
+              {mode === "create"
+                ? "Use a strong password with at least 8 characters. Share login credentials securely with the staff member."
+                : "Leave the password field blank if you do not want to change the existing password. A new password must contain at least 8 characters."}
+            </p>
+          </div>
+        </div>
+
+        {/* Form actions */}
+        <div className="flex flex-wrap justify-end gap-3 border-t border-white/60 pt-5">
           <Button
             type="button"
             variant="outline"

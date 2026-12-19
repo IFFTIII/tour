@@ -13,19 +13,19 @@ interface BadgeProps {
 
 const statusStyles: Record<BadgeStatus, string> = {
   Pending:
-    "bg-amber-50 text-amber-700 ring-amber-200",
+    "border-amber-400/50 bg-amber-100/75 text-amber-800",
 
   Approved:
-    "bg-green-50 text-green-700 ring-green-200",
+    "border-emerald-400/50 bg-emerald-100/75 text-emerald-800",
 
   Rejected:
-    "bg-red-50 text-red-700 ring-red-200",
+    "border-red-400/50 bg-red-100/75 text-red-800",
 
   Active:
-    "bg-emerald-50 text-emerald-700 ring-emerald-200",
+    "border-teal-400/50 bg-teal-100/75 text-teal-800",
 
   Inactive:
-    "bg-slate-100 text-slate-600 ring-slate-200",
+    "border-slate-400/50 bg-slate-100/75 text-slate-700",
 };
 
 function StatusIcon({ status }: { status: BadgeStatus }) {
@@ -83,17 +83,11 @@ function Badge({ status, label }: BadgeProps) {
   return (
     <span
       className={`
-        inline-flex
-        items-center
-        gap-1.5
-        rounded-full
-        px-3
-        py-1
-        text-xs
-        font-semibold
-        ring-1
-        ring-inset
-        whitespace-nowrap
+        inline-flex max-w-full items-center gap-1.5
+        whitespace-nowrap rounded-full border
+        px-3 py-1 text-xs font-semibold
+        shadow-sm backdrop-blur-xl
+        transition-colors duration-200
         ${statusStyles[status]}
       `}
     >

@@ -54,8 +54,14 @@ function BookingFilters({
   };
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <section className="relative overflow-hidden rounded-2xl border border-white/70 bg-white/45 p-5 shadow-lg shadow-slate-900/5 backdrop-blur-2xl transition-all duration-300 hover:bg-white/55 hover:shadow-xl hover:shadow-slate-900/10">
+      {/* Subtle ambient background */}
+      <div
+        className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-blue-400/10 blur-3xl"
+        aria-hidden="true"
+      />
+
+      <div className="relative z-10 mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-white/60 pb-4">
         <div>
           <h3 className="text-base font-semibold text-slate-900">
             Filter Bookings
@@ -71,7 +77,7 @@ function BookingFilters({
         </Button>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="relative z-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <TextInput
           label="Search"
           value={filters.search}
@@ -101,7 +107,7 @@ function BookingFilters({
           onChange={(value) => updateFilter("endDate", value)}
         />
       </div>
-    </div>
+    </section>
   );
 }
 

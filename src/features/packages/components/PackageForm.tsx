@@ -243,72 +243,99 @@ function PackageForm({
     { label: "EUR - Euro", value: "EUR" },
   ];
 
+  const sectionClass =
+    "relative space-y-5 overflow-hidden rounded-2xl border border-white/70 bg-white/35 p-5 shadow-lg shadow-slate-900/5 backdrop-blur-2xl sm:p-6";
+
+  const sectionGlow =
+    "pointer-events-none absolute -right-10 -top-12 h-32 w-32 rounded-full bg-blue-400/10 blur-3xl";
+
+  const sectionHeading =
+    "text-base font-bold text-slate-900";
+
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-8"
+      className="space-y-6"
       noValidate
     >
       {/* Basic Information */}
-      <section className="space-y-4">
-        <h2 className="text-lg font-semibold text-slate-900">
-          Basic Information
-        </h2>
+      <section className={sectionClass}>
+        <div className={sectionGlow} />
 
-        <TextInput
-          label="Package Name"
-          value={formValues.name}
-          onChange={(value) => updateField("name", value)}
-          error={errors.name}
-          required
-          disabled={loading}
-          placeholder="Example: Hunza Valley Explorer"
-        />
+        <div className="relative z-10">
+          <h2 className={sectionHeading}>
+            Basic Information
+          </h2>
 
-        <TextInput
-          label="Destination"
-          value={formValues.destination}
-          onChange={(value) => updateField("destination", value)}
-          error={errors.destination}
-          required
-          disabled={loading}
-          placeholder="Example: Hunza, Gilgit-Baltistan"
-        />
+          <p className="mt-1 text-xs text-slate-500">
+            Provide the essential details and description of your tour package.
+          </p>
+        </div>
 
-        <Textarea
-          label="Short Summary"
-          value={formValues.shortSummary}
-          onChange={(value) =>
-            updateField("shortSummary", value)
-          }
-          error={errors.shortSummary}
-          required
-          placeholder="Write a short introduction to this package"
-          rows={3}
-          disabled={loading}
-        />
+        <div className="relative z-10 space-y-4">
+          <TextInput
+            label="Package Name"
+            value={formValues.name}
+            onChange={(value) => updateField("name", value)}
+            error={errors.name}
+            required
+            disabled={loading}
+            placeholder="Example: Hunza Valley Explorer"
+          />
 
-        <Textarea
-          label="Package Description"
-          value={formValues.description}
-          onChange={(value) =>
-            updateField("description", value)
-          }
-          error={errors.description}
-          required
-          placeholder="Describe the tour package..."
-          rows={6}
-          disabled={loading}
-        />
+          <TextInput
+            label="Destination"
+            value={formValues.destination}
+            onChange={(value) => updateField("destination", value)}
+            error={errors.destination}
+            required
+            disabled={loading}
+            placeholder="Example: Hunza, Gilgit-Baltistan"
+          />
+
+          <Textarea
+            label="Short Summary"
+            value={formValues.shortSummary}
+            onChange={(value) =>
+              updateField("shortSummary", value)
+            }
+            error={errors.shortSummary}
+            required
+            placeholder="Write a short introduction to this package"
+            rows={3}
+            disabled={loading}
+          />
+
+          <Textarea
+            label="Package Description"
+            value={formValues.description}
+            onChange={(value) =>
+              updateField("description", value)
+            }
+            error={errors.description}
+            required
+            placeholder="Describe the tour package..."
+            rows={6}
+            disabled={loading}
+          />
+        </div>
       </section>
 
       {/* Pricing and Capacity */}
-      <section className="space-y-4">
-        <h2 className="text-lg font-semibold text-slate-900">
-          Pricing and Capacity
-        </h2>
+      <section className={sectionClass}>
+        <div className={sectionGlow} />
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="relative z-10">
+          <h2 className={sectionHeading}>
+            Pricing and Capacity
+          </h2>
+
+          <p className="mt-1 text-xs text-slate-500">
+            Set the package price, travel dates, and maximum group size.
+          </p>
+        </div>
+
+        <div className="relative z-10 grid grid-cols-1 gap-4 md:grid-cols-2">
           <TextInput
             label="Package Price"
             type="number"
@@ -381,87 +408,141 @@ function PackageForm({
       </section>
 
       {/* Package Image */}
-      <section className="space-y-4">
-        <h2 className="text-lg font-semibold text-slate-900">
-          Package Image
-        </h2>
+      <section className={sectionClass}>
+        <div className={sectionGlow} />
 
-        <ImageUploader
-          value={formValues.image}
-          onChange={(value) => updateField("image", value)}
-          disabled={loading}
-          error={errors.image}
-        />
+        <div className="relative z-10">
+          <h2 className={sectionHeading}>
+            Package Image
+          </h2>
 
-        <p className="text-xs text-slate-500">
-          Enter a publicly accessible HTTP or HTTPS image URL.
-          Direct image file uploads are not currently supported.
-        </p>
+          <p className="mt-1 text-xs text-slate-500">
+            Add a publicly accessible image to represent this package.
+          </p>
+        </div>
+
+        <div className="relative z-10 space-y-3">
+          <ImageUploader
+            value={formValues.image}
+            onChange={(value) => updateField("image", value)}
+            disabled={loading}
+            error={errors.image}
+          />
+
+          <p className="rounded-xl border border-blue-300/20 bg-blue-50/40 px-3 py-2 text-xs leading-5 text-slate-600">
+            Enter a publicly accessible HTTP or HTTPS image URL.
+            Direct image file uploads are not currently supported.
+          </p>
+        </div>
       </section>
 
       {/* Itinerary */}
-      <section className="space-y-4">
-        <h2 className="text-lg font-semibold text-slate-900">
-          Tour Itinerary
-        </h2>
+      <section className={sectionClass}>
+        <div className={sectionGlow} />
 
-        <ItineraryEditor
-          value={formValues.itinerary}
-          onChange={(value) =>
-            updateField("itinerary", value)
-          }
-          disabled={loading}
-          error={errors.itinerary}
-        />
+        <div className="relative z-10">
+          <h2 className={sectionHeading}>
+            Tour Itinerary
+          </h2>
+
+          <p className="mt-1 text-xs text-slate-500">
+            Organize the daily schedule and activities for your tour.
+          </p>
+        </div>
+
+        <div className="relative z-10">
+          <ItineraryEditor
+            value={formValues.itinerary}
+            onChange={(value) =>
+              updateField("itinerary", value)
+            }
+            disabled={loading}
+            error={errors.itinerary}
+          />
+        </div>
       </section>
 
       {/* Inclusions */}
-      <section className="space-y-4">
-        <h2 className="text-lg font-semibold text-slate-900">
-          Package Inclusions
-        </h2>
+      <section className={sectionClass}>
+        <div className={sectionGlow} />
 
-        <InclusionsEditor
-          value={formValues.inclusions}
-          onChange={(value) =>
-            updateField("inclusions", value)
-          }
-        />
+        <div className="relative z-10">
+          <h2 className={sectionHeading}>
+            Package Inclusions
+          </h2>
 
-        {errors.inclusions && (
-          <p className="text-sm text-red-600">
-            {errors.inclusions}
+          <p className="mt-1 text-xs text-slate-500">
+            Specify the services and benefits included in the package price.
           </p>
-        )}
+        </div>
+
+        <div className="relative z-10 space-y-3">
+          <InclusionsEditor
+            value={formValues.inclusions}
+            onChange={(value) =>
+              updateField("inclusions", value)
+            }
+          />
+
+          {errors.inclusions && (
+            <p
+              role="alert"
+              className="rounded-xl border border-red-300/40 bg-red-50/60 px-3 py-2 text-sm text-red-600"
+            >
+              {errors.inclusions}
+            </p>
+          )}
+        </div>
       </section>
 
       {/* Exclusions */}
-      <section className="space-y-4">
-        <h2 className="text-lg font-semibold text-slate-900">
-          Package Exclusions
-        </h2>
+      <section className={sectionClass}>
+        <div className={sectionGlow} />
 
-        <ExclusionsEditor
-          value={formValues.exclusions}
-          onChange={(value) =>
-            updateField("exclusions", value)
-          }
-        />
+        <div className="relative z-10">
+          <h2 className={sectionHeading}>
+            Package Exclusions
+          </h2>
 
-        {errors.exclusions && (
-          <p className="text-sm text-red-600">
-            {errors.exclusions}
+          <p className="mt-1 text-xs text-slate-500">
+            Clearly identify expenses and services not covered by the package.
           </p>
-        )}
+        </div>
+
+        <div className="relative z-10 space-y-3">
+          <ExclusionsEditor
+            value={formValues.exclusions}
+            onChange={(value) =>
+              updateField("exclusions", value)
+            }
+          />
+
+          {errors.exclusions && (
+            <p
+              role="alert"
+              className="rounded-xl border border-red-300/40 bg-red-50/60 px-3 py-2 text-sm text-red-600"
+            >
+              {errors.exclusions}
+            </p>
+          )}
+        </div>
       </section>
 
       {/* Package Status */}
-      <section className="space-y-3">
-        <h2 className="text-lg font-semibold text-slate-900">
-          Package Status
-        </h2>
+      <section className={sectionClass}>
+        <div className={sectionGlow} />
 
-        <label className="flex items-center gap-3">
+        <div className="relative z-10">
+          <h2 className={sectionHeading}>
+            Package Status
+          </h2>
+
+          <p className="mt-1 text-xs text-slate-500">
+            Control whether this package is available to customers.
+          </p>
+        </div>
+
+        <label className="relative z-10 flex cursor-pointer items-center gap-3 rounded-xl border border-white/60 bg-white/25 p-4 transition-colors hover:bg-white/40">
           <input
             type="checkbox"
             checked={formValues.isActive}
@@ -469,17 +550,27 @@ function PackageForm({
               updateField("isActive", event.target.checked)
             }
             disabled={loading}
-            className="h-4 w-4 rounded border-slate-300"
+            className="h-4 w-4 shrink-0 rounded border-slate-300 accent-blue-600 focus:ring-2 focus:ring-blue-500/20 disabled:cursor-not-allowed"
           />
 
-          <span className="text-sm text-slate-700">
-            Make this package active
+          <span className="min-w-0">
+            <span className="block text-sm font-semibold text-slate-800">
+              Make this package active
+            </span>
+
+            <span className="mt-0.5 block text-xs text-slate-500">
+              Active packages can be displayed to customers.
+            </span>
           </span>
         </label>
       </section>
 
       {/* Submit */}
-      <div className="flex justify-end border-t border-slate-200 pt-6">
+      <div className="flex flex-col-reverse gap-4 rounded-2xl border border-white/70 bg-white/35 p-5 shadow-lg shadow-slate-900/5 backdrop-blur-2xl sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <p className="text-xs leading-5 text-slate-500">
+          Review all package information before saving.
+        </p>
+
         <Button
           type="submit"
           loading={loading}

@@ -1,3 +1,4 @@
+
 import SearchInput from "../../../components/ui/SearchInput";
 
 interface PackageSearchBarProps {
@@ -14,7 +15,7 @@ function PackageSearchBar({
   disabled = false,
 }: PackageSearchBarProps) {
   return (
-    <div className="w-full">
+    <div className="w-full min-w-0">
       <SearchInput
         value={value}
         onChange={onChange}

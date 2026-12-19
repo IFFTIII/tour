@@ -26,6 +26,9 @@ const defaultValues: BookingFormValues = {
   acceptedTerms: false,
 };
 
+const inputClasses =
+  "w-full min-w-0 rounded-xl border border-white/70 bg-white/40 px-4 py-3 text-sm text-slate-800 shadow-sm shadow-slate-900/5 backdrop-blur-xl outline-none transition-all duration-200 placeholder:text-slate-400 hover:bg-white/55 focus:border-blue-400/70 focus:bg-white/60 focus:ring-2 focus:ring-blue-400/15";
+
 function BookingForm({
   onSubmit,
   onValuesChange,
@@ -70,11 +73,12 @@ function BookingForm({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
-      <div>
+    <form onSubmit={handleSubmit} className="space-y-6">
+      <div className="border-b border-white/60 pb-4">
         <h2 className="text-xl font-bold text-slate-900">
           Booking Information
         </h2>
+
         <p className="mt-1 text-sm text-slate-500">
           Enter your details to submit a booking request.
         </p>
@@ -100,13 +104,13 @@ function BookingForm({
             updateField("fullName", event.target.value)
           }
           placeholder="Enter your full name"
-          className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+          className={inputClasses}
         />
       </div>
 
       {/* Email and Phone */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div>
+        <div className="min-w-0">
           <label
             htmlFor="booking-email"
             className="mb-2 block text-sm font-medium text-slate-700"
@@ -125,11 +129,11 @@ function BookingForm({
               updateField("email", event.target.value)
             }
             placeholder="you@example.com"
-            className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            className={inputClasses}
           />
         </div>
 
-        <div>
+        <div className="min-w-0">
           <label
             htmlFor="booking-phone"
             className="mb-2 block text-sm font-medium text-slate-700"
@@ -148,7 +152,7 @@ function BookingForm({
               updateField("phone", event.target.value)
             }
             placeholder="+92 300 1234567"
-            className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            className={inputClasses}
           />
         </div>
       </div>
@@ -178,10 +182,10 @@ function BookingForm({
                 : Number(event.target.value)
             )
           }
-          className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+          className={inputClasses}
         />
 
-        <p className="mt-1 text-xs text-slate-500">
+        <p className="mt-2 text-xs leading-5 text-slate-500">
           Maximum 50 travellers per booking request. Actual capacity is
           confirmed by the booking team.
         </p>
@@ -208,16 +212,16 @@ function BookingForm({
             updateField("specialRequests", event.target.value)
           }
           placeholder="Mention any special requirements or additional information..."
-          className="w-full resize-y rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+          className={`${inputClasses} resize-y`}
         />
 
-        <p className="mt-1 text-right text-xs text-slate-400">
+        <p className="mt-2 text-right text-xs text-slate-400">
           {values.specialRequests.length}/1000
         </p>
       </div>
 
       {/* Terms */}
-      <div className="flex items-start gap-3">
+      <div className="flex items-start gap-3 rounded-xl border border-white/60 bg-white/25 p-4 backdrop-blur-xl">
         <input
           id="booking-terms"
           type="checkbox"
@@ -225,12 +229,12 @@ function BookingForm({
           onChange={(event) =>
             updateField("acceptedTerms", event.target.checked)
           }
-          className="mt-1 h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+          className="mt-1 h-4 w-4 shrink-0 cursor-pointer rounded border-slate-300 bg-white/70 text-blue-600 accent-blue-600 focus:ring-2 focus:ring-blue-500/30"
         />
 
         <label
           htmlFor="booking-terms"
-          className="text-sm leading-6 text-slate-600"
+          className="cursor-pointer text-sm leading-6 text-slate-600"
         >
           I confirm that the information provided is correct and agree to
           the booking terms and conditions.
@@ -239,7 +243,10 @@ function BookingForm({
       </div>
 
       {error && (
-        <p role="alert" className="text-sm font-medium text-red-600">
+        <p
+          role="alert"
+          className="rounded-xl border border-red-200/70 bg-red-50/50 px-4 py-3 text-sm font-medium text-red-700 backdrop-blur-xl"
+        >
           {error}
         </p>
       )}
@@ -247,7 +254,7 @@ function BookingForm({
       <button
         type="submit"
         disabled={submitting}
-        className="flex w-full items-center justify-center rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white transition hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+        className="flex w-full items-center justify-center rounded-xl bg-linear-to-r from-blue-600 to-blue-700 px-5 py-3 font-semibold text-white shadow-md shadow-blue-900/15 transition-all duration-200 hover:-translate-y-0.5 hover:from-blue-700 hover:to-blue-800 hover:shadow-lg hover:shadow-blue-900/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
       >
         {submitting ? "Submitting Request..." : "Submit Booking Request"}
       </button>

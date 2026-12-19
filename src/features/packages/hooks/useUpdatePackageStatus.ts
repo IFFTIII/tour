@@ -1,15 +1,9 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-
 import packageService from "../services/packageService";
-
+import type { UpdatePackageStatusPayload } from "../types/package.types";
 import { packageKeys } from "./usePackage";
-
-export interface UpdatePackageStatusVariables {
-  packageId: string;
-  isActive: boolean;
-}
 
 function useUpdatePackageStatus() {
   const queryClient = useQueryClient();
@@ -18,7 +12,7 @@ function useUpdatePackageStatus() {
     mutationFn: ({
       packageId,
       isActive,
-    }: UpdatePackageStatusVariables) =>
+    }: UpdatePackageStatusPayload) =>
       packageService.updatePackageStatus(packageId, isActive),
 
     onSuccess: async (updatedPackage) => {

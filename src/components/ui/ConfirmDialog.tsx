@@ -31,7 +31,13 @@ function ConfirmDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4"
+      className="
+        fixed inset-0 z-50
+        flex items-center justify-center
+        bg-slate-950/40 p-4
+        backdrop-blur-md
+        animate-in fade-in duration-200
+      "
       onMouseDown={(event) => {
         if (event.target === event.currentTarget && !loading) {
           onCancel();
@@ -42,42 +48,66 @@ function ConfirmDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="confirm-dialog-title"
-        className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"
+        className="
+          relative w-full max-w-md
+          overflow-hidden rounded-2xl
+          border border-white/70
+          bg-white/75 p-6
+          shadow-2xl shadow-slate-950/15
+          backdrop-blur-2xl
+          animate-in zoom-in-95 duration-200
+        "
       >
-        <h2
-          id="confirm-dialog-title"
-          className="text-lg font-semibold text-slate-900"
-        >
-          {title}
-        </h2>
+        {/* Ambient Background */}
+        <div
+          className="
+            pointer-events-none absolute
+            -right-16 -top-16
+            h-40 w-40 rounded-full
+            bg-blue-400/10 blur-3xl
+          "
+          aria-hidden="true"
+        />
 
-        <p className="mt-2 text-sm leading-6 text-slate-600">
-          {message}
-        </p>
+        <div className="relative z-10">
+          <h2
+            id="confirm-dialog-title"
+            className="text-lg font-semibold text-slate-900"
+          >
+            {title}
+          </h2>
 
-        {children && (
-          <div className="mt-4">
-            {children}
+          <p className="mt-2 text-sm leading-6 text-slate-600">
+            {message}
+          </p>
+
+          {children && (
+            <div className="mt-4">
+              {children}
+            </div>
+          )}
+
+          <div className="
+            mt-6 flex flex-wrap justify-end
+            gap-3 border-t border-white/60 pt-5
+          ">
+            <Button
+              variant="outline"
+              onClick={onCancel}
+              disabled={loading}
+            >
+              {cancelLabel}
+            </Button>
+
+            <Button
+              variant={confirmVariant}
+              onClick={onConfirm}
+              loading={loading}
+              disabled={loading}
+            >
+              {confirmLabel}
+            </Button>
           </div>
-        )}
-
-        <div className="mt-6 flex justify-end gap-3">
-          <Button
-            variant="outline"
-            onClick={onCancel}
-            disabled={loading}
-          >
-            {cancelLabel}
-          </Button>
-
-          <Button
-            variant={confirmVariant}
-            onClick={onConfirm}
-            loading={loading}
-            disabled={loading}
-          >
-            {confirmLabel}
-          </Button>
         </div>
       </div>
     </div>

@@ -28,9 +28,12 @@ function usePackages(
   return {
     packages: query.data?.packages ?? [],
     pagination: query.data?.pagination,
+
     isLoading: query.isLoading,
+    isFetching: query.isFetching,
     isError: query.isError,
     error: query.error,
+
     refetch: query.refetch,
   };
 }

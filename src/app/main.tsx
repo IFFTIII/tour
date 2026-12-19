@@ -3,7 +3,8 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 
 import App from "./app";
-import AppProviders from "./Providers/AppProviders";
+import AppProviders from "../app/Providers/AppProviders";
+
 import "../styles/index.css";
 
 ReactDOM.createRoot(

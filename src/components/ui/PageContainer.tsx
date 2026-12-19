@@ -24,10 +24,10 @@ function PageContainer({
   return (
     <main
       className={`
-        mx-auto w-full
-        px-4 py-6
-        sm:px-6 sm:py-8
-        lg:px-8
+        mx-auto w-full min-w-0
+        px-4 py-5
+        sm:px-6 sm:py-7
+        lg:px-8 lg:py-8
         ${widthStyles[maxWidth]}
         ${className}
       `}

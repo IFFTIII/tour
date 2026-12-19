@@ -12,10 +12,14 @@ interface ToastProps {
 }
 
 const toastStyles: Record<ToastType, string> = {
-  success: "border-green-200 bg-green-50 text-green-800",
-  error: "border-red-200 bg-red-50 text-red-800",
-  warning: "border-amber-200 bg-amber-50 text-amber-800",
-  info: "border-blue-200 bg-blue-50 text-blue-800",
+  success:
+    "border-green-300/50 bg-green-50/55 text-green-800 shadow-green-900/5",
+  error:
+    "border-red-300/50 bg-red-50/55 text-red-800 shadow-red-900/5",
+  warning:
+    "border-amber-300/50 bg-amber-50/55 text-amber-800 shadow-amber-900/5",
+  info:
+    "border-blue-300/50 bg-blue-50/55 text-blue-800 shadow-blue-900/5",
 };
 
 function ToastIcon({ type }: { type: ToastType }) {
@@ -78,15 +82,23 @@ function Toast({
       role={type === "error" ? "alert" : "status"}
       aria-live={type === "error" ? "assertive" : "polite"}
       className={`
-        flex w-full max-w-md items-start gap-3
-        rounded-xl border px-4 py-3
-        shadow-lg
+        relative flex w-full max-w-md items-start gap-3
+        overflow-hidden rounded-xl border px-4 py-3
+        shadow-lg backdrop-blur-2xl
+        transition-all duration-300
         ${toastStyles[type]}
       `}
     >
-      <ToastIcon type={type} />
+      <div
+        className="pointer-events-none absolute inset-0 bg-white/10"
+        aria-hidden="true"
+      />
 
-      <p className="flex-1 text-sm font-medium leading-6">
+      <div className="relative z-10 mt-0.5">
+        <ToastIcon type={type} />
+      </div>
+
+      <p className="relative z-10 flex-1 text-sm font-medium leading-6">
         {message}
       </p>
 
@@ -95,7 +107,7 @@ function Toast({
           type="button"
           onClick={onClose}
           aria-label="Dismiss notification"
-          className="shrink-0 rounded-md p-1 opacity-70 transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current"
+          className="relative z-10 shrink-0 rounded-lg p-1 opacity-70 transition-all duration-200 hover:bg-white/40 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current"
         >
           <svg
             viewBox="0 0 24 24"

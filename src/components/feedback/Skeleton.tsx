@@ -24,7 +24,7 @@ function Skeleton({
       {Array.from({ length: safeCount }).map((_, index) => (
         <div
           key={index}
-          className={`animate-pulse bg-slate-200 motion-reduce:animate-none ${variants[variant]} ${className}`}
+          className={`animate-pulse border border-white/60 bg-white/45 shadow-sm shadow-slate-900/5 backdrop-blur-xl motion-reduce:animate-none ${variants[variant]} ${className}`}
           aria-hidden="true"
         />
       ))}

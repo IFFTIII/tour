@@ -1,4 +1,3 @@
-
 import type { ReactNode } from "react";
 
 interface ChartCardProps {
@@ -18,25 +17,59 @@ function ChartCard({
 }: ChartCardProps) {
   return (
     <section
-      className={`rounded-2xl border border-slate-200 bg-white p-5 shadow-sm ${className}`}
+      className={`
+        relative isolate overflow-hidden rounded-2xl
+        border border-white/75 bg-white/55
+        shadow-lg shadow-[#14243D]/6
+        backdrop-blur-2xl
+        transition-all duration-300
+        hover:bg-white/65
+        hover:shadow-xl hover:shadow-[#14243D]/10
+        ${className}
+      `}
     >
-      <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="text-base font-semibold text-slate-900">
+      {/* Glass highlights */}
+      <div
+        aria-hidden="true"
+        className="
+          pointer-events-none absolute -right-10 -top-10
+          h-40 w-40 rounded-full
+          bg-[#78B5C0]/15 blur-3xl
+        "
+      />
+
+      <div
+        aria-hidden="true"
+        className="
+          pointer-events-none absolute inset-0
+          bg-linear-to-br from-white/20
+          via-transparent to-[#DCE2E3]/10
+        "
+      />
+
+      {/* Header */}
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 border-b border-[#263F59]/10 bg-white/20 p-5 backdrop-blur-xl">
+        <div className="min-w-0">
+          <h2 className="text-base font-bold tracking-tight text-[#14243D]">
             {title}
           </h2>
 
           {subtitle && (
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-sm text-[#53616A]">
               {subtitle}
             </p>
           )}
         </div>
 
-        {action && <div>{action}</div>}
+        {action && (
+          <div className="relative z-10 shrink-0">
+            {action}
+          </div>
+        )}
       </div>
 
-      <div className="w-full">
+      {/* Content */}
+      <div className="relative z-10 w-full p-5">
         {children}
       </div>
     </section>

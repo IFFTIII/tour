@@ -40,14 +40,20 @@ function BookingDetailsCard({
   const reviewerName = getReviewerName(booking.reviewedBy);
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-      <div className="flex flex-wrap items-start justify-between gap-4">
+    <section className="relative overflow-hidden rounded-2xl border border-white/70 bg-white/45 p-6 shadow-lg shadow-slate-900/5 backdrop-blur-2xl transition-all duration-300 hover:bg-white/55 hover:shadow-xl hover:shadow-slate-900/10">
+      {/* Subtle ambient background */}
+      <div
+        className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-blue-400/10 blur-3xl"
+        aria-hidden="true"
+      />
+
+      <div className="relative z-10 flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="text-sm text-slate-500">
             Booking reference
           </p>
 
-          <h2 className="mt-1 text-xl font-bold text-slate-900">
+          <h2 className="mt-1 wrap-break-words text-xl font-bold text-slate-900">
             {booking.reference}
           </h2>
         </div>
@@ -55,20 +61,20 @@ function BookingDetailsCard({
         <BookingStatusBadge status={booking.status} />
       </div>
 
-      <div className="my-6 border-t border-slate-100" />
+      <div className="relative z-10 my-6 border-t border-white/60" />
 
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-        <div>
+      <div className="relative z-10 grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="rounded-xl border border-white/50 bg-white/25 p-4 backdrop-blur-xl">
           <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
             Tour package
           </p>
 
-          <p className="mt-1 font-semibold text-slate-800">
+          <p className="mt-1 wrap-break-words font-semibold text-slate-800">
             {booking.packageTitle}
           </p>
         </div>
 
-        <div>
+        <div className="rounded-xl border border-white/50 bg-white/25 p-4 backdrop-blur-xl">
           <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
             Departure date
           </p>
@@ -79,7 +85,7 @@ function BookingDetailsCard({
         </div>
 
         {booking.endDate && (
-          <div>
+          <div className="rounded-xl border border-white/50 bg-white/25 p-4 backdrop-blur-xl">
             <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
               Return date
             </p>
@@ -90,7 +96,7 @@ function BookingDetailsCard({
           </div>
         )}
 
-        <div>
+        <div className="rounded-xl border border-white/50 bg-white/25 p-4 backdrop-blur-xl">
           <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
             Number of travellers
           </p>
@@ -100,7 +106,7 @@ function BookingDetailsCard({
           </p>
         </div>
 
-        <div>
+        <div className="rounded-xl border border-blue-200/40 bg-blue-50/30 p-4 backdrop-blur-xl">
           <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
             Total booking price
           </p>
@@ -111,7 +117,7 @@ function BookingDetailsCard({
           </p>
         </div>
 
-        <div>
+        <div className="rounded-xl border border-white/50 bg-white/25 p-4 backdrop-blur-xl">
           <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
             Booking submitted
           </p>
@@ -121,7 +127,7 @@ function BookingDetailsCard({
           </p>
         </div>
 
-        <div>
+        <div className="rounded-xl border border-white/50 bg-white/25 p-4 backdrop-blur-xl">
           <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
             Last updated
           </p>
@@ -133,12 +139,12 @@ function BookingDetailsCard({
       </div>
 
       {booking.status === "rejected" && (
-        <div className="mt-6 rounded-lg border border-red-200 bg-red-50 p-4">
+        <div className="relative z-10 mt-6 rounded-xl border border-red-200/70 bg-red-50/45 p-4 shadow-sm shadow-red-900/5 backdrop-blur-xl">
           <h3 className="text-sm font-semibold text-red-800">
             Rejection reason
           </h3>
 
-          <p className="mt-2 whitespace-pre-wrap text-sm text-red-700">
+          <p className="mt-2 whitespace-pre-wrap wrap-break-words text-sm leading-6 text-red-700">
             {booking.rejectionReason?.trim() ||
               "No rejection reason was provided."}
           </p>
@@ -146,12 +152,12 @@ function BookingDetailsCard({
       )}
 
       {booking.reviewedAt && (
-        <div className="mt-6 rounded-lg border border-slate-200 bg-slate-50 p-4">
+        <div className="relative z-10 mt-6 rounded-xl border border-white/60 bg-white/25 p-4 backdrop-blur-xl">
           <h3 className="text-sm font-semibold text-slate-800">
             Review information
           </h3>
 
-          <div className="mt-2 space-y-1 text-sm text-slate-600">
+          <div className="mt-3 space-y-2 text-sm text-slate-600">
             <p>
               <span className="font-medium text-slate-700">
                 Reviewed by:

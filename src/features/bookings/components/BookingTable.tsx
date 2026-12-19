@@ -33,12 +33,17 @@ function BookingTable({
 }: BookingTableProps) {
   if (loading) {
     return (
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-        <div className="space-y-4 p-6">
+      <div className="relative overflow-hidden rounded-2xl border border-white/70 bg-white/45 shadow-lg shadow-slate-900/5 backdrop-blur-2xl">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-blue-400/10 blur-3xl"
+        />
+
+        <div className="relative z-10 space-y-4 p-6">
           {[1, 2, 3, 4, 5].map((item) => (
             <div
               key={item}
-              className="h-12 animate-pulse rounded-lg bg-slate-100"
+              className="h-12 animate-pulse rounded-xl border border-white/50 bg-white/35"
             />
           ))}
         </div>
@@ -48,23 +53,52 @@ function BookingTable({
 
   if (bookings.length === 0) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-white px-6 py-12 text-center">
-        <h3 className="text-base font-semibold text-slate-800">
-          No bookings found
-        </h3>
+      <div className="relative overflow-hidden rounded-2xl border border-white/70 bg-white/45 px-6 py-12 text-center shadow-lg shadow-slate-900/5 backdrop-blur-2xl">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-blue-400/10 blur-3xl"
+        />
 
-        <p className="mt-2 text-sm text-slate-500">
-          Booking requests will appear here when customers submit them.
-        </p>
+        <div className="relative z-10">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-blue-400/20 bg-blue-500/10 text-blue-600">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              className="h-6 w-6"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M8 7h8M8 11h8M8 15h4m-7 6h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2Z"
+              />
+            </svg>
+          </div>
+
+          <h3 className="mt-4 text-base font-semibold text-slate-800">
+            No bookings found
+          </h3>
+
+          <p className="mt-2 text-sm text-slate-500">
+            Booking requests will appear here when customers submit them.
+          </p>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="w-full overflow-hidden rounded-xl border border-slate-200 bg-white">
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-225 text-left text-sm">
-          <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+    <div className="relative w-full overflow-hidden rounded-2xl border border-white/70 bg-white/45 shadow-lg shadow-slate-900/5 backdrop-blur-2xl transition-all duration-300 hover:shadow-xl hover:shadow-slate-900/10">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-blue-400/10 blur-3xl"
+      />
+
+      <div className="relative z-10 overflow-x-auto">
+        <table className="w-full min-w-[900px] text-left text-sm">
+          <thead className="border-b border-white/60 bg-white/25 text-xs uppercase tracking-wide text-slate-500">
             <tr>
               <th className="px-5 py-4 font-semibold">Reference</th>
               <th className="px-5 py-4 font-semibold">Customer</th>
@@ -82,13 +116,13 @@ function BookingTable({
             </tr>
           </thead>
 
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-white/50">
             {bookings.map((booking) => (
               <tr
                 key={booking.id}
-                className="transition-colors hover:bg-slate-50"
+                className="transition-colors duration-200 hover:bg-white/35"
               >
-                <td className="whitespace-nowrap px-5 py-4 font-medium text-blue-700">
+                <td className="whitespace-nowrap px-5 py-4 font-semibold text-blue-700">
                   {booking.reference}
                 </td>
 
@@ -127,9 +161,23 @@ function BookingTable({
                     <button
                       type="button"
                       onClick={() => onView(booking)}
-                      className="font-medium text-blue-600 transition-colors hover:text-blue-800"
+                      className="inline-flex items-center gap-1 rounded-lg border border-blue-400/20 bg-blue-500/5 px-3 py-2 text-xs font-semibold text-blue-700 transition-all duration-200 hover:border-blue-400/30 hover:bg-blue-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 active:scale-[0.98]"
                     >
                       View details
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 20 20"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        className="h-4 w-4"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M7 4h9v9M16 4 4 16"
+                        />
+                      </svg>
                     </button>
                   </td>
                 )}

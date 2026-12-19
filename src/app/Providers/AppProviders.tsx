@@ -9,6 +9,7 @@ import {
 import { BrowserRouter } from "react-router-dom";
 
 import { AuthProvider } from "../../context/AuthContext";
+import ServerConnectionGuard from "../../components/feedback/ServerConnectionGuard";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -29,7 +30,9 @@ function AppProviders({ children }: AppProvidersProps) {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <BrowserRouter>
-          {children}
+          <ServerConnectionGuard>
+            {children}
+          </ServerConnectionGuard>
         </BrowserRouter>
       </AuthProvider>
     </QueryClientProvider>

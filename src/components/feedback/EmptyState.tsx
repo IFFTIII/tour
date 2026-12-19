@@ -13,8 +13,18 @@ function EmptyState({
   action,
 }: EmptyStateProps) {
   return (
-    <section className="flex w-full flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-5 py-12 text-center">
-      <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-slate-500">
+    <section className="tf-glass relative flex w-full min-w-0 flex-col items-center justify-center overflow-hidden rounded-3xl px-5 py-12 text-center transition-all duration-300 hover:bg-white/70 sm:px-8">
+      <div
+        className="pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full bg-[#78B5C0]/20 blur-3xl"
+        aria-hidden="true"
+      />
+
+      <div
+        className="pointer-events-none absolute -bottom-12 -left-12 h-36 w-36 rounded-full bg-[#367F91]/10 blur-3xl"
+        aria-hidden="true"
+      />
+
+      <div className="relative z-10 mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-white/80 bg-white/70 text-[#367F91] shadow-sm backdrop-blur-2xl">
         <svg
           viewBox="0 0 24 24"
           className="h-7 w-7"
@@ -28,16 +38,16 @@ function EmptyState({
         </svg>
       </div>
 
-      <h2 className="text-lg font-semibold text-slate-900">
+      <h2 className="relative z-10 text-lg font-bold text-[#14243D]">
         {title}
       </h2>
 
-      <p className="mt-2 max-w-md text-sm leading-6 text-slate-500">
+      <p className="relative z-10 mt-2 max-w-md text-sm leading-6 text-[#53616A]">
         {description}
       </p>
 
       {action && (
-        <div className="mt-5">
+        <div className="relative z-10 mt-5">
           {action}
         </div>
       )}
@@ -46,4 +56,3 @@ function EmptyState({
 }
 
 export default EmptyState;
-

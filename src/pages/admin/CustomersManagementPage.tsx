@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 
 import apiClient from "../../services/apiClient";
+import AdminPageHeader from "../../layouts/AdminPageHeader";
 
 type CustomerStatus = "active" | "inactive" | "suspended";
 type BookingStatus = "pending" | "approved" | "rejected" | "cancelled";
@@ -243,21 +244,36 @@ const getDepartureDate = (
 
 function StatusBadge({ status }: { status: string }) {
   const styles: Record<string, string> = {
-    active: "bg-emerald-50 text-emerald-700",
-    inactive: "bg-slate-100 text-slate-600",
-    suspended: "bg-amber-50 text-amber-700",
-    pending: "bg-amber-50 text-amber-700",
-    approved: "bg-emerald-50 text-emerald-700",
-    rejected: "bg-rose-50 text-rose-700",
-    cancelled: "bg-slate-100 text-slate-600",
+    active: "border-emerald-400/20 bg-emerald-400/10 text-emerald-700",
+    inactive: "border-slate-300/60 bg-slate-400/10 text-slate-600",
+    suspended: "border-amber-400/20 bg-amber-400/10 text-amber-700",
+    pending: "border-amber-400/20 bg-amber-400/10 text-amber-700",
+    approved: "border-emerald-400/20 bg-emerald-400/10 text-emerald-700",
+    rejected: "border-rose-400/20 bg-rose-400/10 text-rose-700",
+    cancelled: "border-slate-300/60 bg-slate-400/10 text-slate-600",
+  };
+
+  const dotStyles: Record<string, string> = {
+    active: "bg-emerald-500",
+    inactive: "bg-slate-400",
+    suspended: "bg-amber-500",
+    pending: "bg-amber-500",
+    approved: "bg-emerald-500",
+    rejected: "bg-rose-500",
+    cancelled: "bg-slate-400",
   };
 
   return (
     <span
-      className={`inline-flex items-center rounded-full px-3 py-1.5 text-xs font-semibold capitalize ${
-        styles[status] ?? "bg-slate-100 text-slate-600"
+      className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold capitalize ${
+        styles[status] ?? "border-slate-300/60 bg-slate-400/10 text-slate-600"
       }`}
     >
+      <span
+        className={`h-1.5 w-1.5 rounded-full ${
+          dotStyles[status] ?? "bg-slate-400"
+        }`}
+      />
       {status}
     </span>
   );
@@ -279,26 +295,31 @@ function StatCard({
   description,
 }: StatCardProps) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <div className="flex items-center justify-between">
-        <div>
+    <div className="relative overflow-hidden rounded-2xl border border-white/70 bg-white/45 p-5 shadow-lg shadow-slate-900/5 backdrop-blur-2xl transition-all duration-300 hover:bg-white/55 hover:shadow-xl hover:shadow-slate-900/10">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full bg-blue-400/10 blur-3xl"
+      />
+
+      <div className="relative z-10 flex items-center justify-between gap-3">
+        <div className="min-w-0">
           <p className="text-sm font-medium text-slate-500">
             {title}
           </p>
 
-          <h3 className="mt-3 text-3xl font-bold tracking-tight text-slate-900">
+          <h3 className="mt-3 wrap-break-words text-3xl font-bold tracking-tight text-slate-900">
             {value.toLocaleString()}
           </h3>
         </div>
 
         <div
-          className={`flex h-12 w-12 items-center justify-center rounded-xl ${iconClass}`}
+          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/50 ${iconClass}`}
         >
           {icon}
         </div>
       </div>
 
-      <p className="mt-3 text-xs text-slate-500">
+      <p className="relative z-10 mt-3 text-xs text-slate-500">
         {description}
       </p>
     </div>
@@ -500,31 +521,21 @@ function CustomersManagementPage() {
   );
 
   return (
-    <div className="min-h-screen space-y-7 bg-slate-50 p-4 sm:p-6 lg:p-8">
+    <div className="min-h-screen space-y-7 bg-linear-to-br from-slate-50 via-blue-50/40 to-indigo-50/40 p-4 sm:p-6 lg:p-8">
+      {/* Page Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <div className="mb-2 flex items-center gap-2 text-sm text-slate-500">
-            <span>Dashboard</span>
-            <span>/</span>
-            <span className="font-medium text-slate-700">
-              Customer Management
-            </span>
-          </div>
-
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Customer Management
-          </h1>
-
-          <p className="mt-2 text-sm text-slate-500">
-            View registered customers, their booking activity and booking history.
-          </p>
+        <div className="min-w-0 flex-1">
+          <AdminPageHeader
+            title="Customer Management"
+            description="View registered customers, their booking activity and booking history."
+          />
         </div>
 
         <button
           type="button"
           onClick={refreshCustomers}
           disabled={isLoading}
-          className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+          className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-white/70 bg-white/45 px-4 text-sm font-semibold text-slate-700 shadow-sm backdrop-blur-xl transition hover:bg-white/70 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50"
         >
           <RefreshCw
             size={16}
@@ -534,10 +545,11 @@ function CustomersManagementPage() {
         </button>
       </div>
 
+      {/* Error Message */}
       {pageError && (
         <div
           role="alert"
-          className="flex items-center justify-between rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+          className="flex items-center justify-between gap-3 rounded-xl border border-rose-300/50 bg-rose-50/70 px-4 py-3 text-sm text-rose-700 shadow-sm backdrop-blur-xl"
         >
           <span>{pageError}</span>
 
@@ -545,16 +557,18 @@ function CustomersManagementPage() {
             type="button"
             onClick={() => setPageError("")}
             aria-label="Dismiss error"
+            className="shrink-0 rounded-lg p-1 transition hover:bg-rose-100"
           >
             <X size={17} />
           </button>
         </div>
       )}
 
+      {/* Success Message */}
       {successMessage && (
         <div
           role="status"
-          className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700"
+          className="flex items-center justify-between gap-3 rounded-xl border border-emerald-300/50 bg-emerald-50/70 px-4 py-3 text-sm text-emerald-700 shadow-sm backdrop-blur-xl"
         >
           <span>{successMessage}</span>
 
@@ -562,18 +576,20 @@ function CustomersManagementPage() {
             type="button"
             onClick={() => setSuccessMessage("")}
             aria-label="Dismiss success message"
+            className="shrink-0 rounded-lg p-1 transition hover:bg-emerald-100"
           >
             <X size={17} />
           </button>
         </div>
       )}
 
+      {/* Statistics */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <StatCard
           title="Total Customers"
           value={totalCustomers}
           icon={<Users size={21} />}
-          iconClass="bg-blue-100 text-blue-700"
+          iconClass="bg-blue-400/10 text-blue-700"
           description="All registered customer accounts"
         />
 
@@ -581,7 +597,7 @@ function CustomersManagementPage() {
           title="Bookings on This Page"
           value={currentPageBookings}
           icon={<ClipboardList size={21} />}
-          iconClass="bg-violet-100 text-violet-700"
+          iconClass="bg-violet-400/10 text-violet-700"
           description="Bookings belonging to displayed customers"
         />
 
@@ -589,13 +605,19 @@ function CustomersManagementPage() {
           title="Approved Bookings"
           value={currentPageApprovedBookings}
           icon={<CheckCircle2 size={21} />}
-          iconClass="bg-emerald-100 text-emerald-700"
+          iconClass="bg-emerald-400/10 text-emerald-700"
           description="Approved bookings on this page"
         />
       </div>
 
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="flex flex-col justify-between gap-4 border-b border-slate-200 p-5 lg:flex-row lg:items-center">
+      {/* Customer Directory */}
+      <section className="relative overflow-hidden rounded-2xl border border-white/70 bg-white/45 shadow-lg shadow-slate-900/5 backdrop-blur-2xl transition-all duration-300 hover:shadow-xl hover:shadow-slate-900/10">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-blue-400/10 blur-3xl"
+        />
+
+        <div className="relative z-10 flex flex-col justify-between gap-4 border-b border-white/60 p-5 lg:flex-row lg:items-center">
           <div>
             <h2 className="text-lg font-bold text-slate-900">
               Customer Directory
@@ -622,13 +644,13 @@ function CustomersManagementPage() {
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
                   placeholder="Search customers..."
-                  className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-4 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  className="h-11 w-full rounded-xl border border-white/70 bg-white/35 pl-10 pr-4 text-sm text-slate-700 shadow-sm outline-none backdrop-blur-xl transition placeholder:text-slate-400 hover:bg-white/50 focus:border-blue-400/60 focus:bg-white/60 focus:ring-2 focus:ring-blue-400/15"
                 />
               </div>
 
               <button
                 type="submit"
-                className="h-11 rounded-xl bg-blue-600 px-4 text-sm font-semibold text-white transition hover:bg-blue-700"
+                className="h-11 rounded-xl bg-linear-to-r from-blue-600 to-indigo-600 px-4 text-sm font-semibold text-white shadow-md shadow-blue-600/15 transition hover:-translate-y-0.5 hover:from-blue-700 hover:to-indigo-700 hover:shadow-lg"
               >
                 Search
               </button>
@@ -639,7 +661,7 @@ function CustomersManagementPage() {
               onChange={(event) =>
                 handleStatusChange(event.target.value)
               }
-              className="h-11 rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-700 outline-none focus:border-blue-500"
+              className="h-11 rounded-xl border border-white/70 bg-white/40 px-4 text-sm text-slate-700 shadow-sm outline-none backdrop-blur-xl transition hover:bg-white/60 focus:border-blue-400/60 focus:ring-2 focus:ring-blue-400/15"
             >
               <option value="all">All Statuses</option>
               <option value="active">Active</option>
@@ -650,13 +672,16 @@ function CustomersManagementPage() {
         </div>
 
         {isLoading ? (
-          <div className="px-6 py-16 text-center text-sm text-slate-500">
-            Loading customers...
+          <div className="relative z-10 space-y-3 p-6">
+            <div className="h-10 animate-pulse rounded-xl bg-white/40" />
+            <div className="h-16 animate-pulse rounded-xl bg-white/30" />
+            <div className="h-16 animate-pulse rounded-xl bg-white/30" />
+            <div className="h-16 animate-pulse rounded-xl bg-white/30" />
           </div>
         ) : customers.length > 0 ? (
-          <div className="overflow-x-auto">
+          <div className="relative z-10 overflow-x-auto">
             <table className="w-full min-w-250 text-left">
-              <thead className="bg-slate-50">
+              <thead className="bg-white/25">
                 <tr>
                   <th className="px-6 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">
                     Customer
@@ -682,15 +707,15 @@ function CustomersManagementPage() {
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-white/50">
                 {customers.map((customer) => (
                   <tr
                     key={customer.id}
-                    className="transition hover:bg-slate-50"
+                    className="transition-colors hover:bg-white/35"
                   >
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
-                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blue-100 text-sm font-bold uppercase text-blue-700">
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-blue-400/20 bg-blue-400/10 text-sm font-bold uppercase text-blue-700">
                           {customer.name
                             .split(" ")
                             .map((part) => part[0])
@@ -698,7 +723,7 @@ function CustomersManagementPage() {
                             .join("") || "C"}
                         </div>
 
-                        <div>
+                        <div className="min-w-0">
                           <p className="font-semibold text-slate-900">
                             {customer.name}
                           </p>
@@ -712,12 +737,12 @@ function CustomersManagementPage() {
                     <td className="px-6 py-4">
                       <div className="space-y-1.5">
                         <p className="flex items-center gap-2 text-sm text-slate-700">
-                          <Mail size={14} className="text-slate-400" />
+                          <Mail size={14} className="shrink-0 text-slate-400" />
                           {customer.email}
                         </p>
 
                         <p className="flex items-center gap-2 text-xs text-slate-500">
-                          <Phone size={13} className="text-slate-400" />
+                          <Phone size={13} className="shrink-0 text-slate-400" />
                           {customer.phone || "No phone provided"}
                         </p>
                       </div>
@@ -766,7 +791,7 @@ function CustomersManagementPage() {
                       <button
                         type="button"
                         onClick={() => openBookingHistory(customer)}
-                        className="inline-flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-100"
+                        className="inline-flex items-center gap-2 rounded-lg border border-blue-400/25 bg-blue-400/10 px-3 py-2 text-xs font-semibold text-blue-700 transition hover:border-blue-400/40 hover:bg-blue-400/20"
                       >
                         <Eye size={15} />
                         History
@@ -778,8 +803,8 @@ function CustomersManagementPage() {
             </table>
           </div>
         ) : (
-          <div className="px-6 py-16 text-center">
-            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+          <div className="relative z-10 px-6 py-16 text-center">
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-slate-300/50 bg-white/35 text-slate-400">
               <Users size={26} />
             </div>
 
@@ -795,7 +820,8 @@ function CustomersManagementPage() {
           </div>
         )}
 
-        <div className="flex flex-col items-center justify-between gap-3 border-t border-slate-200 px-6 py-4 sm:flex-row">
+        {/* Customer Pagination */}
+        <div className="relative z-10 flex flex-col items-center justify-between gap-3 border-t border-white/60 px-6 py-4 sm:flex-row">
           <p className="text-xs text-slate-500">
             Showing{" "}
             {customers.length > 0
@@ -817,7 +843,7 @@ function CustomersManagementPage() {
               onClick={() =>
                 setPage((previous) => Math.max(1, previous - 1))
               }
-              className="inline-flex h-9 items-center gap-1 rounded-lg border border-slate-200 px-3 text-sm text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex h-9 items-center gap-1 rounded-lg border border-white/70 bg-white/35 px-3 text-sm text-slate-600 transition hover:bg-white/65 disabled:cursor-not-allowed disabled:opacity-40"
             >
               <ChevronLeft size={16} />
               Previous
@@ -832,7 +858,7 @@ function CustomersManagementPage() {
               type="button"
               disabled={!pagination.hasNextPage || isLoading}
               onClick={() => setPage((previous) => previous + 1)}
-              className="inline-flex h-9 items-center gap-1 rounded-lg border border-slate-200 px-3 text-sm text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex h-9 items-center gap-1 rounded-lg border border-white/70 bg-white/35 px-3 text-sm text-slate-600 transition hover:bg-white/65 disabled:cursor-not-allowed disabled:opacity-40"
             >
               Next
               <ChevronRight size={16} />
@@ -841,6 +867,7 @@ function CustomersManagementPage() {
         </div>
       </section>
 
+      {/* Booking History Modal */}
       {selectedCustomer && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4 backdrop-blur-sm"
@@ -850,10 +877,11 @@ function CustomersManagementPage() {
             }
           }}
         >
-          <div className="my-auto max-h-[90vh] w-full max-w-5xl overflow-y-auto rounded-2xl bg-white shadow-2xl">
-            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-white px-5 py-5 sm:px-6">
+          <div className="my-auto max-h-[90vh] w-full max-w-5xl overflow-y-auto rounded-2xl border border-white/70 bg-white/85 shadow-2xl shadow-slate-950/20 backdrop-blur-2xl">
+            {/* Modal Header */}
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-white/60 bg-white/75 px-5 py-5 backdrop-blur-2xl sm:px-6">
               <div className="flex items-center gap-2">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-100 text-blue-700">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-blue-400/20 bg-blue-400/10 text-blue-700">
                   <UserRound size={19} />
                 </div>
 
@@ -870,7 +898,7 @@ function CustomersManagementPage() {
               <button
                 type="button"
                 onClick={closeBookingHistory}
-                className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                className="rounded-lg border border-white/60 bg-white/40 p-2 text-slate-400 transition hover:bg-white/80 hover:text-slate-700"
                 aria-label="Close booking history"
               >
                 <X size={20} />
@@ -878,8 +906,9 @@ function CustomersManagementPage() {
             </div>
 
             <div className="space-y-5 p-5 sm:p-6">
+              {/* Customer Summary */}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                <div className="rounded-xl border border-white/60 bg-white/35 p-4">
                   <p className="text-xs font-medium text-slate-500">
                     Total Bookings
                   </p>
@@ -888,7 +917,7 @@ function CustomersManagementPage() {
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                <div className="rounded-xl border border-emerald-400/15 bg-emerald-400/5 p-4">
                   <p className="text-xs font-medium text-slate-500">
                     Approved Bookings
                   </p>
@@ -897,7 +926,7 @@ function CustomersManagementPage() {
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                <div className="rounded-xl border border-white/60 bg-white/35 p-4">
                   <p className="text-xs font-medium text-slate-500">
                     Customer Status
                   </p>
@@ -907,7 +936,8 @@ function CustomersManagementPage() {
                 </div>
               </div>
 
-              <div className="rounded-xl border border-slate-200 p-4">
+              {/* Approved Booking Value */}
+              <div className="rounded-xl border border-white/60 bg-white/30 p-4">
                 <h3 className="mb-3 text-sm font-semibold text-slate-900">
                   Approved Booking Value
                 </h3>
@@ -917,7 +947,7 @@ function CustomersManagementPage() {
                     (currency) => (
                       <div
                         key={currency}
-                        className="rounded-lg bg-slate-50 p-3"
+                        className="rounded-lg border border-white/50 bg-white/35 p-3"
                       >
                         <p className="text-xs font-medium text-slate-500">
                           {currency}
@@ -938,14 +968,15 @@ function CustomersManagementPage() {
               {historyError && (
                 <div
                   role="alert"
-                  className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+                  className="rounded-xl border border-rose-300/50 bg-rose-50/70 px-4 py-3 text-sm text-rose-700"
                 >
                   {historyError}
                 </div>
               )}
 
+              {/* Booking Records */}
               <div>
-                <div className="mb-4 flex items-center justify-between">
+                <div className="mb-4 flex items-center justify-between gap-3">
                   <div>
                     <h3 className="font-bold text-slate-900">
                       Booking Records
@@ -955,19 +986,21 @@ function CustomersManagementPage() {
                     </p>
                   </div>
 
-                  <span className="text-xs text-slate-500">
+                  <span className="shrink-0 text-xs text-slate-500">
                     {historyPagination.totalItems} records
                   </span>
                 </div>
 
                 {historyLoading ? (
-                  <div className="py-12 text-center text-sm text-slate-500">
-                    Loading booking history...
+                  <div className="space-y-3 rounded-xl border border-white/60 bg-white/25 p-5">
+                    <div className="h-8 animate-pulse rounded-lg bg-white/50" />
+                    <div className="h-12 animate-pulse rounded-lg bg-white/40" />
+                    <div className="h-12 animate-pulse rounded-lg bg-white/40" />
                   </div>
                 ) : bookingHistory.length > 0 ? (
-                  <div className="overflow-x-auto rounded-xl border border-slate-200">
+                  <div className="overflow-x-auto rounded-xl border border-white/60 bg-white/25">
                     <table className="w-full min-w-175 text-left">
-                      <thead className="bg-slate-50">
+                      <thead className="bg-white/35">
                         <tr>
                           <th className="px-4 py-3 text-xs font-semibold uppercase text-slate-500">
                             Booking
@@ -990,7 +1023,7 @@ function CustomersManagementPage() {
                         </tr>
                       </thead>
 
-                      <tbody className="divide-y divide-slate-100">
+                      <tbody className="divide-y divide-white/50">
                         {bookingHistory.map((booking, index) => (
                           <tr
                             key={
@@ -999,6 +1032,7 @@ function CustomersManagementPage() {
                               booking.reference ??
                               index
                             }
+                            className="transition-colors hover:bg-white/35"
                           >
                             <td className="px-4 py-4">
                               <p className="text-sm font-semibold text-slate-900">
@@ -1041,8 +1075,8 @@ function CustomersManagementPage() {
                     </table>
                   </div>
                 ) : (
-                  <div className="rounded-xl border border-dashed border-slate-300 px-5 py-12 text-center">
-                    <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-slate-400">
+                  <div className="rounded-xl border border-dashed border-white/70 bg-white/25 px-5 py-12 text-center">
+                    <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-white/60 bg-white/40 text-slate-400">
                       <ClipboardList size={22} />
                     </div>
 
@@ -1075,7 +1109,7 @@ function CustomersManagementPage() {
                               Math.max(1, previous - 1)
                             )
                           }
-                          className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-50 disabled:opacity-40"
+                          className="rounded-lg border border-white/70 bg-white/35 p-2 text-slate-600 transition hover:bg-white/70 disabled:cursor-not-allowed disabled:opacity-40"
                           aria-label="Previous booking page"
                         >
                           <ChevronLeft size={17} />
@@ -1089,7 +1123,7 @@ function CustomersManagementPage() {
                           onClick={() =>
                             setHistoryPage((previous) => previous + 1)
                           }
-                          className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-50 disabled:opacity-40"
+                          className="rounded-lg border border-white/70 bg-white/35 p-2 text-slate-600 transition hover:bg-white/70 disabled:cursor-not-allowed disabled:opacity-40"
                           aria-label="Next booking page"
                         >
                           <ChevronRight size={17} />
@@ -1100,11 +1134,12 @@ function CustomersManagementPage() {
               </div>
             </div>
 
-            <div className="sticky bottom-0 flex justify-end border-t border-slate-200 bg-white px-5 py-4 sm:px-6">
+            {/* Modal Footer */}
+            <div className="sticky bottom-0 flex justify-end border-t border-white/60 bg-white/75 px-5 py-4 backdrop-blur-2xl sm:px-6">
               <button
                 type="button"
                 onClick={closeBookingHistory}
-                className="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+                className="rounded-xl border border-white/70 bg-white/45 px-5 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-white/80"
               >
                 Close
               </button>

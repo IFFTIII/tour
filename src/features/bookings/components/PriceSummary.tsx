@@ -33,63 +33,98 @@ function PriceSummary({
   const total = totalBeforeDiscount - appliedDiscount;
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <h2 className="text-lg font-bold text-slate-900">
-        Price Summary
-      </h2>
+    <section className="relative overflow-hidden rounded-2xl border border-white/70 bg-white/45 p-5 shadow-lg shadow-slate-900/5 backdrop-blur-2xl transition-all duration-300 hover:bg-white/55 hover:shadow-xl hover:shadow-slate-900/10">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-blue-400/10 blur-3xl"
+      />
 
-      <div className="mt-5 space-y-4 text-sm">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="font-medium text-slate-700">
-              Tour price
-            </p>
-            <p className="mt-1 text-xs text-slate-500">
-              {formatMoney(safePrice, currency)} × {safeTravellers}{" "}
-              {safeTravellers === 1 ? "traveller" : "travellers"}
-            </p>
-          </div>
-
-          <span className="font-semibold text-slate-900">
-            {formatMoney(subtotal, currency)}
+      <div className="relative z-10">
+        <div className="flex items-center gap-3">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-blue-400/20 bg-blue-500/10 text-blue-700">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              className="h-5 w-5"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M3 7h18M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"
+              />
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M7 12h2m3 0h2m3 0h2M7 16h2"
+              />
+            </svg>
           </span>
+
+          <h2 className="text-lg font-bold text-slate-900">
+            Price Summary
+          </h2>
         </div>
 
-        {safeServiceFee > 0 && (
-          <div className="flex items-center justify-between gap-4">
-            <span className="text-slate-600">Service fee</span>
-            <span className="font-medium text-slate-900">
-              {formatMoney(safeServiceFee, currency)}
+        <div className="mt-5 space-y-4 text-sm">
+          <div className="flex items-start justify-between gap-4 rounded-xl border border-white/50 bg-white/20 p-3">
+            <div className="min-w-0">
+              <p className="font-medium text-slate-700">
+                Tour price
+              </p>
+              <p className="mt-1 text-xs text-slate-500">
+                {formatMoney(safePrice, currency)} × {safeTravellers}{" "}
+                {safeTravellers === 1 ? "traveller" : "travellers"}
+              </p>
+            </div>
+
+            <span className="shrink-0 font-semibold text-slate-900">
+              {formatMoney(subtotal, currency)}
             </span>
           </div>
-        )}
 
-        {appliedDiscount > 0 && (
-          <div className="flex items-center justify-between gap-4">
-            <span className="text-green-700">Discount</span>
-            <span className="font-semibold text-green-700">
-              - {formatMoney(appliedDiscount, currency)}
-            </span>
+          {safeServiceFee > 0 && (
+            <div className="flex items-center justify-between gap-4 px-1">
+              <span className="text-slate-600">Service fee</span>
+              <span className="font-medium text-slate-900">
+                {formatMoney(safeServiceFee, currency)}
+              </span>
+            </div>
+          )}
+
+          {appliedDiscount > 0 && (
+            <div className="flex items-center justify-between gap-4 rounded-lg border border-green-400/20 bg-green-500/5 px-3 py-2">
+              <span className="font-medium text-green-700">
+                Discount
+              </span>
+              <span className="font-semibold text-green-700">
+                - {formatMoney(appliedDiscount, currency)}
+              </span>
+            </div>
+          )}
+
+          <div className="border-t border-dashed border-white/70 pt-4">
+            <div className="flex items-center justify-between gap-4">
+              <span className="font-bold text-slate-900">
+                Estimated Total
+              </span>
+
+              <span className="text-xl font-bold text-blue-950">
+                {formatMoney(total, currency)}
+              </span>
+            </div>
           </div>
-        )}
+        </div>
 
-        <div className="border-t border-dashed border-slate-200 pt-4">
-          <div className="flex items-center justify-between gap-4">
-            <span className="font-bold text-slate-900">
-              Estimated Total
-            </span>
-
-            <span className="text-xl font-bold text-blue-950">
-              {formatMoney(total, currency)}
-            </span>
-          </div>
+        <div className="mt-4 rounded-xl border border-slate-300/30 bg-white/20 p-3">
+          <p className="text-xs leading-5 text-slate-500">
+            This is an estimated booking amount. Final charges are subject to
+            confirmation of the package, availability, and applicable fees.
+          </p>
         </div>
       </div>
-
-      <p className="mt-4 text-xs leading-5 text-slate-500">
-        This is an estimated booking amount. Final charges are subject to
-        confirmation of the package, availability, and applicable fees.
-      </p>
     </section>
   );
 }

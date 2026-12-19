@@ -70,21 +70,40 @@ function RejectBookingDialog({
       onConfirm={handleReject}
       onCancel={handleCancel}
     >
-      <Textarea
-        label="Reason for Rejection"
-        value={reason}
-        onChange={(value) => {
-          setReason(value);
-          setError("");
-        }}
-        placeholder="Explain why this booking is being rejected..."
-        rows={4}
-        error={error}
-      />
+      <div className="space-y-2">
+        <div className="rounded-xl border border-red-400/20 bg-red-500/5 p-3">
+          <p className="text-sm leading-5 text-red-700">
+            This action will reject the booking request. Please provide a
+            clear reason so the customer understands the decision.
+          </p>
+        </div>
 
-      <p className="mt-1 text-xs text-slate-500">
-        Maximum 500 characters.
-      </p>
+        <Textarea
+          label="Reason for Rejection"
+          value={reason}
+          onChange={(value) => {
+            setReason(value);
+            setError("");
+          }}
+          placeholder="Explain why this booking is being rejected..."
+          rows={4}
+          error={error}
+        />
+
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-xs text-slate-500">
+            Maximum 500 characters.
+          </p>
+
+          <p
+            className={`text-xs font-medium ${
+              reason.length > 500 ? "text-red-600" : "text-slate-500"
+            }`}
+          >
+            {reason.length}/500
+          </p>
+        </div>
+      </div>
     </ConfirmDialog>
   );
 }

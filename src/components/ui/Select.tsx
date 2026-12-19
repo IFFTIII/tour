@@ -36,20 +36,20 @@ function Select({
   const errorId = `${selectId}-error`;
 
   return (
-    <div className={`w-full ${className}`}>
+    <div className={`w-full min-w-0 ${className}`}>
       <label
         htmlFor={selectId}
-        className="mb-2 block text-sm font-medium text-slate-700"
+        className="mb-2 block text-sm font-semibold text-[#263F59]"
       >
         {label}
         {required && (
-          <span className="ml-1 text-red-500" aria-hidden="true">
+          <span className="ml-1 text-red-600" aria-hidden="true">
             *
           </span>
         )}
       </label>
 
-      <div className="relative">
+      <div className="relative w-full min-w-0">
         <select
           id={selectId}
           name={name}
@@ -60,17 +60,24 @@ function Select({
           aria-invalid={Boolean(error)}
           aria-describedby={error ? errorId : undefined}
           className={`
-            w-full appearance-none rounded-xl border
-            bg-white px-4 py-3 pr-10
-            text-sm outline-none transition-all duration-200
-            disabled:cursor-not-allowed disabled:bg-slate-100
+            block min-h-11 w-full min-w-0 appearance-none
+            rounded-xl border px-4 py-2.5 pr-11
+            text-sm leading-5
+            shadow-sm backdrop-blur-2xl
+            outline-none transition-all duration-200
+            disabled:cursor-not-allowed
+            disabled:bg-slate-100/75
+            disabled:text-slate-500
+            disabled:opacity-70
             ${
-              value ? "text-slate-800" : "text-slate-400"
+              value
+                ? "text-[#14243D]"
+                : "text-[#53616A]/75"
             }
             ${
               error
-                ? "border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-100"
-                : "border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                ? "border-red-400/80 bg-red-50/75 focus:border-red-500 focus:ring-2 focus:ring-red-400/20"
+                : "border-white/85 bg-white/65 hover:border-[#78B5C0] hover:bg-white/80 focus:border-[#367F91] focus:bg-white/90 focus:ring-2 focus:ring-[#367F91]/20"
             }
           `}
         >
@@ -85,27 +92,31 @@ function Select({
           ))}
         </select>
 
-        <svg
-          className="
-            pointer-events-none absolute right-3
-            top-1/2 h-4 w-4 -translate-y-1/2
-            text-slate-500
-          "
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
+        <span
+          className="pointer-events-none absolute inset-y-0 right-0 flex w-11 items-center justify-center"
           aria-hidden="true"
         >
-          <path d="m6 9 6 6 6-6" />
-        </svg>
+          <svg
+            className={`h-4 w-4 shrink-0 ${
+              disabled ? "text-slate-400" : "text-[#367F91]"
+            }`}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </span>
       </div>
 
       {error && (
         <p
           id={errorId}
           role="alert"
-          className="mt-1.5 text-xs font-medium text-red-600"
+          className="mt-1.5 text-xs font-medium text-red-700"
         >
           {error}
         </p>

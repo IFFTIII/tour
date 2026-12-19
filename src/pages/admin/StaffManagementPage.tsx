@@ -28,6 +28,7 @@ import axios from "axios";
 
 import Button from "../../components/ui/Button";
 import TextInput from "../../components/ui/TextInput";
+import AdminPageHeader from "../../layouts/AdminPageHeader";
 import apiClient from "../../services/apiClient";
 
 type StaffStatus = "active" | "inactive" | "suspended";
@@ -483,26 +484,18 @@ function StaffManagementPage() {
   };
 
   return (
-    <div className="min-h-screen space-y-7 bg-slate-50 p-4 sm:p-6 lg:p-8">
+    <div className="mx-auto w-full max-w-7xl space-y-6">
       {/* Page Header */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <div className="mb-2 flex items-center gap-2 text-sm text-slate-500">
-            <span>Dashboard</span>
-            <span>/</span>
-            <span className="font-medium text-slate-700">
-              Staff Management
-            </span>
-          </div>
+      <AdminPageHeader
+        title="Staff Management"
+        description="Manage your team, create staff accounts, update profiles and control staff account access."
+      />
 
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Staff Management
-          </h1>
-
-          <p className="mt-2 text-sm text-slate-500">
-            Manage your team, create staff accounts and control access.
-          </p>
-        </div>
+      {/* Page Actions */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-slate-500">
+          Manage your team and staff account permissions.
+        </p>
 
         <Button onClick={openCreateModal}>
           <span className="inline-flex items-center gap-2">
@@ -516,13 +509,25 @@ function StaffManagementPage() {
       {pageError && (
         <div
           role="alert"
-          className="flex items-center justify-between rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+          className="flex items-start justify-between gap-3 rounded-2xl border border-rose-200/70 bg-rose-50/70 px-5 py-4 text-sm text-rose-800 shadow-lg shadow-rose-900/5 backdrop-blur-xl"
         >
-          <span>{pageError}</span>
+          <div className="flex items-start gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-rose-200 bg-rose-100/80 text-rose-700">
+              <X size={17} />
+            </div>
+            <div>
+              <p className="font-semibold text-rose-900">
+                Something went wrong
+              </p>
+              <p className="mt-1 leading-6">{pageError}</p>
+            </div>
+          </div>
+
           <button
             type="button"
             onClick={() => setPageError("")}
             aria-label="Dismiss error"
+            className="rounded-lg p-1 text-rose-600 transition hover:bg-rose-100"
           >
             <X size={17} />
           </button>
@@ -532,13 +537,25 @@ function StaffManagementPage() {
       {successMessage && (
         <div
           role="status"
-          className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700"
+          className="flex items-start justify-between gap-3 rounded-2xl border border-emerald-200/70 bg-emerald-50/70 px-5 py-4 text-sm text-emerald-800 shadow-lg shadow-emerald-900/5 backdrop-blur-xl"
         >
-          <span>{successMessage}</span>
+          <div className="flex items-start gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-100/80 text-emerald-700">
+              <UserCheck size={17} />
+            </div>
+            <div>
+              <p className="font-semibold text-emerald-900">
+                Operation Successful
+              </p>
+              <p className="mt-1 leading-6">{successMessage}</p>
+            </div>
+          </div>
+
           <button
             type="button"
             onClick={() => setSuccessMessage("")}
             aria-label="Dismiss success message"
+            className="rounded-lg p-1 text-emerald-700 transition hover:bg-emerald-100"
           >
             <X size={17} />
           </button>
@@ -551,7 +568,7 @@ function StaffManagementPage() {
           title="Total Staff"
           value={totalStaff}
           icon={<Users size={21} />}
-          iconClass="bg-blue-100 text-blue-700"
+          iconClass="border-blue-400/20 bg-blue-500/10 text-blue-700"
           description="All registered staff"
         />
 
@@ -559,7 +576,7 @@ function StaffManagementPage() {
           title="Active Staff"
           value={activeStaff}
           icon={<UserCheck size={21} />}
-          iconClass="bg-emerald-100 text-emerald-700"
+          iconClass="border-emerald-400/20 bg-emerald-500/10 text-emerald-700"
           description="Currently active accounts"
         />
 
@@ -567,14 +584,19 @@ function StaffManagementPage() {
           title="Inactive Staff"
           value={inactiveStaff}
           icon={<UserX size={21} />}
-          iconClass="bg-rose-100 text-rose-700"
+          iconClass="border-rose-400/20 bg-rose-500/10 text-rose-700"
           description="Deactivated accounts"
         />
       </div>
 
       {/* Staff Directory */}
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="flex flex-col justify-between gap-4 border-b border-slate-200 p-5 lg:flex-row lg:items-center">
+      <section className="relative overflow-hidden rounded-2xl border border-white/70 bg-white/45 shadow-lg shadow-slate-900/5 backdrop-blur-2xl transition-all duration-300 hover:bg-white/55 hover:shadow-xl hover:shadow-slate-900/10">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-16 -top-20 h-48 w-48 rounded-full bg-blue-400/10 blur-3xl"
+        />
+
+        <div className="relative z-10 flex flex-col justify-between gap-4 border-b border-white/60 p-5 lg:flex-row lg:items-center sm:p-6">
           <div>
             <h2 className="text-lg font-bold text-slate-900">
               Staff Directory
@@ -597,7 +619,7 @@ function StaffManagementPage() {
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder="Search staff..."
-                className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-4 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                className="h-11 w-full rounded-xl border border-white/70 bg-white/60 pl-10 pr-4 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:bg-white/80 focus:ring-4 focus:ring-blue-100/70"
               />
             </div>
 
@@ -608,7 +630,7 @@ function StaffManagementPage() {
                   event.target.value as "all" | StaffStatus
                 )
               }
-              className="h-11 rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-700 outline-none focus:border-blue-500"
+              className="h-11 rounded-xl border border-white/70 bg-white/60 px-4 text-sm text-slate-700 shadow-sm outline-none transition focus:border-blue-400 focus:bg-white/80 focus:ring-4 focus:ring-blue-100/70"
             >
               <option value="all">All Staff</option>
               <option value="active">Active</option>
@@ -634,14 +656,24 @@ function StaffManagementPage() {
         </div>
 
         {isLoading ? (
-          <div className="px-6 py-16 text-center text-sm text-slate-500">
-            Loading staff members...
+          <div className="relative z-10 flex flex-col items-center justify-center px-6 py-16 text-center">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-blue-200/50 bg-blue-50/70 text-blue-600">
+              <RefreshCw size={21} className="animate-spin" />
+            </div>
+
+            <p className="mt-4 text-sm font-medium text-slate-700">
+              Loading staff members...
+            </p>
+
+            <p className="mt-1 text-xs text-slate-500">
+              Please wait while we retrieve your staff directory.
+            </p>
           </div>
         ) : filteredStaff.length > 0 ? (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-175 text-left">
-              <thead className="bg-slate-50">
-                <tr>
+          <div className="relative z-10 overflow-x-auto">
+            <table className="w-full min-w-225 text-left">
+              <thead>
+                <tr className="border-b border-white/60 bg-white/25">
                   <th className="px-6 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">
                     Staff Member
                   </th>
@@ -660,15 +692,15 @@ function StaffManagementPage() {
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-white/50">
                 {filteredStaff.map((member) => (
                   <tr
                     key={member.id}
-                    className="transition hover:bg-slate-50"
+                    className="transition-colors duration-200 hover:bg-white/40"
                   >
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
-                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blue-100 text-sm font-bold uppercase text-blue-700">
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-blue-200/50 bg-blue-500/10 text-sm font-bold uppercase text-blue-700">
                           {member.name
                             .split(" ")
                             .map((part) => part[0])
@@ -676,21 +708,23 @@ function StaffManagementPage() {
                             .join("")}
                         </div>
 
-                        <div>
-                          <p className="font-semibold text-slate-900">
+                        <div className="min-w-0">
+                          <p className="truncate font-semibold text-slate-900">
                             {member.name}
                           </p>
 
                           <p className="mt-1 flex items-center gap-1.5 text-xs text-slate-500">
-                            <Mail size={13} />
-                            {member.email}
+                            <Mail size={13} className="shrink-0" />
+                            <span className="truncate">
+                              {member.email}
+                            </span>
                           </p>
                         </div>
                       </div>
                     </td>
 
                     <td className="px-6 py-4">
-                      <span className="inline-flex items-center gap-1.5 rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-semibold capitalize text-blue-700">
+                      <span className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200/50 bg-blue-500/10 px-3 py-1.5 text-xs font-semibold capitalize text-blue-700">
                         <ShieldCheck size={14} />
                         {member.role}
                       </span>
@@ -698,12 +732,12 @@ function StaffManagementPage() {
 
                     <td className="px-6 py-4">
                       <span
-                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold capitalize ${
+                        className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold capitalize ${
                           member.status === "active"
-                            ? "bg-emerald-50 text-emerald-700"
+                            ? "border-emerald-200/60 bg-emerald-500/10 text-emerald-700"
                             : member.status === "inactive"
-                              ? "bg-rose-50 text-rose-700"
-                              : "bg-amber-50 text-amber-700"
+                              ? "border-rose-200/60 bg-rose-500/10 text-rose-700"
+                              : "border-amber-200/60 bg-amber-500/10 text-amber-700"
                         }`}
                       >
                         <span
@@ -744,18 +778,19 @@ function StaffManagementPage() {
                                 : member.id
                             )
                           }
-                          className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 disabled:opacity-50"
+                          className="rounded-xl border border-transparent p-2 text-slate-500 transition hover:border-white/70 hover:bg-white/70 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-50"
                           aria-label={`Actions for ${member.name}`}
+                          aria-expanded={visibleMenu === member.id}
                         >
                           <MoreHorizontal size={20} />
                         </button>
 
                         {visibleMenu === member.id && (
-                          <div className="absolute right-0 top-full z-20 mt-1 w-52 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 text-left shadow-xl">
+                          <div className="absolute right-0 top-full z-30 mt-2 w-52 overflow-hidden rounded-xl border border-white/70 bg-white/90 py-1 text-left shadow-xl shadow-slate-900/10 backdrop-blur-2xl">
                             <button
                               type="button"
                               onClick={() => openEditModal(member)}
-                              className="flex w-full items-center gap-2 px-4 py-3 text-sm text-slate-700 transition hover:bg-slate-50"
+                              className="flex w-full items-center gap-2 px-4 py-3 text-sm text-slate-700 transition hover:bg-blue-50/80 hover:text-blue-700"
                             >
                               <Pencil size={15} />
                               Edit Profile
@@ -764,11 +799,13 @@ function StaffManagementPage() {
                             <button
                               type="button"
                               onClick={() => openResetModal(member)}
-                              className="flex w-full items-center gap-2 px-4 py-3 text-sm text-slate-700 transition hover:bg-slate-50"
+                              className="flex w-full items-center gap-2 px-4 py-3 text-sm text-slate-700 transition hover:bg-blue-50/80 hover:text-blue-700"
                             >
                               <KeyRound size={15} />
                               Reset Password
                             </button>
+
+                            <div className="my-1 border-t border-slate-100" />
 
                             <button
                               type="button"
@@ -792,8 +829,8 @@ function StaffManagementPage() {
             </table>
           </div>
         ) : (
-          <div className="px-6 py-16 text-center">
-            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+          <div className="relative z-10 px-6 py-16 text-center">
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-slate-200/70 bg-white/50 text-slate-400">
               <Users size={26} />
             </div>
 
@@ -806,12 +843,31 @@ function StaffManagementPage() {
                 ? "Create your first staff account to get started."
                 : "Try changing your search or status filter."}
             </p>
+
+            {staff.length === 0 && (
+              <div className="mt-5">
+                <Button onClick={openCreateModal}>
+                  <span className="inline-flex items-center gap-2">
+                    <Plus size={17} />
+                    Add New Staff
+                  </span>
+                </Button>
+              </div>
+            )}
           </div>
         )}
 
-        <div className="border-t border-slate-200 px-6 py-4">
+        <div className="relative z-10 border-t border-white/60 bg-white/20 px-6 py-4">
           <p className="text-xs text-slate-500">
-            Showing {filteredStaff.length} of {totalStaff} staff members
+            Showing{" "}
+            <span className="font-semibold text-slate-700">
+              {filteredStaff.length}
+            </span>{" "}
+            of{" "}
+            <span className="font-semibold text-slate-700">
+              {totalStaff}
+            </span>{" "}
+            staff members
           </p>
         </div>
       </section>
@@ -826,45 +882,52 @@ function StaffManagementPage() {
             }
           }}
         >
-          <div className="my-auto w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-200 px-6 py-5">
-              <div>
-                <div className="mb-1 flex items-center gap-2">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-100 text-blue-700">
-                    {modalMode === "create" ? (
-                      <UserPlus size={18} />
-                    ) : modalMode === "edit" ? (
-                      <Pencil size={18} />
-                    ) : (
-                      <KeyRound size={18} />
-                    )}
+          <div className="my-auto w-full max-w-lg overflow-hidden rounded-2xl border border-white/70 bg-white/90 shadow-2xl shadow-slate-950/20 backdrop-blur-2xl">
+            <div className="relative overflow-hidden border-b border-white/60 bg-white/40 px-6 py-5">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-10 -top-16 h-36 w-36 rounded-full bg-blue-400/10 blur-3xl"
+              />
+
+              <div className="relative z-10 flex items-start justify-between gap-4">
+                <div>
+                  <div className="mb-2 flex items-center gap-3">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-blue-200/60 bg-blue-500/10 text-blue-700">
+                      {modalMode === "create" ? (
+                        <UserPlus size={18} />
+                      ) : modalMode === "edit" ? (
+                        <Pencil size={18} />
+                      ) : (
+                        <KeyRound size={18} />
+                      )}
+                    </div>
+
+                    <h2 className="text-lg font-bold text-slate-900">
+                      {modalTitle}
+                    </h2>
                   </div>
 
-                  <h2 className="text-lg font-bold text-slate-900">
-                    {modalTitle}
-                  </h2>
+                  <p className="text-sm text-slate-500">
+                    {modalDescription}
+                  </p>
+
+                  {selectedStaff && (
+                    <p className="mt-2 text-xs font-semibold text-slate-700">
+                      {selectedStaff.name}
+                    </p>
+                  )}
                 </div>
 
-                <p className="text-sm text-slate-500">
-                  {modalDescription}
-                </p>
-
-                {selectedStaff && (
-                  <p className="mt-1 text-xs font-medium text-slate-600">
-                    {selectedStaff.name}
-                  </p>
-                )}
+                <button
+                  type="button"
+                  onClick={closeModal}
+                  disabled={isSubmitting}
+                  className="rounded-xl p-2 text-slate-400 transition hover:bg-white/70 hover:text-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  aria-label="Close modal"
+                >
+                  <X size={20} />
+                </button>
               </div>
-
-              <button
-                type="button"
-                onClick={closeModal}
-                disabled={isSubmitting}
-                className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
-                aria-label="Close modal"
-              >
-                <X size={20} />
-              </button>
             </div>
 
             <form
@@ -923,7 +986,7 @@ function StaffManagementPage() {
               )}
 
               {modalMode === "create" && (
-                <div className="flex items-start gap-3 rounded-xl border border-blue-100 bg-blue-50 p-4">
+                <div className="flex items-start gap-3 rounded-xl border border-blue-200/60 bg-blue-50/60 p-4">
                   <ShieldCheck
                     size={19}
                     className="mt-0.5 shrink-0 text-blue-700"
@@ -943,7 +1006,7 @@ function StaffManagementPage() {
               )}
 
               {modalMode === "reset" && (
-                <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+                <div className="rounded-xl border border-amber-200/70 bg-amber-50/70 p-4 text-sm leading-6 text-amber-800">
                   The new password will replace the staff member's
                   existing password.
                 </div>
@@ -952,7 +1015,7 @@ function StaffManagementPage() {
               {formError && (
                 <div
                   role="alert"
-                  className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+                  className="rounded-xl border border-rose-200/70 bg-rose-50/70 px-4 py-3 text-sm leading-6 text-rose-700"
                 >
                   {formError}
                 </div>
@@ -1016,26 +1079,31 @@ function StatCard({
   description,
 }: StatCardProps) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <div className="flex items-center justify-between">
+    <div className="relative overflow-hidden rounded-2xl border border-white/70 bg-white/45 p-5 shadow-lg shadow-slate-900/5 backdrop-blur-2xl transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/55 hover:shadow-xl hover:shadow-slate-900/10">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-10 -top-12 h-32 w-32 rounded-full bg-blue-400/5 blur-3xl"
+      />
+
+      <div className="relative z-10 flex items-center justify-between gap-4">
         <div>
           <p className="text-sm font-medium text-slate-500">
             {title}
           </p>
 
-          <h3 className="mt-3 text-3xl font-bold tracking-tight text-slate-900">
+          <h3 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 tabular-nums">
             {value.toString().padStart(2, "0")}
           </h3>
         </div>
 
         <div
-          className={`flex h-12 w-12 items-center justify-center rounded-xl ${iconClass}`}
+          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border ${iconClass}`}
         >
           {icon}
         </div>
       </div>
 
-      <p className="mt-3 text-xs text-slate-500">
+      <p className="relative z-10 mt-3 text-xs text-slate-500">
         {description}
       </p>
     </div>

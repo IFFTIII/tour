@@ -32,63 +32,70 @@ function BookingTimeline({ booking }: BookingTimelineProps) {
   const showStatusUpdate = hasBeenUpdated || !isPending;
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-      <h3 className="text-lg font-semibold text-slate-900">
-        Booking Timeline
-      </h3>
+    <section className="relative overflow-hidden rounded-2xl border border-white/70 bg-white/45 p-6 shadow-lg shadow-slate-900/5 backdrop-blur-2xl transition-all duration-300 hover:bg-white/55 hover:shadow-xl hover:shadow-slate-900/10">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-blue-400/10 blur-3xl"
+      />
 
-      <div className="mt-6 space-y-6">
-        <div className="relative flex gap-4">
-          <div className="flex flex-col items-center">
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-100 text-blue-700">
-              <span className="h-2.5 w-2.5 rounded-full bg-blue-600" />
-            </span>
+      <div className="relative z-10">
+        <h3 className="text-lg font-semibold text-slate-900">
+          Booking Timeline
+        </h3>
 
-            {showStatusUpdate && (
-              <span className="mt-2 h-full w-px bg-slate-200" />
-            )}
-          </div>
+        <div className="mt-6 space-y-6">
+          <div className="relative flex gap-4">
+            <div className="flex flex-col items-center">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-blue-400/25 bg-blue-500/10 text-blue-700 shadow-sm">
+                <span className="h-2.5 w-2.5 rounded-full bg-blue-600" />
+              </span>
 
-          <div className="pb-2">
-            <p className="font-semibold text-slate-800">
-              Booking submitted
-            </p>
-
-            <p className="mt-1 text-sm text-slate-500">
-              {formatDateTime(booking.createdAt)}
-            </p>
-          </div>
-        </div>
-
-        {showStatusUpdate && (
-          <div className="flex gap-4">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100">
-              <span className="h-2.5 w-2.5 rounded-full bg-slate-500" />
+              {showStatusUpdate && (
+                <span className="mt-2 h-full min-h-8 w-px bg-linear-to-b from-blue-300/60 to-white/20" />
+              )}
             </div>
 
-            <div>
+            <div className="min-w-0 pb-2">
               <p className="font-semibold text-slate-800">
-                Current booking status
+                Booking submitted
               </p>
 
-              <div className="mt-2">
-                <BookingStatusBadge status={booking.status} />
+              <p className="mt-1 text-sm text-slate-500">
+                {formatDateTime(booking.createdAt)}
+              </p>
+            </div>
+          </div>
+
+          {showStatusUpdate && (
+            <div className="flex gap-4">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-400/20 bg-slate-500/10">
+                <span className="h-2.5 w-2.5 rounded-full bg-slate-500" />
               </div>
 
-              <p className="mt-2 text-sm text-slate-500">
-                Last updated: {formatDateTime(booking.updatedAt)}
+              <div className="min-w-0">
+                <p className="font-semibold text-slate-800">
+                  Current booking status
+                </p>
+
+                <div className="mt-2">
+                  <BookingStatusBadge status={booking.status} />
+                </div>
+
+                <p className="mt-2 text-sm text-slate-500">
+                  Last updated: {formatDateTime(booking.updatedAt)}
+                </p>
+              </div>
+            </div>
+          )}
+
+          {isPending && !hasBeenUpdated && (
+            <div className="ml-12 rounded-xl border border-amber-400/25 bg-amber-500/5 p-3 backdrop-blur-md">
+              <p className="text-sm font-medium text-amber-800">
+                Your booking is awaiting review.
               </p>
             </div>
-          </div>
-        )}
-
-        {isPending && !hasBeenUpdated && (
-          <div className="ml-12 rounded-lg bg-amber-50 p-3">
-            <p className="text-sm font-medium text-amber-800">
-              Your booking is awaiting review.
-            </p>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </section>
   );

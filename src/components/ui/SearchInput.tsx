@@ -47,15 +47,19 @@ function SearchInput({
         disabled={disabled}
         aria-label={placeholder}
         className="
-          w-full rounded-xl border border-slate-300
-          bg-white py-3 pl-11 pr-11
+          w-full rounded-xl border border-white/70
+          bg-white/35 py-3 pl-11 pr-11
           text-sm text-slate-800 shadow-sm
-          outline-none transition-all duration-200
+          backdrop-blur-xl
+          outline-none transition-all duration-300
           placeholder:text-slate-400
-          focus:border-blue-500 focus:ring-2
-          focus:ring-blue-100
+          hover:bg-white/45
+          focus:border-blue-400/60
+          focus:bg-white/55
+          focus:ring-2 focus:ring-blue-400/20
           disabled:cursor-not-allowed
-          disabled:bg-slate-100
+          disabled:bg-slate-100/50
+          disabled:opacity-60
         "
       />
 
@@ -67,9 +71,13 @@ function SearchInput({
           aria-label="Clear search"
           className="
             absolute right-3 top-1/2
-            -translate-y-1/2 rounded-md
+            -translate-y-1/2 rounded-lg
+            border border-transparent
             p-1 text-slate-400
-            hover:bg-slate-100 hover:text-slate-700
+            transition-all duration-200
+            hover:border-white/60
+            hover:bg-white/60
+            hover:text-slate-700
             focus-visible:outline-none
             focus-visible:ring-2 focus-visible:ring-blue-500
           "

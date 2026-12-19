@@ -74,7 +74,7 @@ function PackageDetailsContent({
         <button
           type="button"
           onClick={() => navigate("/packages")}
-          className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 transition hover:text-blue-600"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-[#53616A] transition-colors hover:text-[#367F91]"
         >
           <ArrowLeft size={17} />
           Back to Packages
@@ -82,29 +82,32 @@ function PackageDetailsContent({
       </div>
 
       {/* Package image and heading */}
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <section className="overflow-hidden rounded-3xl border border-[#DCE2E3] bg-white shadow-sm">
         {tourPackage.image ? (
-          <img
-            src={tourPackage.image}
-            alt={tourPackage.name}
-            className="h-64 w-full object-cover sm:h-96"
-          />
+          <div className="relative">
+            <img
+              src={tourPackage.image}
+              alt={tourPackage.name}
+              className="h-64 w-full object-cover sm:h-96"
+            />
+            <div className="absolute inset-0 bg-linear-to-t from-[#14243D]/45 via-transparent to-transparent" />
+          </div>
         ) : (
-          <div className="flex h-64 items-center justify-center bg-slate-100 text-slate-400 sm:h-96">
+          <div className="flex h-64 items-center justify-center bg-[#EAF2F3] text-[#367F91] sm:h-96">
             <MapPin size={48} />
           </div>
         )}
 
         <div className="p-6 sm:p-8">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
+            <span className="rounded-full border border-[#B8D9DE] bg-[#EAF2F3] px-3 py-1 text-xs font-bold text-[#367F91]">
               {tourPackage.destination}
             </span>
 
             <span
               className={`rounded-full px-3 py-1 text-xs font-semibold ${
                 isAvailable
-                  ? "bg-green-50 text-green-700"
+                  ? "bg-emerald-50 text-emerald-700"
                   : "bg-red-50 text-red-700"
               }`}
             >
@@ -112,40 +115,46 @@ function PackageDetailsContent({
             </span>
           </div>
 
-          <h1 className="mt-4 text-3xl font-bold text-slate-900 sm:text-4xl">
+          <h1 className="mt-4 text-3xl font-bold tracking-tight text-[#14243D] sm:text-4xl">
             {tourPackage.name}
           </h1>
 
-          <p className="mt-3 text-base leading-7 text-slate-600">
+          <p className="mt-3 max-w-3xl text-base leading-8 text-[#53616A]">
             {tourPackage.shortSummary}
           </p>
 
-          <div className="mt-6 grid grid-cols-1 gap-4 border-t border-slate-100 pt-6 sm:grid-cols-3">
+          <div className="mt-7 grid grid-cols-1 gap-5 border-t border-[#DCE2E3] pt-6 sm:grid-cols-3">
             <div className="flex items-center gap-3">
-              <CalendarDays className="text-blue-600" size={21} />
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EAF2F3]">
+                <CalendarDays className="text-[#367F91]" size={21} />
+              </div>
               <div>
-                <p className="text-xs text-slate-500">Departure</p>
-                <p className="text-sm font-semibold text-slate-800">
+                <p className="text-xs text-[#7B898F]">Departure</p>
+                <p className="mt-1 text-sm font-semibold text-[#263F59]">
                   {formatDate(tourPackage.departureDate)}
                 </p>
               </div>
             </div>
 
             <div className="flex items-center gap-3">
-              <CalendarDays className="text-blue-600" size={21} />
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EAF2F3]">
+                <CalendarDays className="text-[#367F91]" size={21} />
+              </div>
               <div>
-                <p className="text-xs text-slate-500">Return</p>
-                <p className="text-sm font-semibold text-slate-800">
+                <p className="text-xs text-[#7B898F]">Return</p>
+                <p className="mt-1 text-sm font-semibold text-[#263F59]">
                   {formatDate(tourPackage.endDate)}
                 </p>
               </div>
             </div>
 
             <div className="flex items-center gap-3">
-              <Users className="text-blue-600" size={21} />
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EAF2F3]">
+                <Users className="text-[#367F91]" size={21} />
+              </div>
               <div>
-                <p className="text-xs text-slate-500">Available Seats</p>
-                <p className="text-sm font-semibold text-slate-800">
+                <p className="text-xs text-[#7B898F]">Available Seats</p>
+                <p className="mt-1 text-sm font-semibold text-[#263F59]">
                   {tourPackage.remainingSeats} / {tourPackage.capacity}
                 </p>
               </div>
@@ -156,38 +165,54 @@ function PackageDetailsContent({
 
       {/* Description and booking summary */}
       <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-3">
-        <div className="space-y-8 lg:col-span-2">
+        <div className="min-w-0 space-y-8 lg:col-span-2">
           {/* Description */}
-          <section className="rounded-2xl border border-slate-200 bg-white p-6">
-            <h2 className="text-xl font-bold text-slate-900">
+          <section className="rounded-2xl border border-[#DCE2E3] bg-white p-6 sm:p-7">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#367F91]">
+              Get to know the journey
+            </p>
+
+            <h2 className="mt-2 text-xl font-bold text-[#14243D]">
               About This Tour
             </h2>
 
-            <p className="mt-4 whitespace-pre-line text-sm leading-7 text-slate-600">
+            <p className="mt-4 whitespace-pre-line text-sm leading-8 text-[#53616A]">
               {tourPackage.description}
             </p>
           </section>
 
           {/* Itinerary */}
-          <section className="rounded-2xl border border-slate-200 bg-white p-6">
-            <h2 className="text-xl font-bold text-slate-900">
+          <section className="rounded-2xl border border-[#DCE2E3] bg-white p-6 sm:p-7">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#367F91]">
+              Your experience
+            </p>
+
+            <h2 className="mt-2 text-xl font-bold text-[#14243D]">
               Tour Itinerary
             </h2>
 
             {tourPackage.itinerary.length > 0 ? (
-              <div className="mt-6 space-y-6">
-                {tourPackage.itinerary.map((day) => (
-                  <div key={day.day} className="flex gap-4">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-50 text-sm font-bold text-blue-700">
+              <div className="mt-7 space-y-7">
+                {tourPackage.itinerary.map((day, index) => (
+                  <div key={day.day} className="relative flex gap-4">
+                    {index !== tourPackage.itinerary.length - 1 && (
+                      <div className="absolute left-5 top-11 h-[calc(100%+1.75rem)] w-px bg-[#DCE2E3]" />
+                    )}
+
+                    <div className="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#B8D9DE] bg-[#EAF2F3] text-sm font-bold text-[#367F91]">
                       {day.day}
                     </div>
 
-                    <div className="min-w-0 flex-1">
-                      <h3 className="font-semibold text-slate-900">
+                    <div className="min-w-0 flex-1 pb-1">
+                      <p className="text-xs font-semibold uppercase tracking-wider text-[#367F91]">
+                        Day {day.day}
+                      </p>
+
+                      <h3 className="mt-1 font-bold text-[#14243D]">
                         {day.title}
                       </h3>
 
-                      <p className="mt-2 whitespace-pre-line text-sm leading-6 text-slate-600">
+                      <p className="mt-2 whitespace-pre-line text-sm leading-7 text-[#53616A]">
                         {day.description}
                       </p>
                     </div>
@@ -195,7 +220,7 @@ function PackageDetailsContent({
                 ))}
               </div>
             ) : (
-              <p className="mt-4 text-sm text-slate-500">
+              <p className="mt-4 text-sm leading-7 text-[#53616A]">
                 The itinerary has not been added yet.
               </p>
             )}
@@ -203,56 +228,56 @@ function PackageDetailsContent({
 
           {/* Inclusions and exclusions */}
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-            <section className="rounded-2xl border border-slate-200 bg-white p-6">
-              <h2 className="flex items-center gap-2 font-bold text-slate-900">
-                <CheckCircle2 className="text-green-600" size={20} />
+            <section className="rounded-2xl border border-[#DCE2E3] bg-white p-6">
+              <h2 className="flex items-center gap-2 font-bold text-[#14243D]">
+                <CheckCircle2 className="text-emerald-600" size={20} />
                 What's Included
               </h2>
 
-              <ul className="mt-4 space-y-3">
+              <ul className="mt-5 space-y-3">
                 {tourPackage.inclusions.map((item, index) => (
                   <li
                     key={`${index}-${item}`}
-                    className="flex gap-2 text-sm text-slate-600"
+                    className="flex items-start gap-2.5 text-sm leading-6 text-[#53616A]"
                   >
                     <CheckCircle2
                       size={16}
-                      className="mt-0.5 shrink-0 text-green-600"
+                      className="mt-1 shrink-0 text-emerald-600"
                     />
                     {item}
                   </li>
                 ))}
 
                 {tourPackage.inclusions.length === 0 && (
-                  <li className="text-sm text-slate-500">
+                  <li className="text-sm text-[#7B898F]">
                     No inclusions listed.
                   </li>
                 )}
               </ul>
             </section>
 
-            <section className="rounded-2xl border border-slate-200 bg-white p-6">
-              <h2 className="flex items-center gap-2 font-bold text-slate-900">
+            <section className="rounded-2xl border border-[#DCE2E3] bg-white p-6">
+              <h2 className="flex items-center gap-2 font-bold text-[#14243D]">
                 <XCircle className="text-red-500" size={20} />
                 What's Excluded
               </h2>
 
-              <ul className="mt-4 space-y-3">
+              <ul className="mt-5 space-y-3">
                 {tourPackage.exclusions.map((item, index) => (
                   <li
                     key={`${index}-${item}`}
-                    className="flex gap-2 text-sm text-slate-600"
+                    className="flex items-start gap-2.5 text-sm leading-6 text-[#53616A]"
                   >
                     <XCircle
                       size={16}
-                      className="mt-0.5 shrink-0 text-red-500"
+                      className="mt-1 shrink-0 text-red-500"
                     />
                     {item}
                   </li>
                 ))}
 
                 {tourPackage.exclusions.length === 0 && (
-                  <li className="text-sm text-slate-500">
+                  <li className="text-sm text-[#7B898F]">
                     No exclusions listed.
                   </li>
                 )}
@@ -262,42 +287,46 @@ function PackageDetailsContent({
         </div>
 
         {/* Booking card */}
-        <aside className="h-fit rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:sticky lg:top-6">
-          <p className="text-sm text-slate-500">Tour Price</p>
+        <aside className="h-fit rounded-2xl border border-[#DCE2E3] bg-white p-6 shadow-sm lg:sticky lg:top-6">
+          <p className="text-sm font-medium text-[#53616A]">
+            Tour Price
+          </p>
 
-          <p className="mt-2 text-3xl font-bold text-slate-900">
+          <p className="mt-2 text-3xl font-bold tracking-tight text-[#14243D]">
             {formatPrice(tourPackage.price, tourPackage.currency)}
           </p>
 
-          <p className="mt-1 text-xs text-slate-500">Per traveller</p>
+          <p className="mt-1 text-xs text-[#7B898F]">
+            Per traveller
+          </p>
 
-          <div className="my-6 space-y-4 border-y border-slate-100 py-5">
-            <div className="flex items-center justify-between text-sm">
-              <span className="flex items-center gap-2 text-slate-500">
-                <CalendarDays size={17} />
+          <div className="my-6 space-y-4 border-y border-[#DCE2E3] py-5">
+            <div className="flex items-center justify-between gap-3 text-sm">
+              <span className="flex items-center gap-2 text-[#53616A]">
+                <CalendarDays size={17} className="text-[#367F91]" />
                 Departure
               </span>
-              <span className="font-medium text-slate-800">
+              <span className="text-right font-semibold text-[#263F59]">
                 {formatDate(tourPackage.departureDate)}
               </span>
             </div>
 
-            <div className="flex items-center justify-between text-sm">
-              <span className="flex items-center gap-2 text-slate-500">
-                <Clock size={17} />
+            <div className="flex items-center justify-between gap-3 text-sm">
+              <span className="flex items-center gap-2 text-[#53616A]">
+                <Clock size={17} className="text-[#367F91]" />
                 Return
               </span>
-              <span className="font-medium text-slate-800">
+              <span className="text-right font-semibold text-[#263F59]">
                 {formatDate(tourPackage.endDate)}
               </span>
             </div>
 
-            <div className="flex items-center justify-between text-sm">
-              <span className="flex items-center gap-2 text-slate-500">
-                <Users size={17} />
+            <div className="flex items-center justify-between gap-3 text-sm">
+              <span className="flex items-center gap-2 text-[#53616A]">
+                <Users size={17} className="text-[#367F91]" />
                 Seats left
               </span>
-              <span className="font-medium text-slate-800">
+              <span className="font-semibold text-[#263F59]">
                 {tourPackage.remainingSeats}
               </span>
             </div>
@@ -311,7 +340,7 @@ function PackageDetailsContent({
               : "Not Available"}
           </Button>
 
-          <p className="mt-3 text-center text-xs leading-5 text-slate-500">
+          <p className="mt-4 text-center text-xs leading-6 text-[#7B898F]">
             Submit your booking request. Our team will contact you to confirm
             the details.
           </p>
@@ -335,7 +364,7 @@ function PackageDetailsPage() {
     <>
       <Header activePath="/packages" />
 
-      <main className="min-h-screen bg-slate-50 px-4 py-10 sm:px-6 lg:px-8">
+      <main className="min-h-screen bg-[#FAF9F5] px-4 py-10 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
           {isLoading && (
             <div className="space-y-6">

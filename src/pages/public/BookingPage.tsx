@@ -40,7 +40,13 @@ function formatPrice(price: number, currency: string): string {
 }
 
 function formatDate(date: string): string {
-  return new Date(date).toLocaleDateString("en-PK", {
+  const parsedDate = new Date(date);
+
+  if (Number.isNaN(parsedDate.getTime())) {
+    return "Not available";
+  }
+
+  return parsedDate.toLocaleDateString("en-PK", {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -54,7 +60,6 @@ function BookingPage() {
   const [selectedDepartureId, setSelectedDepartureId] = useState("");
   const [submissionError, setSubmissionError] = useState("");
 
-  // Fetch the package through the public API.
   const {
     data: tourPackage,
     isLoading: isPackageLoading,
@@ -63,7 +68,6 @@ function BookingPage() {
     refetch: refetchPackage,
   } = usePublicPackage(packageId ?? "");
 
-  // Fetch scheduled departures for this package.
   const {
     departures,
     isLoading: isDeparturesLoading,
@@ -157,11 +161,11 @@ function BookingPage() {
       <>
         <Header activePath="/packages" />
 
-        <main className="flex min-h-[70vh] items-center justify-center bg-slate-50 px-4">
-          <div className="text-center">
-            <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-blue-600 border-t-transparent" />
+        <main className="flex min-h-[70vh] items-center justify-center bg-[#FAF9F5] px-4 py-12">
+          <div className="rounded-2xl border border-[#DCE2E3] bg-white p-10 text-center shadow-sm">
+            <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-[#E9E5DB] border-t-[#367F91]" />
 
-            <p className="mt-4 text-sm text-slate-600">
+            <p className="mt-4 text-sm font-medium text-[#53616A]">
               Loading booking information...
             </p>
           </div>
@@ -188,19 +192,21 @@ function BookingPage() {
       <>
         <Header activePath="/packages" />
 
-        <main className="flex min-h-[70vh] items-center justify-center bg-slate-50 px-4 py-12">
-          <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-            <h1 className="text-xl font-bold text-slate-900">
+        <main className="flex min-h-[70vh] items-center justify-center bg-[#FAF9F5] px-4 py-12">
+          <div className="w-full max-w-lg rounded-2xl border border-[#DCE2E3] bg-white p-8 text-center shadow-sm">
+            <h1 className="text-xl font-bold text-[#14243D]">
               Unable to Load Booking Information
             </h1>
 
-            <p className="mt-3 text-sm text-slate-600">{errorMessage}</p>
+            <p className="mt-3 text-sm leading-6 text-[#53616A]">
+              {errorMessage}
+            </p>
 
             <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
               <button
                 type="button"
                 onClick={() => void handleRetry()}
-                className="rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700"
+                className="rounded-xl bg-[#367F91] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#2C6979]"
               >
                 Try Again
               </button>
@@ -208,7 +214,7 @@ function BookingPage() {
               <button
                 type="button"
                 onClick={() => navigate("/packages")}
-                className="rounded-xl border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+                className="rounded-xl border border-[#DCE2E3] bg-[#FAF9F5] px-5 py-3 text-sm font-semibold text-[#263F59] transition hover:bg-[#E9E5DB]"
               >
                 Browse Packages
               </button>
@@ -231,140 +237,165 @@ function BookingPage() {
     <>
       <Header activePath="/packages" />
 
-      <main className="min-h-screen bg-slate-50 px-4 py-10 sm:py-14">
-        <div className="mx-auto max-w-6xl">
-          <div className="mb-8">
-            <button
-              type="button"
-              onClick={() => navigate(`/packages/${encodeURIComponent(packageId ?? "")}`)}
-              className="text-sm font-medium text-blue-600 transition hover:text-blue-800"
-            >
-              ← Back to Package Details
-            </button>
+      <main className="min-h-screen bg-[#FAF9F5] px-4 py-10 sm:py-14">
+        <div className="mx-auto max-w-6xl space-y-7">
+          {/* Page heading */}
+          <section className="relative isolate overflow-hidden rounded-2xl bg-[#14243D] p-6 text-white shadow-lg shadow-[#14243D]/10 sm:p-8">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-12 -top-16 h-48 w-48 rounded-full bg-[#367F91]/20 blur-3xl"
+            />
 
-            <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900">
-              Complete Your Booking
-            </h1>
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-20 left-1/3 h-40 w-40 rounded-full bg-[#263F59]/60 blur-3xl"
+            />
 
-            <p className="mt-2 text-slate-600">
-              Select your preferred departure date and submit your
-              information to request a reservation.
-            </p>
-          </div>
+            <div className="relative z-10">
+              <button
+                type="button"
+                onClick={() =>
+                  navigate(
+                    `/packages/${encodeURIComponent(packageId ?? "")}`,
+                  )
+                }
+                className="text-sm font-medium text-[#B8D9DE] transition hover:text-white"
+              >
+                ← Back to Package Details
+              </button>
 
-          <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[1fr_380px]">
+              <p className="mt-5 text-xs font-semibold uppercase tracking-[0.2em] text-[#78B5C0] sm:text-sm">
+                TourFlow Reservations
+              </p>
+
+              <h1 className="mt-3 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+                Complete Your Booking
+              </h1>
+
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-[#D6E0E7] sm:text-base">
+                Select your preferred departure date and submit your
+                information to request a reservation.
+              </p>
+            </div>
+          </section>
+
+          <div className="grid grid-cols-1 items-start gap-7 lg:grid-cols-[1fr_380px]">
             {/* Booking form */}
-            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-              <div className="mb-7">
-                <h2 className="text-lg font-bold text-slate-900">
-                  Select Your Departure
-                </h2>
+            <section className="rounded-2xl border border-[#DCE2E3] bg-white p-6 shadow-sm sm:p-8">
+              <div className="relative z-10">
+                <div className="mb-7">
+                  <h2 className="text-lg font-bold text-[#14243D]">
+                    Select Your Departure
+                  </h2>
 
-                <p className="mt-1 text-sm text-slate-500">
-                  Choose an available departure date for this tour.
-                </p>
-
-                <label
-                  htmlFor="departure"
-                  className="mb-2 mt-5 block text-sm font-semibold text-slate-700"
-                >
-                  Available Departure Dates
-                </label>
-
-                <select
-                  id="departure"
-                  value={selectedDepartureId}
-                  onChange={(event) => {
-                    setSelectedDepartureId(event.target.value);
-                    setSubmissionError("");
-                  }}
-                  disabled={!tourPackage.isActive || !hasAvailableDepartures}
-                  className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-100"
-                >
-                  <option value="">Select a departure date</option>
-
-                  {departures.map((departure) => (
-                    <option
-                      key={departure.id}
-                      value={departure.id}
-                      disabled={
-                        departure.status !== "scheduled" ||
-                        departure.remainingSeats <= 0
-                      }
-                    >
-                      {formatDate(departure.departureDate)}
-                      {" — "}
-                      {departure.remainingSeats} seats available
-                    </option>
-                  ))}
-                </select>
-
-                {!tourPackage.isActive && (
-                  <p className="mt-2 text-sm text-red-600">
-                    This tour package is currently inactive.
+                  <p className="mt-1 text-sm text-[#53616A]">
+                    Choose an available departure date for this tour.
                   </p>
-                )}
 
-                {tourPackage.isActive && !hasAvailableDepartures && (
-                  <p className="mt-2 text-sm text-red-600">
-                    No scheduled departures currently have available seats.
-                    Please check again later.
-                  </p>
-                )}
+                  <label
+                    htmlFor="departure"
+                    className="mb-2 mt-5 block text-sm font-semibold text-[#263F59]"
+                  >
+                    Available Departure Dates
+                  </label>
 
-                {selectedDeparture && (
-                  <div className="mt-4 rounded-xl border border-blue-100 bg-blue-50 p-4">
-                    <p className="text-sm font-semibold text-blue-900">
-                      Selected Departure
+                  <select
+                    id="departure"
+                    value={selectedDepartureId}
+                    onChange={(event) => {
+                      setSelectedDepartureId(event.target.value);
+                      setSubmissionError("");
+                    }}
+                    disabled={
+                      !tourPackage.isActive || !hasAvailableDepartures
+                    }
+                    className="w-full rounded-xl border border-[#DCE2E3] bg-[#FAF9F5] px-4 py-3 text-sm text-[#14243D] outline-none transition focus:border-[#367F91] focus:ring-2 focus:ring-[#367F91]/15 disabled:cursor-not-allowed disabled:bg-[#E9E5DB]/60"
+                  >
+                    <option value="">Select a departure date</option>
+
+                    {departures.map((departure) => (
+                      <option
+                        key={departure.id}
+                        value={departure.id}
+                        disabled={
+                          departure.status !== "scheduled" ||
+                          departure.remainingSeats <= 0
+                        }
+                      >
+                        {formatDate(departure.departureDate)}
+                        {" — "}
+                        {departure.remainingSeats} seats available
+                      </option>
+                    ))}
+                  </select>
+
+                  {!tourPackage.isActive && (
+                    <p className="mt-2 text-sm text-red-600">
+                      This tour package is currently inactive.
                     </p>
+                  )}
 
-                    <div className="mt-3 flex justify-between gap-4 text-sm">
-                      <span className="text-blue-700">Departure</span>
-                      <span className="font-semibold text-blue-950">
-                        {formatDate(selectedDeparture.departureDate)}
-                      </span>
-                    </div>
+                  {tourPackage.isActive && !hasAvailableDepartures && (
+                    <p className="mt-2 text-sm text-red-600">
+                      No scheduled departures currently have available seats.
+                      Please check again later.
+                    </p>
+                  )}
 
-                    <div className="mt-2 flex justify-between gap-4 text-sm">
-                      <span className="text-blue-700">Return / End Date</span>
-                      <span className="font-semibold text-blue-950">
-                        {formatDate(selectedDeparture.endDate)}
-                      </span>
-                    </div>
+                  {selectedDeparture && (
+                    <div className="mt-4 rounded-xl border border-[#B8D9DE] bg-[#EAF2F3] p-4">
+                      <p className="text-sm font-semibold text-[#14243D]">
+                        Selected Departure
+                      </p>
 
-                    <div className="mt-2 flex justify-between gap-4 text-sm">
-                      <span className="text-blue-700">Available Seats</span>
-                      <span className="font-semibold text-blue-950">
-                        {selectedDeparture.remainingSeats}
-                      </span>
+                      <div className="mt-3 flex justify-between gap-4 text-sm">
+                        <span className="text-[#53616A]">Departure</span>
+                        <span className="text-right font-semibold text-[#14243D]">
+                          {formatDate(selectedDeparture.departureDate)}
+                        </span>
+                      </div>
+
+                      <div className="mt-2 flex justify-between gap-4 text-sm">
+                        <span className="text-[#53616A]">Return / End Date</span>
+                        <span className="text-right font-semibold text-[#14243D]">
+                          {formatDate(selectedDeparture.endDate)}
+                        </span>
+                      </div>
+
+                      <div className="mt-2 flex justify-between gap-4 text-sm">
+                        <span className="text-[#53616A]">Available Seats</span>
+                        <span className="font-semibold text-[#14243D]">
+                          {selectedDeparture.remainingSeats}
+                        </span>
+                      </div>
                     </div>
+                  )}
+                </div>
+
+                <div className="border-t border-[#DCE2E3] pt-7">
+                  <h2 className="mb-5 text-lg font-bold text-[#14243D]">
+                    Your Information
+                  </h2>
+
+                  <BookingForm
+                    onSubmit={handleSubmit}
+                    submitting={isCreating}
+                  />
+                </div>
+
+                {submissionError && (
+                  <div
+                    role="alert"
+                    className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm leading-6 text-red-700"
+                  >
+                    {submissionError}
                   </div>
                 )}
               </div>
-
-              <div className="border-t border-slate-100 pt-7">
-                <h2 className="mb-5 text-lg font-bold text-slate-900">
-                  Your Information
-                </h2>
-
-                <BookingForm
-                  onSubmit={handleSubmit}
-                  submitting={isCreating}
-                />
-              </div>
-
-              {submissionError && (
-                <div
-                  role="alert"
-                  className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-                >
-                  {submissionError}
-                </div>
-              )}
             </section>
 
             {/* Package summary */}
-            <aside className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <aside className="overflow-hidden rounded-2xl border border-[#DCE2E3] bg-white shadow-sm">
               {tourPackage.image ? (
                 <img
                   src={tourPackage.image}
@@ -372,30 +403,30 @@ function BookingPage() {
                   className="h-52 w-full object-cover"
                 />
               ) : (
-                <div className="flex h-52 items-center justify-center bg-slate-100 text-slate-400">
+                <div className="flex h-52 items-center justify-center bg-[#E9E5DB]/60 text-sm text-[#53616A]">
                   No package image available
                 </div>
               )}
 
               <div className="space-y-4 p-6">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-blue-600">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#367F91]">
                     Selected Tour Package
                   </p>
 
-                  <h2 className="mt-2 text-xl font-bold text-slate-900">
+                  <h2 className="mt-2 text-xl font-bold text-[#14243D]">
                     {tourPackage.name}
                   </h2>
 
-                  <p className="mt-1 text-sm text-slate-500">
+                  <p className="mt-1 text-sm text-[#53616A]">
                     {tourPackage.destination}
                   </p>
                 </div>
 
-                <div className="space-y-3 border-t border-slate-100 pt-4">
+                <div className="space-y-3 border-t border-[#DCE2E3] pt-4">
                   <div className="flex justify-between gap-4 text-sm">
-                    <span className="text-slate-500">Departure Date</span>
-                    <span className="text-right font-medium text-slate-900">
+                    <span className="text-[#53616A]">Departure Date</span>
+                    <span className="text-right font-medium text-[#14243D]">
                       {selectedDeparture
                         ? formatDate(selectedDeparture.departureDate)
                         : "Not selected"}
@@ -403,15 +434,15 @@ function BookingPage() {
                   </div>
 
                   <div className="flex justify-between gap-4 text-sm">
-                    <span className="text-slate-500">Price Per Person</span>
-                    <span className="font-semibold text-slate-900">
+                    <span className="text-[#53616A]">Price Per Person</span>
+                    <span className="font-semibold text-[#14243D]">
                       {formatPrice(tourPackage.price, tourPackage.currency)}
                     </span>
                   </div>
 
                   <div className="flex justify-between gap-4 text-sm">
-                    <span className="text-slate-500">Available Seats</span>
-                    <span className="font-medium text-slate-900">
+                    <span className="text-[#53616A]">Available Seats</span>
+                    <span className="text-right font-medium text-[#14243D]">
                       {selectedDeparture
                         ? selectedDeparture.remainingSeats
                         : "Select a departure"}
@@ -420,10 +451,10 @@ function BookingPage() {
                 </div>
 
                 <div
-                  className={`rounded-xl p-4 text-sm ${
+                  className={`rounded-xl border p-4 text-sm leading-6 ${
                     isAvailable
-                      ? "bg-green-50 text-green-700"
-                      : "bg-red-50 text-red-700"
+                      ? "border-[#B8D9DE] bg-[#EAF2F3] text-[#245E6C]"
+                      : "border-[#E8C7C2] bg-[#FCF1EF] text-[#A04438]"
                   }`}
                 >
                   {isAvailable
@@ -431,12 +462,12 @@ function BookingPage() {
                     : "Select an available departure to continue with your booking."}
                 </div>
 
-                <div className="border-t border-slate-100 pt-4">
-                  <p className="text-sm font-semibold text-slate-900">
+                <div className="border-t border-[#DCE2E3] pt-4">
+                  <p className="text-sm font-semibold text-[#14243D]">
                     Booking Policy
                   </p>
 
-                  <p className="mt-2 text-xs leading-5 text-slate-500">
+                  <p className="mt-2 text-xs leading-5 text-[#53616A]">
                     Submitting this form creates a booking request, not a
                     confirmed reservation. No online payment is collected at
                     this stage. Our booking team will contact you after

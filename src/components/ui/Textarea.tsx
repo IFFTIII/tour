@@ -33,7 +33,7 @@ function Textarea({
   const errorId = `${textareaId}-error`;
 
   return (
-    <div className={`w-full ${className}`}>
+    <div className={`w-full min-w-0 ${className}`}>
       <label
         htmlFor={textareaId}
         className="mb-2 block text-sm font-medium text-slate-700"
@@ -60,19 +60,21 @@ function Textarea({
         aria-invalid={Boolean(error)}
         aria-describedby={error ? errorId : undefined}
         className={`
-          w-full resize-y rounded-xl border
-          bg-white px-4 py-3
+          block w-full min-w-0 resize-y rounded-xl border
+          px-4 py-3
           text-sm leading-6 text-slate-800
           shadow-sm outline-none
-          transition-all duration-200
+          backdrop-blur-xl
+          transition-all duration-300
           placeholder:text-slate-400
           disabled:cursor-not-allowed
-          disabled:bg-slate-100
+          disabled:border-slate-200
+          disabled:bg-slate-100/70
           disabled:text-slate-400
           ${
             error
-              ? "border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-100"
-              : "border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              ? "border-red-400/70 bg-red-50/50 focus:border-red-500 focus:ring-2 focus:ring-red-100/70"
+              : "border-white/70 bg-white/35 hover:bg-white/45 focus:border-blue-400/70 focus:bg-white/55 focus:ring-2 focus:ring-blue-100/70"
           }
         `}
       />
@@ -92,7 +94,7 @@ function Textarea({
 
         {maxLength !== undefined && (
           <p
-            className="ml-auto shrink-0 text-xs text-slate-400"
+            className="ml-auto shrink-0 text-xs text-slate-500"
             aria-live="polite"
           >
             {value.length}/{maxLength}

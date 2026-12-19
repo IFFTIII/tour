@@ -1,3 +1,4 @@
+
 import { useState, type FormEvent } from "react";
 import type { LoginCredentials } from "../types/auth.types";
 import TextInput from "../../../components/ui/TextInput";
@@ -33,29 +34,41 @@ function LoginForm({ onSubmit, loading = false }: LoginFormProps) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
+    <form
+      onSubmit={handleSubmit}
+      className="relative space-y-5"
+    >
       <FormError message={error} />
 
-      <TextInput
-        label="Email Address"
-        type="email"
-        value={email}
-        onChange={setEmail}
-        placeholder="Enter your email"
-        required
-      />
+      <div className="space-y-4">
+        <TextInput
+          label="Email Address"
+          type="email"
+          value={email}
+          onChange={setEmail}
+          placeholder="Enter your email"
+          required
+        />
 
-      <PasswordInput
-        label="Password"
-        value={password}
-        onChange={setPassword}
-        placeholder="Enter your password"
-        required
-      />
+        <PasswordInput
+          label="Password"
+          value={password}
+          onChange={setPassword}
+          placeholder="Enter your password"
+          required
+        />
+      </div>
 
-      <Button type="submit" block loading={loading} disabled={loading}>
-        Sign In
-      </Button>
+      <div className="pt-1">
+        <Button
+          type="submit"
+          block
+          loading={loading}
+          disabled={loading}
+        >
+          Sign In
+        </Button>
+      </div>
     </form>
   );
 }

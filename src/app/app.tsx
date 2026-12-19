@@ -4,12 +4,19 @@ import { Navigate, Route, Routes } from "react-router-dom";
 // Scroll management
 import ScrollManager from "../components/layout/ScrollManager";
 
+// Reusable loading screen
+import LoadingScreen from "../components/feedback/LoadingScreen";
+
 // Public pages
 import HomePage from "../pages/public/HomePage";
 import PackagesPage from "../pages/public/PackagesPage";
 import PackageDetailsPage from "../pages/public/PackageDetailsPage";
 import BookingPage from "../pages/public/BookingPage";
 import BookingSuccessPage from "../pages/public/BookingSuccessPage";
+import DestinationsPage from "../pages/public/DestinationsPage";
+import DestinationDetailsPage from "../pages/public/DestinationDetailsPage";
+import AboutPage from "../pages/public/AboutPage";
+import ContactPage from "../pages/public/ContactPage";
 
 // Customer pages
 import MyBookingsPage from "../pages/customer/MyBookingsPage";
@@ -56,15 +63,10 @@ function ProtectedRoute({
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
-        <div className="text-center">
-          <div className="mx-auto mb-3 h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-blue-600" />
-
-          <p className="text-sm font-medium text-slate-500">
-            Checking authentication...
-          </p>
-        </div>
-      </div>
+      <LoadingScreen
+        title="Checking your account"
+        description="Please wait while we securely verify your account."
+      />
     );
   }
 
@@ -106,6 +108,21 @@ function App() {
           path="/packages/:packageId"
           element={<PackageDetailsPage />}
         />
+
+        {/* Destinations */}
+        <Route
+          path="/destinations"
+          element={<DestinationsPage />}
+        />
+
+        <Route
+          path="/destinations/:slug"
+          element={<DestinationDetailsPage />}
+        />
+
+        {/* About and Contact */}
+        <Route path="/about" element={<AboutPage />} />
+        <Route path="/contact" element={<ContactPage />} />
 
         {/* Customer booking routes */}
         <Route

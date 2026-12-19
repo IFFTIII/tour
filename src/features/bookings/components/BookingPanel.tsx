@@ -63,40 +63,56 @@ function BookingPanel({
   };
 
   return (
-    <section className="grid grid-cols-1 items-start gap-6 lg:grid-cols-5">
+    <section className="grid min-w-0 grid-cols-1 items-start gap-6 lg:grid-cols-5">
       {/* Booking Form */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 lg:col-span-3">
-        <BookingForm
-          onSubmit={handleBookingSubmit}
-          onValuesChange={(values) => setTravellers(values.travellers)}
-          submitting={submitting}
+      <div className="relative min-w-0 overflow-hidden rounded-2xl border border-white/70 bg-white/45 p-5 shadow-lg shadow-slate-900/5 backdrop-blur-2xl transition-all duration-300 hover:bg-white/55 hover:shadow-xl hover:shadow-slate-900/10 sm:p-6 lg:col-span-3">
+        <div
+          className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-blue-400/10 blur-3xl"
+          aria-hidden="true"
         />
+
+        <div className="relative z-10">
+          <BookingForm
+            onSubmit={handleBookingSubmit}
+            onValuesChange={(values) => setTravellers(values.travellers)}
+            submitting={submitting}
+          />
+        </div>
       </div>
 
       {/* Booking Summary */}
-      <div className="space-y-4 lg:sticky lg:top-6 lg:col-span-2">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
-          <h2 className="text-lg font-bold text-slate-900">
-            Your Tour
-          </h2>
+      <div className="min-w-0 space-y-4 lg:sticky lg:top-6 lg:col-span-2">
+        <div className="relative overflow-hidden rounded-2xl border border-white/70 bg-white/45 p-5 shadow-lg shadow-slate-900/5 backdrop-blur-2xl transition-all duration-300 hover:bg-white/55 hover:shadow-xl hover:shadow-slate-900/10">
+          <div
+            className="pointer-events-none absolute -right-12 -top-12 h-32 w-32 rounded-full bg-indigo-400/10 blur-3xl"
+            aria-hidden="true"
+          />
 
-          <p className="mt-3 text-sm font-semibold text-slate-800">
-            {packageTitle}
-          </p>
-
-          <div className="mt-3 space-y-2 text-sm text-slate-500">
-            <div className="flex justify-between gap-3">
-              <span>Departure</span>
-              <span className="text-right font-medium text-slate-800">
-                {departureDate}
-              </span>
+          <div className="relative z-10">
+            <div className="border-b border-white/60 pb-4">
+              <h2 className="text-lg font-bold text-slate-900">
+                Your Tour
+              </h2>
             </div>
 
-            <div className="flex justify-between gap-3">
-              <span>Travellers</span>
-              <span className="font-medium text-slate-800">
-                {travellers}
-              </span>
+            <p className="mt-4 wrap-break-words text-sm font-semibold text-slate-800">
+              {packageTitle}
+            </p>
+
+            <div className="mt-4 space-y-3 text-sm text-slate-500">
+              <div className="flex justify-between gap-3">
+                <span>Departure</span>
+                <span className="text-right font-medium text-slate-800">
+                  {departureDate}
+                </span>
+              </div>
+
+              <div className="flex justify-between gap-3">
+                <span>Travellers</span>
+                <span className="font-medium text-slate-800">
+                  {travellers}
+                </span>
+              </div>
             </div>
           </div>
         </div>

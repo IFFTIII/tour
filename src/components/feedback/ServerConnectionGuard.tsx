@@ -1,0 +1,124 @@
+
+import {
+  useCallback,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
+
+import { RefreshCw, WifiOff } from "lucide-react";
+
+import apiClient from "../../services/apiClient";
+import LoadingScreen from "./LoadingScreen";
+
+interface ServerConnectionGuardProps {
+  children: ReactNode;
+}
+
+type ConnectionStatus = "checking" | "connected" | "offline";
+
+function ServerConnectionGuard({
+  children,
+}: ServerConnectionGuardProps) {
+  const [status, setStatus] = useState<ConnectionStatus>("checking");
+  const [retryKey, setRetryKey] = useState(0);
+
+  const retryConnection = useCallback(() => {
+    setStatus("checking");
+    setRetryKey((current) => current + 1);
+  }, []);
+
+  useEffect(() => {
+    let isActive = true;
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
+
+    const checkConnection = async () => {
+      let isConnected = false;
+
+      try {
+        await apiClient.get("/health");
+
+        isConnected = true;
+
+        if (isActive) {
+          setStatus("connected");
+        }
+      } catch {
+        if (isActive) {
+          setStatus("offline");
+        }
+      }
+
+      if (isActive) {
+        timeoutId = setTimeout(
+          checkConnection,
+          isConnected ? 20000 : 5000
+        );
+      }
+    };
+
+    void checkConnection();
+
+    return () => {
+      isActive = false;
+
+      if (timeoutId) {
+        clearTimeout(timeoutId);
+      }
+    };
+  }, [retryKey]);
+
+  if (status === "checking") {
+    return (
+      <LoadingScreen
+        title="Connecting to TourFlow"
+        description="We're establishing a secure connection to our server. Please wait a moment."
+      />
+    );
+  }
+
+  if (status === "offline") {
+    return (
+      <main
+        className="flex min-h-screen items-center justify-center bg-[#FAF9F5] px-5 py-12"
+        role="alert"
+      >
+        <div className="w-full max-w-lg rounded-3xl border border-[#DCE2E3] bg-white p-8 text-center shadow-[0_20px_60px_rgba(20,36,61,0.08)] sm:p-12">
+          <div className="mx-auto mb-7 flex h-20 w-20 items-center justify-center rounded-2xl bg-[#E9E5DB] text-[#367F91]">
+            <WifiOff size={36} strokeWidth={1.7} />
+          </div>
+
+          <p className="mb-3 text-xs font-bold uppercase tracking-[0.25em] text-[#367F91]">
+            TourFlow
+          </p>
+
+          <h1 className="text-2xl font-bold tracking-tight text-[#14243D] sm:text-3xl">
+            Server temporarily unavailable
+          </h1>
+
+          <p className="mx-auto mt-4 max-w-sm text-sm leading-7 text-[#53616A]">
+            We can't connect to the TourFlow server right now.
+            Please check your connection or try again in a moment.
+          </p>
+
+          <button
+            type="button"
+            onClick={retryConnection}
+            className="mt-8 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#367F91] px-7 py-3 text-sm font-semibold text-white transition-colors duration-200 hover:bg-[#263F59] focus:outline-none focus:ring-4 focus:ring-[#78B5C0]/40"
+          >
+            <RefreshCw size={17} />
+            Try again
+          </button>
+
+          <p className="mt-6 text-xs text-[#53616A]">
+            TourFlow will automatically retry the connection.
+          </p>
+        </div>
+      </main>
+    );
+  }
+
+  return <>{children}</>;
+}
+
+export default ServerConnectionGuard;

@@ -1,4 +1,3 @@
-
 import type { Booking } from "../../bookings/types/booking.types";
 import BookingStatusBadge from "../../bookings/components/BookingStatusBadge";
 import Button from "../../../components/ui/Button";
@@ -39,13 +38,35 @@ function RecentBookings({
     }).format(amount);
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-5">
+    <section
+      className="
+        relative isolate overflow-hidden rounded-2xl
+        border border-white/75 bg-white/55
+        shadow-lg shadow-[#14243D]/[0.06]
+        backdrop-blur-2xl
+        transition-all duration-300
+        hover:bg-white/65
+        hover:shadow-xl hover:shadow-[#14243D]/10
+      "
+    >
+      {/* Glass highlight */}
+      <div
+        aria-hidden="true"
+        className="
+          pointer-events-none absolute -right-16 -top-16
+          h-48 w-48 rounded-full
+          bg-[#78B5C0]/15 blur-3xl
+        "
+      />
+
+      {/* Section Header */}
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 border-b border-[#263F59]/10 bg-white/20 p-5 backdrop-blur-xl">
         <div>
-          <h2 className="text-base font-semibold text-slate-900">
+          <h2 className="text-base font-bold tracking-tight text-[#14243D]">
             Recent Bookings
           </h2>
-          <p className="mt-1 text-sm text-slate-500">
+
+          <p className="mt-1 text-sm text-[#53616A]">
             Latest customer booking requests
           </p>
         </div>
@@ -57,31 +78,55 @@ function RecentBookings({
         )}
       </div>
 
+      {/* Loading State */}
       {loading ? (
-        <div className="space-y-4 p-5">
+        <div className="relative z-10 space-y-4 p-5">
           {Array.from({ length: 5 }).map((_, index) => (
-            <div key={index} className="flex animate-pulse gap-4">
-              <div className="h-10 w-10 rounded-full bg-slate-200" />
+            <div
+              key={index}
+              className="flex animate-pulse gap-4"
+            >
+              <div className="h-10 w-10 shrink-0 rounded-full border border-white/70 bg-[#367F91]/10 backdrop-blur-md" />
+
               <div className="flex-1 space-y-2">
-                <div className="h-3 w-1/3 rounded bg-slate-200" />
-                <div className="h-3 w-2/3 rounded bg-slate-100" />
+                <div className="h-3 w-1/3 rounded bg-[#263F59]/10" />
+                <div className="h-3 w-2/3 rounded bg-[#263F59]/[0.06]" />
               </div>
             </div>
           ))}
         </div>
       ) : recentBookings.length === 0 ? (
-        <div className="p-10 text-center">
-          <p className="font-medium text-slate-700">
+        /* Empty State */
+        <div className="relative z-10 p-10 text-center">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-[#367F91]/15 bg-[#367F91]/10 text-[#367F91]">
+            <svg
+              viewBox="0 0 24 24"
+              className="h-6 w-6"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M8 6h13M8 12h13M8 18h13" />
+              <path d="M3 6h.01M3 12h.01M3 18h.01" />
+            </svg>
+          </div>
+
+          <p className="mt-3 font-semibold text-[#263F59]">
             No bookings yet
           </p>
-          <p className="mt-1 text-sm text-slate-500">
+
+          <p className="mt-1 text-sm text-[#53616A]">
             New booking requests will appear here.
           </p>
         </div>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-175 text-left">
-            <thead className="bg-slate-50">
+        /* Bookings Table */
+        <div className="relative z-10 overflow-x-auto">
+          <table className="w-full min-w-[760px] text-left">
+            <thead className="bg-[#DCE2E3]/35">
               <tr>
                 {[
                   "Booking Reference",
@@ -93,7 +138,11 @@ function RecentBookings({
                 ].map((heading) => (
                   <th
                     key={heading}
-                    className="px-5 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500"
+                    className="
+                      whitespace-nowrap px-5 py-3.5
+                      text-xs font-bold uppercase tracking-wide
+                      text-[#53616A]
+                    "
                   >
                     {heading}
                   </th>
@@ -101,48 +150,59 @@ function RecentBookings({
               </tr>
             </thead>
 
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-[#263F59]/[0.08]">
               {recentBookings.map((booking) => (
                 <tr
                   key={booking.id}
-                  className="transition hover:bg-slate-50"
+                  className="
+                    transition-colors duration-200
+                    hover:bg-white/55
+                  "
                 >
-                  <td className="px-5 py-4">
+                  <td className="whitespace-nowrap px-5 py-4">
                     <button
                       type="button"
                       onClick={() => onViewBooking?.(booking.id)}
                       disabled={!onViewBooking}
-                      className="text-sm font-semibold text-blue-600 hover:text-blue-800 disabled:cursor-default"
+                      className="
+                        text-sm font-bold text-[#367F91]
+                        transition-colors
+                        hover:text-[#263F59]
+                        focus-visible:outline-none
+                        focus-visible:underline
+                        disabled:cursor-default
+                      "
                     >
                       {booking.reference}
                     </button>
                   </td>
 
                   <td className="px-5 py-4">
-                    <p className="text-sm font-medium text-slate-800">
+                    <p className="whitespace-nowrap text-sm font-semibold text-[#263F59]">
                       {booking.fullName}
                     </p>
-                    <p className="text-xs text-slate-500">
+
+                    <p className="mt-0.5 whitespace-nowrap text-xs text-[#53616A]">
                       {booking.email}
                     </p>
                   </td>
 
-                  <td className="px-5 py-4 text-sm text-slate-700">
+                  <td className="whitespace-nowrap px-5 py-4 text-sm font-medium text-[#263F59]">
                     {booking.packageTitle}
                   </td>
 
-                  <td className="px-5 py-4 text-sm text-slate-600">
+                  <td className="whitespace-nowrap px-5 py-4 text-sm text-[#53616A]">
                     {formatDate(booking.createdAt)}
                   </td>
 
-                  <td className="px-5 py-4 text-sm font-medium text-slate-800">
+                  <td className="whitespace-nowrap px-5 py-4 text-sm font-bold tabular-nums text-[#263F59]">
                     {formatCurrency(
                       booking.totalPrice,
                       booking.currency
                     )}
                   </td>
 
-                  <td className="px-5 py-4">
+                  <td className="whitespace-nowrap px-5 py-4">
                     <BookingStatusBadge status={booking.status} />
                   </td>
                 </tr>

@@ -6,10 +6,14 @@ interface BookingStatusBadgeProps {
 }
 
 const statusStyles: Record<BookingStatus, string> = {
-  pending: "bg-amber-100 text-amber-700",
-  approved: "bg-green-100 text-green-700",
-  rejected: "bg-red-100 text-red-700",
-  cancelled: "bg-slate-100 text-slate-700",
+  pending:
+    "border-amber-400/25 bg-amber-500/10 text-amber-700",
+  approved:
+    "border-green-400/25 bg-green-500/10 text-green-700",
+  rejected:
+    "border-red-400/25 bg-red-500/10 text-red-700",
+  cancelled:
+    "border-slate-400/25 bg-slate-500/10 text-slate-600",
 };
 
 function BookingStatusBadge({ status }: BookingStatusBadgeProps) {
@@ -18,8 +22,12 @@ function BookingStatusBadge({ status }: BookingStatusBadgeProps) {
 
   return (
     <span
-      className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ${statusStyles[status]}`}
+      className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold shadow-sm backdrop-blur-md ${statusStyles[status]}`}
     >
+      <span
+        aria-hidden="true"
+        className="mr-2 h-1.5 w-1.5 rounded-full bg-current"
+      />
       {label}
     </span>
   );

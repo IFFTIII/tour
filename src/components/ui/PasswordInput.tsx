@@ -31,7 +31,7 @@ function PasswordInput({
   const errorId = `${inputId}-error`;
 
   return (
-    <div className="w-full">
+    <div className="w-full min-w-0">
       {/* Label */}
       <label
         htmlFor={inputId}
@@ -49,8 +49,8 @@ function PasswordInput({
         )}
       </label>
 
-      {/* Password field */}
-      <div className="relative">
+      {/* Password Field */}
+      <div className="relative w-full min-w-0">
         <input
           id={inputId}
           name={name}
@@ -64,25 +64,25 @@ function PasswordInput({
           aria-invalid={Boolean(error)}
           aria-describedby={error ? errorId : undefined}
           className={`
-            w-full rounded-xl border
-            bg-white px-4 py-3 pr-12
+            block w-full min-w-0 rounded-xl border
+            bg-white/35 px-4 py-3 pr-12
             text-sm text-slate-800
-            shadow-sm outline-none
-            transition-all duration-200
+            shadow-sm backdrop-blur-xl
+            outline-none transition-all duration-300
             placeholder:text-slate-400
-            focus:ring-2 focus:ring-offset-1
             disabled:cursor-not-allowed
-            disabled:bg-slate-100
+            disabled:bg-slate-100/50
             disabled:text-slate-400
+            disabled:opacity-60
             ${
               error
-                ? "border-red-400 focus:border-red-500 focus:ring-red-200"
-                : "border-slate-300 focus:border-blue-500 focus:ring-blue-100"
+                ? "border-red-400/70 bg-red-50/40 focus:border-red-500 focus:ring-2 focus:ring-red-400/20"
+                : "border-white/70 hover:bg-white/45 focus:border-blue-400/60 focus:bg-white/55 focus:ring-2 focus:ring-blue-400/20"
             }
           `}
         />
 
-        {/* Show / Hide button */}
+        {/* Show / Hide Button */}
         <button
           type="button"
           onClick={() => setShowPassword((previous) => !previous)}
@@ -92,11 +92,15 @@ function PasswordInput({
           }
           aria-pressed={showPassword}
           className="
-            absolute right-3 top-1/2
+            absolute right-2.5 top-1/2
+            inline-flex h-8 w-8
             -translate-y-1/2
-            rounded-md p-1
+            items-center justify-center
+            rounded-lg border border-transparent
             text-slate-500
-            transition-colors
+            transition-all duration-200
+            hover:border-white/60
+            hover:bg-white/60
             hover:text-slate-800
             focus-visible:outline-none
             focus-visible:ring-2
@@ -106,7 +110,7 @@ function PasswordInput({
           "
         >
           {showPassword ? (
-            // Eye-off icon
+            /* Eye-off Icon */
             <svg
               viewBox="0 0 24 24"
               className="h-5 w-5"
@@ -123,7 +127,7 @@ function PasswordInput({
               <path d="M6.2 6.2C4.3 7.4 3.3 9.3 3 12c.7 2.5 4 7 9 7 1 0 2-.2 2.9-.5" />
             </svg>
           ) : (
-            // Eye icon
+            /* Eye Icon */
             <svg
               viewBox="0 0 24 24"
               className="h-5 w-5"
@@ -141,7 +145,7 @@ function PasswordInput({
         </button>
       </div>
 
-      {/* Validation error */}
+      {/* Validation Error */}
       {error && (
         <p
           id={errorId}

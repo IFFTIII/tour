@@ -30,21 +30,24 @@ function PackageGrid({
         {Array.from({ length: 6 }).map((_, index) => (
           <div
             key={`package-skeleton-${index}`}
-            className="overflow-hidden rounded-2xl border border-slate-200 bg-white"
+            className="relative overflow-hidden rounded-2xl border border-white/70 bg-white/45 shadow-lg shadow-slate-900/5 backdrop-blur-2xl"
           >
+            <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-blue-400/10 blur-3xl" />
+
             <Skeleton
               variant="rectangular"
-              className="aspect-16/10 w-full"
+              className="aspect-video w-full"
             />
 
-            <div className="space-y-4 p-5">
+            <div className="relative space-y-4 border-t border-white/50 p-5">
               <Skeleton variant="text" className="h-3 w-1/3" />
               <Skeleton variant="text" className="h-6 w-3/4" />
               <Skeleton variant="text" className="h-4 w-full" />
               <Skeleton variant="text" className="h-4 w-1/2" />
+
               <Skeleton
                 variant="rectangular"
-                className="h-10 w-full"
+                className="h-10 w-full rounded-xl"
               />
             </div>
           </div>

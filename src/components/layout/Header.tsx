@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { ArrowRight, Menu, X } from "lucide-react";
 
 import { useAuthContext } from "../../context/AuthContext";
 
@@ -17,37 +18,27 @@ interface HeaderProps {
 const navigationLinks = [
   { label: "Home", path: "/" },
   { label: "Packages", path: "/packages" },
-  { label: "Destinations", path: "/#destinations" },
-  { label: "About", path: "/#about" },
-  { label: "Contact", path: "/#contact" },
+  { label: "Destinations", path: "/destinations" },
+  { label: "About", path: "/about" },
+  { label: "Contact", path: "/contact" },
 ];
 
-function Header({
-  activePath,
-  onLogin,
-}: HeaderProps) {
+function Header({ activePath, onLogin }: HeaderProps) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const navigate = useNavigate();
-
   const { user } = useAuthContext();
 
   const isCustomer = user?.role === "customer";
   const isAdminOrStaff =
     user?.role === "admin" || user?.role === "staff";
 
-  const accountPath = isCustomer
-    ? "/my-bookings"
-    : "/admin";
+  const accountPath = isCustomer ? "/my-bookings" : "/admin";
 
   const accountLabel = isCustomer
     ? "My Bookings"
     : "Admin Dashboard";
 
   const isActive = (path: string) => {
-    if (path.includes("#")) {
-      return false;
-    }
-
     if (path === "/") {
       return activePath === "/";
     }
@@ -86,34 +77,38 @@ function Header({
       <Link
         to={accountPath}
         onClick={mobile ? closeMobileMenu : undefined}
-        aria-current={
-          isActive(accountPath) ? "page" : undefined
-        }
-        className={
-          mobile
-            ? "block rounded-xl bg-blue-600 px-4 py-3 text-center text-sm font-semibold text-white hover:bg-blue-700"
-            : "rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
-        }
+        aria-current={isActive(accountPath) ? "page" : undefined}
+        className={`
+          inline-flex min-w-0 items-center justify-center gap-2
+          rounded-xl border border-[#78B5C0]/40
+          bg-linear-to-r from-[#263F59]/95 to-[#367F91]/95
+          px-4 py-2.5 text-sm font-semibold text-white
+          shadow-lg shadow-[#14243D]/15
+          backdrop-blur-2xl transition duration-300
+          hover:-translate-y-0.5 hover:brightness-110
+          hover:shadow-xl
+          ${mobile ? "w-full py-3" : ""}
+        `}
       >
         {accountLabel}
+        <ArrowRight className="size-4 shrink-0" />
       </Link>
     );
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-slate-200 bg-white/90 shadow-sm backdrop-blur-xl">
-      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        {/* Logo / Brand */}
+    <header className="sticky top-0 z-40 w-full border-b border-white/65 bg-white/65 shadow-lg shadow-[#14243D]/5 backdrop-blur-2xl Warning: The class `supports-[backdrop-filter]:bg-white/55` can be written as `supports-backdrop-filter:bg-white/55`">
+      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         <Link
           to="/"
           onClick={closeMobileMenu}
-          className="flex shrink-0 items-center gap-2.5"
+          className="group flex min-w-0 shrink-0 items-center gap-3"
           aria-label="TourFlow home"
         >
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm">
+          <div className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-white/35 bg-linear-to-br from-[#367F91] to-[#263F59] text-white shadow-lg shadow-[#367F91]/20 transition duration-300 group-hover:-translate-y-0.5">
             <svg
               viewBox="0 0 24 24"
-              className="h-6 w-6"
+              className="size-6"
               fill="none"
               stroke="currentColor"
               strokeWidth="1.8"
@@ -127,45 +122,48 @@ function Header({
             </svg>
           </div>
 
-          <div className="leading-tight">
-            <span className="block text-xl font-bold tracking-tight text-blue-950">
+          <div className="min-w-0 leading-tight">
+            <span className="block truncate text-xl font-bold tracking-tight text-[#14243D]">
               TourFlow
             </span>
-
-            <span className="text-[10px] font-medium uppercase tracking-[0.18em] text-slate-500">
+            <span className="mt-1 block text-[9px] font-semibold uppercase tracking-[0.2em] text-[#367F91]">
               Explore Beyond
             </span>
           </div>
         </Link>
 
-        {/* Desktop Navigation */}
         <nav
           aria-label="Main navigation"
           className="hidden items-center gap-1 lg:flex"
         >
-          {navigationLinks.map((link) => (
-            <Link
-              key={link.path}
-              to={link.path}
-              aria-current={
-                isActive(link.path) ? "page" : undefined
-              }
-              className={`
-                rounded-lg px-3 py-2 text-sm font-medium
-                transition-colors duration-200
-                ${
-                  isActive(link.path)
-                    ? "bg-blue-50 text-blue-700"
-                    : "text-slate-600 hover:bg-slate-100 hover:text-blue-700"
-                }
-              `}
-            >
-              {link.label}
-            </Link>
-          ))}
+          {navigationLinks.map((link) => {
+            const active = isActive(link.path);
+
+            return (
+              <Link
+                key={link.path}
+                to={link.path}
+                aria-current={active ? "page" : undefined}
+                className={`
+                  relative rounded-xl border px-3.5 py-2.5
+                  text-sm font-semibold transition-all duration-300
+                  ${
+                    active
+                      ? "border-[#367F91]/30 bg-[#367F91]/15 text-[#14243D] shadow-sm backdrop-blur-xl"
+                      : "border-transparent text-[#53616A] hover:border-white/80 hover:bg-white/65 hover:text-[#367F91]"
+                  }
+                `}
+              >
+                {link.label}
+
+                {active && (
+                  <span className="absolute bottom-0 left-1/2 h-0.5 w-6 -translate-x-1/2 rounded-full bg-[#367F91]" />
+                )}
+              </Link>
+            );
+          })}
         </nav>
 
-        {/* Desktop Account Actions */}
         <div className="hidden items-center gap-3 lg:flex">
           {user ? (
             renderAccountLink()
@@ -174,7 +172,7 @@ function Header({
               <button
                 type="button"
                 onClick={handleSignup}
-                className="rounded-xl border border-blue-600 px-5 py-2.5 text-sm font-semibold text-blue-700 transition-colors hover:bg-blue-50"
+                className="rounded-xl border border-white/85 bg-white/55 px-5 py-2.5 text-sm font-semibold text-[#263F59] shadow-sm backdrop-blur-xl transition duration-300 hover:-translate-y-0.5 hover:bg-white/85 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#367F91]"
               >
                 Sign Up
               </button>
@@ -182,7 +180,7 @@ function Header({
               <button
                 type="button"
                 onClick={handleLogin}
-                className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+                className="rounded-xl border border-[#367F91]/40 bg-linear-to-r from-[#263F59] to-[#367F91] px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-[#14243D]/15 backdrop-blur-xl transition duration-300 hover:-translate-y-0.5 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#367F91]"
               >
                 Login
               </button>
@@ -190,7 +188,6 @@ function Header({
           )}
         </div>
 
-        {/* Mobile Menu Button */}
         <button
           type="button"
           onClick={() =>
@@ -203,68 +200,48 @@ function Header({
           }
           aria-expanded={isMobileMenuOpen}
           aria-controls="mobile-navigation"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-700 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 lg:hidden"
+          className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/80 bg-white/65 text-[#263F59] shadow-sm backdrop-blur-xl transition duration-300 hover:border-[#367F91]/50 hover:bg-white/90 hover:text-[#367F91] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#367F91] lg:hidden"
         >
           {isMobileMenuOpen ? (
-            <svg
-              viewBox="0 0 24 24"
-              className="h-6 w-6"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              aria-hidden="true"
-            >
-              <path d="m18 6-12 12M6 6l12 12" />
-            </svg>
+            <X className="size-5" />
           ) : (
-            <svg
-              viewBox="0 0 24 24"
-              className="h-6 w-6"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              aria-hidden="true"
-            >
-              <path d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
+            <Menu className="size-5" />
           )}
         </button>
       </div>
 
-      {/* Mobile Navigation */}
       {isMobileMenuOpen && (
         <nav
           id="mobile-navigation"
           aria-label="Mobile navigation"
-          className="border-t border-slate-200 bg-white px-4 py-4 shadow-lg sm:px-6 lg:hidden"
+          className="border-t border-white/70 bg-white/80 px-4 py-4 shadow-xl shadow-[#14243D]/10 backdrop-blur-2xl sm:px-6 lg:hidden"
         >
           <div className="flex flex-col gap-1">
-            {navigationLinks.map((link) => (
-              <Link
-                key={link.path}
-                to={link.path}
-                onClick={closeMobileMenu}
-                aria-current={
-                  isActive(link.path) ? "page" : undefined
-                }
-                className={`
-                  rounded-lg px-4 py-3 text-sm font-medium
-                  transition-colors
-                  ${
-                    isActive(link.path)
-                      ? "bg-blue-50 text-blue-700"
-                      : "text-slate-700 hover:bg-slate-100"
-                  }
-                `}
-              >
-                {link.label}
-              </Link>
-            ))}
+            {navigationLinks.map((link) => {
+              const active = isActive(link.path);
 
-            {/* Mobile Account Actions */}
-            <div className="mt-2 border-t border-slate-200 pt-3">
+              return (
+                <Link
+                  key={link.path}
+                  to={link.path}
+                  onClick={closeMobileMenu}
+                  aria-current={active ? "page" : undefined}
+                  className={`
+                    rounded-xl border px-4 py-3 text-sm font-semibold
+                    transition-all duration-200
+                    ${
+                      active
+                        ? "border-[#367F91]/30 bg-[#367F91]/15 text-[#14243D]"
+                        : "border-transparent text-[#53616A] hover:border-white/80 hover:bg-white/75 hover:text-[#367F91]"
+                    }
+                  `}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
+
+            <div className="mt-3 border-t border-[#DCE2E3]/80 pt-4">
               {user ? (
                 renderAccountLink(true)
               ) : (
@@ -272,7 +249,7 @@ function Header({
                   <button
                     type="button"
                     onClick={handleSignup}
-                    className="rounded-xl border border-blue-600 px-4 py-3 text-sm font-semibold text-blue-700 transition-colors hover:bg-blue-50"
+                    className="rounded-xl border border-white/85 bg-white/65 px-4 py-3 text-sm font-semibold text-[#263F59] backdrop-blur-xl transition hover:bg-white"
                   >
                     Sign Up
                   </button>
@@ -280,7 +257,7 @@ function Header({
                   <button
                     type="button"
                     onClick={handleLogin}
-                    className="rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
+                    className="rounded-xl border border-[#367F91]/40 bg-linear-to-r from-[#263F59] to-[#367F91] px-4 py-3 text-sm font-semibold text-white shadow-md backdrop-blur-xl transition hover:brightness-110"
                   >
                     Login
                   </button>

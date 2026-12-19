@@ -8,6 +8,7 @@ import {
 } from "@tanstack/react-query";
 
 import ErrorState from "../../components/feedback/ErrorState";
+import AdminPageHeader from "../../layouts/AdminPageHeader";
 import RejectBookingDialog from "../../features/bookings/components/RejectBookingDialog";
 import bookingService from "../../features/bookings/services/bookingService";
 
@@ -32,6 +33,12 @@ interface CancelBookingVariables {
 }
 
 const PAGE_SIZE = 10;
+
+const inputClasses =
+  "w-full min-w-0 rounded-xl border border-white/70 bg-white/40 px-4 py-2.5 text-sm text-slate-700 shadow-sm shadow-slate-900/5 outline-none backdrop-blur-xl transition placeholder:text-slate-400 hover:bg-white/55 focus:border-blue-300 focus:bg-white/65 focus:ring-4 focus:ring-blue-100/60";
+
+const dateInputClasses =
+  "w-full min-w-0 rounded-xl border border-white/70 bg-white/40 px-3 py-2.5 text-sm text-slate-700 shadow-sm shadow-slate-900/5 outline-none backdrop-blur-xl transition hover:bg-white/55 focus:border-blue-300 focus:bg-white/65 focus:ring-4 focus:ring-blue-100/60";
 
 function BookingsManagementPage() {
   const navigate = useNavigate();
@@ -79,7 +86,7 @@ function BookingsManagementPage() {
       departureEndDate,
       page,
       sortOrder,
-    ]
+    ],
   );
 
   const {
@@ -127,7 +134,7 @@ function BookingsManagementPage() {
       bookingService.updateBookingStatus(
         bookingId,
         status,
-        rejectionReason
+        rejectionReason,
       ),
 
     onSuccess: async (updatedBooking) => {
@@ -147,7 +154,7 @@ function BookingsManagementPage() {
     mutationFn: ({ bookingId, cancellationReason }) =>
       bookingService.cancelBooking(
         bookingId,
-        cancellationReason
+        cancellationReason,
       ),
 
     onSuccess: async () => {
@@ -168,7 +175,7 @@ function BookingsManagementPage() {
   };
 
   const isAffectedByDepartureCancellation = (
-    booking: Booking
+    booking: Booking,
   ): boolean => {
     return booking.departureCancellation?.required === true;
   };
@@ -183,24 +190,24 @@ function BookingsManagementPage() {
   const getStatusClass = (status: string): string => {
     switch (status.toLowerCase()) {
       case "approved":
-        return "bg-green-100 text-green-700";
+        return "border-green-300/50 bg-green-100/70 text-green-800";
 
       case "rejected":
-        return "bg-red-100 text-red-700";
+        return "border-red-300/50 bg-red-100/70 text-red-800";
 
       case "pending":
-        return "bg-amber-100 text-amber-700";
+        return "border-amber-300/50 bg-amber-100/70 text-amber-800";
 
       case "cancelled":
-        return "bg-slate-200 text-slate-700";
+        return "border-slate-300/60 bg-slate-200/70 text-slate-700";
 
       default:
-        return "bg-slate-100 text-slate-700";
+        return "border-slate-300/50 bg-slate-100/70 text-slate-700";
     }
   };
 
   const getNotificationStatusLabel = (
-    status?: "pending" | "sent" | "failed"
+    status?: "pending" | "sent" | "failed",
   ): string => {
     switch (status) {
       case "sent":
@@ -216,18 +223,18 @@ function BookingsManagementPage() {
   };
 
   const getNotificationStatusClass = (
-    status?: "pending" | "sent" | "failed"
+    status?: "pending" | "sent" | "failed",
   ): string => {
     switch (status) {
       case "sent":
-        return "bg-green-100 text-green-700";
+        return "border-green-300/50 bg-green-100/70 text-green-800";
 
       case "failed":
-        return "bg-red-100 text-red-700";
+        return "border-red-300/50 bg-red-100/70 text-red-800";
 
       case "pending":
       default:
-        return "bg-amber-100 text-amber-700";
+        return "border-amber-300/50 bg-amber-100/70 text-amber-800";
     }
   };
 
@@ -256,7 +263,7 @@ function BookingsManagementPage() {
 
   const handleStatusUpdate = (
     booking: Booking,
-    status: "approved" | "rejected"
+    status: "approved" | "rejected",
   ) => {
     const bookingId = getBookingId(booking);
 
@@ -277,7 +284,7 @@ function BookingsManagementPage() {
     }
 
     const confirmed = window.confirm(
-      `Are you sure you want to approve booking ${booking.reference}?`
+      `Are you sure you want to approve booking ${booking.reference}?`,
     );
 
     if (!confirmed) return;
@@ -333,7 +340,7 @@ function BookingsManagementPage() {
   };
 
   const handleCancelBooking = (
-    event: FormEvent<HTMLFormElement>
+    event: FormEvent<HTMLFormElement>,
   ) => {
     event.preventDefault();
 
@@ -351,14 +358,14 @@ function BookingsManagementPage() {
 
     if (reason.length < 3) {
       setCancellationError(
-        "Please provide a cancellation reason of at least 3 characters."
+        "Please provide a cancellation reason of at least 3 characters.",
       );
       return;
     }
 
     if (reason.length > 1000) {
       setCancellationError(
-        "Cancellation reason cannot exceed 1000 characters."
+        "Cancellation reason cannot exceed 1000 characters.",
       );
       return;
     }
@@ -385,20 +392,17 @@ function BookingsManagementPage() {
   if (isLoading) {
     return (
       <div className="space-y-6">
-        <div>
-          <div className="h-8 w-64 animate-pulse rounded bg-slate-200" />
-          <div className="mt-2 h-4 w-80 animate-pulse rounded bg-slate-100" />
+        <div className="h-40 animate-pulse rounded-2xl border border-white/60 bg-white/40" />
+
+        <div className="relative overflow-hidden rounded-2xl border border-white/70 bg-white/45 p-5 shadow-lg shadow-slate-900/5 backdrop-blur-2xl">
+          <div className="h-11 animate-pulse rounded-xl bg-white/50" />
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
-          <div className="h-11 animate-pulse rounded-lg bg-slate-100" />
-        </div>
-
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
+        <div className="relative overflow-hidden rounded-2xl border border-white/70 bg-white/45 p-5 shadow-lg shadow-slate-900/5 backdrop-blur-2xl">
           {Array.from({ length: 5 }).map((_, index) => (
             <div
               key={index}
-              className="mb-4 h-14 rounded-lg bg-slate-100 last:mb-0"
+              className="mb-4 h-14 rounded-xl bg-white/50 last:mb-0"
             />
           ))}
         </div>
@@ -420,220 +424,243 @@ function BookingsManagementPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">
-          Booking Management
-        </h1>
+      <AdminPageHeader
+        title="Booking Management"
+        description="Review, approve, cancel, and manage customer booking requests."
+      />
 
-        <p className="mt-1 text-sm text-slate-500">
-          Review, approve, cancel, and manage customer booking requests.
-        </p>
-      </div>
-
+      {/* Mutation Errors */}
       {statusMutation.isError && (
         <div
           role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+          className="relative overflow-hidden rounded-2xl border border-red-200/70 bg-red-50/70 px-5 py-4 text-sm text-red-700 shadow-sm shadow-red-900/5 backdrop-blur-xl"
         >
-          {statusMutation.error.message ||
-            "Unable to update booking status. Please try again."}
+          <div className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-red-300/15 blur-2xl" />
+          <p className="relative z-10">
+            {statusMutation.error.message ||
+              "Unable to update booking status. Please try again."}
+          </p>
         </div>
       )}
 
       {cancelMutation.isError && (
         <div
           role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+          className="relative overflow-hidden rounded-2xl border border-red-200/70 bg-red-50/70 px-5 py-4 text-sm text-red-700 shadow-sm shadow-red-900/5 backdrop-blur-xl"
         >
-          {cancelMutation.error.message ||
-            "Unable to cancel this booking. Please try again."}
+          <div className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-red-300/15 blur-2xl" />
+          <p className="relative z-10">
+            {cancelMutation.error.message ||
+              "Unable to cancel this booking. Please try again."}
+          </p>
         </div>
       )}
 
-      {/* Booking filters */}
-      <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-4">
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <div>
-            <label
-              htmlFor="booking-search"
-              className="mb-2 block text-sm font-medium text-slate-700"
-            >
-              Search bookings
-            </label>
+      {/* Booking Filters */}
+      <section className="relative overflow-hidden rounded-2xl border border-white/70 bg-white/45 shadow-lg shadow-slate-900/5 backdrop-blur-2xl transition-all duration-300 hover:bg-white/55 hover:shadow-xl hover:shadow-slate-900/10">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-blue-400/10 blur-3xl"
+        />
 
-            <input
-              id="booking-search"
-              type="search"
-              value={search}
-              onChange={(event) => {
-                setSearch(event.target.value);
-                setPage(1);
-              }}
-              placeholder="Reference, customer name, or email..."
-              className="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="booking-status"
-              className="mb-2 block text-sm font-medium text-slate-700"
-            >
-              Booking status
-            </label>
-
-            <select
-              id="booking-status"
-              value={statusFilter}
-              onChange={(event) => {
-                setStatusFilter(event.target.value as StatusFilter);
-                setPage(1);
-              }}
-              className="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-            >
-              <option value="all">All bookings</option>
-              <option value="pending">Pending</option>
-              <option value="approved">Approved</option>
-              <option value="rejected">Rejected</option>
-              <option value="cancelled">Cancelled</option>
-            </select>
-          </div>
+        <div className="relative z-10 border-b border-white/60 px-5 py-4">
+          <h2 className="font-semibold text-slate-800">
+            Filter Bookings
+          </h2>
+          <p className="mt-1 text-xs text-slate-500">
+            Narrow down booking requests using the filters below.
+          </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div>
-            <label
-              htmlFor="booking-start-date"
-              className="mb-2 block text-sm font-medium text-slate-700"
-            >
-              Booking date from
-            </label>
+        <div className="relative z-10 space-y-5 p-4 sm:p-5">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <div>
+              <label
+                htmlFor="booking-search"
+                className="mb-2 block text-sm font-medium text-slate-700"
+              >
+                Search bookings
+              </label>
 
-            <input
-              id="booking-start-date"
-              type="date"
-              value={startDate}
-              max={endDate || undefined}
-              onChange={(event) => {
-                setStartDate(event.target.value);
-                setPage(1);
-              }}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-            />
+              <input
+                id="booking-search"
+                type="search"
+                value={search}
+                onChange={(event) => {
+                  setSearch(event.target.value);
+                  setPage(1);
+                }}
+                placeholder="Reference, customer name, or email..."
+                className={inputClasses}
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="booking-status"
+                className="mb-2 block text-sm font-medium text-slate-700"
+              >
+                Booking status
+              </label>
+
+              <select
+                id="booking-status"
+                value={statusFilter}
+                onChange={(event) => {
+                  setStatusFilter(event.target.value as StatusFilter);
+                  setPage(1);
+                }}
+                className={inputClasses}
+              >
+                <option value="all">All bookings</option>
+                <option value="pending">Pending</option>
+                <option value="approved">Approved</option>
+                <option value="rejected">Rejected</option>
+                <option value="cancelled">Cancelled</option>
+              </select>
+            </div>
           </div>
 
-          <div>
-            <label
-              htmlFor="booking-end-date"
-              className="mb-2 block text-sm font-medium text-slate-700"
-            >
-              Booking date to
-            </label>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div>
+              <label
+                htmlFor="booking-start-date"
+                className="mb-2 block text-sm font-medium text-slate-700"
+              >
+                Booking date from
+              </label>
 
-            <input
-              id="booking-end-date"
-              type="date"
-              value={endDate}
-              min={startDate || undefined}
-              onChange={(event) => {
-                setEndDate(event.target.value);
-                setPage(1);
-              }}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-            />
+              <input
+                id="booking-start-date"
+                type="date"
+                value={startDate}
+                max={endDate || undefined}
+                onChange={(event) => {
+                  setStartDate(event.target.value);
+                  setPage(1);
+                }}
+                className={dateInputClasses}
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="booking-end-date"
+                className="mb-2 block text-sm font-medium text-slate-700"
+              >
+                Booking date to
+              </label>
+
+              <input
+                id="booking-end-date"
+                type="date"
+                value={endDate}
+                min={startDate || undefined}
+                onChange={(event) => {
+                  setEndDate(event.target.value);
+                  setPage(1);
+                }}
+                className={dateInputClasses}
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="departure-start-date"
+                className="mb-2 block text-sm font-medium text-slate-700"
+              >
+                Departure date from
+              </label>
+
+              <input
+                id="departure-start-date"
+                type="date"
+                value={departureStartDate}
+                max={departureEndDate || undefined}
+                onChange={(event) => {
+                  setDepartureStartDate(event.target.value);
+                  setPage(1);
+                }}
+                className={dateInputClasses}
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="departure-end-date"
+                className="mb-2 block text-sm font-medium text-slate-700"
+              >
+                Departure date to
+              </label>
+
+              <input
+                id="departure-end-date"
+                type="date"
+                value={departureEndDate}
+                min={departureStartDate || undefined}
+                onChange={(event) => {
+                  setDepartureEndDate(event.target.value);
+                  setPage(1);
+                }}
+                className={dateInputClasses}
+              />
+            </div>
           </div>
 
-          <div>
-            <label
-              htmlFor="departure-start-date"
-              className="mb-2 block text-sm font-medium text-slate-700"
+          <div className="flex flex-col gap-3 border-t border-white/60 pt-4 sm:flex-row sm:items-end sm:justify-between">
+            <div className="w-full sm:w-52">
+              <label
+                htmlFor="booking-sort"
+                className="mb-2 block text-sm font-medium text-slate-700"
+              >
+                Sort by booking date
+              </label>
+
+              <select
+                id="booking-sort"
+                value={sortOrder}
+                onChange={(event) => {
+                  setSortOrder(event.target.value as SortOrder);
+                  setPage(1);
+                }}
+                className={inputClasses}
+              >
+                <option value="desc">Newest first</option>
+                <option value="asc">Oldest first</option>
+              </select>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleClearFilters}
+              className="rounded-xl border border-white/70 bg-white/35 px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm shadow-slate-900/5 backdrop-blur-xl transition hover:bg-white/65 hover:shadow-md active:scale-[0.98]"
             >
-              Departure date from
-            </label>
-
-            <input
-              id="departure-start-date"
-              type="date"
-              value={departureStartDate}
-              max={departureEndDate || undefined}
-              onChange={(event) => {
-                setDepartureStartDate(event.target.value);
-                setPage(1);
-              }}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="departure-end-date"
-              className="mb-2 block text-sm font-medium text-slate-700"
-            >
-              Departure date to
-            </label>
-
-            <input
-              id="departure-end-date"
-              type="date"
-              value={departureEndDate}
-              min={departureStartDate || undefined}
-              onChange={(event) => {
-                setDepartureEndDate(event.target.value);
-                setPage(1);
-              }}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-            />
+              Clear filters
+            </button>
           </div>
         </div>
+      </section>
 
-        <div className="flex flex-col gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-end sm:justify-between">
-          <div className="w-full sm:w-52">
-            <label
-              htmlFor="booking-sort"
-              className="mb-2 block text-sm font-medium text-slate-700"
-            >
-              Sort by booking date
-            </label>
+      {/* Booking List */}
+      <section className="relative overflow-hidden rounded-2xl border border-white/70 bg-white/45 shadow-lg shadow-slate-900/5 backdrop-blur-2xl transition-all duration-300 hover:bg-white/55 hover:shadow-xl hover:shadow-slate-900/10">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-blue-400/10 blur-3xl"
+        />
 
-            <select
-              id="booking-sort"
-              value={sortOrder}
-              onChange={(event) => {
-                setSortOrder(event.target.value as SortOrder);
-                setPage(1);
-              }}
-              className="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-            >
-              <option value="desc">Newest first</option>
-              <option value="asc">Oldest first</option>
-            </select>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleClearFilters}
-            className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
-          >
-            Clear filters
-          </button>
-        </div>
-      </div>
-
-      {/* Booking list */}
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-        <div className="flex flex-col gap-2 border-b border-slate-200 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative z-10 flex flex-col gap-2 border-b border-white/60 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
           <h2 className="font-semibold text-slate-900">
             Booking Requests
           </h2>
 
-          <span className="text-sm text-slate-500">
+          <span className="w-fit rounded-full border border-white/60 bg-white/35 px-3 py-1 text-xs font-medium text-slate-600">
             {totalBookings} total bookings
           </span>
         </div>
 
         {bookings.length === 0 ? (
-          <div className="px-5 py-16 text-center">
-            <h3 className="font-semibold text-slate-900">
+          <div className="relative z-10 px-5 py-16 text-center">
+            <h3 className="font-semibold text-slate-800">
               No bookings found
             </h3>
 
@@ -642,9 +669,9 @@ function BookingsManagementPage() {
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="relative z-10 overflow-x-auto">
             <table className="w-full min-w-275 text-left text-sm">
-              <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+              <thead className="border-b border-white/60 bg-white/25 text-xs uppercase tracking-wide text-slate-500">
                 <tr>
                   <th className="px-5 py-4 font-semibold">Reference</th>
                   <th className="px-5 py-4 font-semibold">Customer</th>
@@ -665,7 +692,7 @@ function BookingsManagementPage() {
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-white/50">
                 {bookings.map((booking, index) => {
                   const bookingId = getBookingId(booking);
 
@@ -691,11 +718,9 @@ function BookingsManagementPage() {
                   return (
                     <tr
                       key={bookingId || booking.reference || index}
-                      className={`transition hover:bg-slate-50 ${
-                        isAffected ? "bg-amber-50/40" : ""
-                      }`}
+                      className="transition-colors duration-200 hover:bg-white/35"
                     >
-                      <td className="whitespace-nowrap px-5 py-4 font-medium text-slate-900">
+                      <td className="whitespace-nowrap px-5 py-4 font-semibold text-slate-800">
                         {booking.reference}
                       </td>
 
@@ -727,8 +752,8 @@ function BookingsManagementPage() {
 
                       <td className="px-5 py-4">
                         <span
-                          className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold capitalize ${getStatusClass(
-                            String(booking.status)
+                          className={`inline-flex rounded-full border px-3 py-1 text-xs font-semibold capitalize ${getStatusClass(
+                            String(booking.status),
                           )}`}
                         >
                           {booking.status}
@@ -739,10 +764,10 @@ function BookingsManagementPage() {
                         {cancellation ? (
                           <div className="space-y-1">
                             <span
-                              className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
+                              className={`inline-flex rounded-full border px-3 py-1 text-xs font-semibold ${
                                 cancellation.required
-                                  ? "bg-amber-100 text-amber-800"
-                                  : "bg-green-100 text-green-700"
+                                  ? "border-amber-300/50 bg-amber-100/70 text-amber-800"
+                                  : "border-green-300/50 bg-green-100/70 text-green-800"
                               }`}
                             >
                               {cancellation.required
@@ -769,12 +794,12 @@ function BookingsManagementPage() {
                       <td className="px-5 py-4">
                         {cancellation ? (
                           <span
-                            className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${getNotificationStatusClass(
-                              cancellation.notificationStatus
+                            className={`inline-flex rounded-full border px-3 py-1 text-xs font-semibold ${getNotificationStatusClass(
+                              cancellation.notificationStatus,
                             )}`}
                           >
                             {getNotificationStatusLabel(
-                              cancellation.notificationStatus
+                              cancellation.notificationStatus,
                             )}
                           </span>
                         ) : (
@@ -803,7 +828,7 @@ function BookingsManagementPage() {
                                 onClick={() =>
                                   handleStatusUpdate(booking, "approved")
                                 }
-                                className="whitespace-nowrap rounded-lg bg-green-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50"
+                                className="whitespace-nowrap rounded-lg border border-green-400/30 bg-green-500/90 px-3 py-2 text-xs font-semibold text-white shadow-sm shadow-green-900/10 transition hover:bg-green-600 disabled:cursor-not-allowed disabled:opacity-50"
                               >
                                 {isUpdating &&
                                 statusMutation.variables?.status === "approved"
@@ -817,7 +842,7 @@ function BookingsManagementPage() {
                                 onClick={() =>
                                   handleStatusUpdate(booking, "rejected")
                                 }
-                                className="whitespace-nowrap rounded-lg bg-red-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                                className="whitespace-nowrap rounded-lg border border-red-400/30 bg-red-500/90 px-3 py-2 text-xs font-semibold text-white shadow-sm shadow-red-900/10 transition hover:bg-red-600 disabled:cursor-not-allowed disabled:opacity-50"
                               >
                                 {isUpdating &&
                                 statusMutation.variables?.status === "rejected"
@@ -834,7 +859,7 @@ function BookingsManagementPage() {
                               onClick={() =>
                                 handleOpenCancellation(booking)
                               }
-                              className="whitespace-nowrap rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                              className="whitespace-nowrap rounded-lg border border-red-300/60 bg-red-50/60 px-3 py-2 text-xs font-semibold text-red-700 shadow-sm transition hover:bg-red-100/80 disabled:cursor-not-allowed disabled:opacity-50"
                             >
                               {isCancelling ? "Cancelling..." : "Cancel"}
                             </button>
@@ -843,7 +868,7 @@ function BookingsManagementPage() {
                           <button
                             type="button"
                             onClick={() => handleViewBooking(booking)}
-                            className="whitespace-nowrap rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-blue-600 transition hover:bg-blue-50 hover:text-blue-800"
+                            className="whitespace-nowrap rounded-lg border border-blue-300/50 bg-blue-50/60 px-3 py-2 text-xs font-semibold text-blue-700 shadow-sm transition hover:bg-blue-100/80 hover:text-blue-800"
                           >
                             View Details
                           </button>
@@ -859,7 +884,7 @@ function BookingsManagementPage() {
 
         {/* Pagination */}
         {totalBookings > 0 && (
-          <div className="flex flex-col gap-3 border-t border-slate-200 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="relative z-10 flex flex-col gap-3 border-t border-white/60 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm text-slate-500">
               Showing page {currentPage} of {totalPages}
               {" · "}
@@ -873,12 +898,12 @@ function BookingsManagementPage() {
                 onClick={() =>
                   setPage((previous) => Math.max(previous - 1, 1))
                 }
-                className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                className="rounded-xl border border-white/70 bg-white/35 px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-white/65 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Previous
               </button>
 
-              <span className="min-w-16 text-center text-sm font-medium text-slate-700">
+              <span className="min-w-16 text-center text-sm font-semibold text-slate-700">
                 {currentPage} / {totalPages}
               </span>
 
@@ -887,18 +912,19 @@ function BookingsManagementPage() {
                 disabled={currentPage >= totalPages}
                 onClick={() =>
                   setPage((previous) =>
-                    Math.min(previous + 1, totalPages)
+                    Math.min(previous + 1, totalPages),
                   )
                 }
-                className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                className="rounded-xl border border-white/70 bg-white/35 px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-white/65 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Next
               </button>
             </div>
           </div>
         )}
-      </div>
+      </section>
 
+      {/* Rejection Dialog */}
       <RejectBookingDialog
         open={Boolean(rejectingBooking)}
         bookingReference={rejectingBooking?.reference || ""}
@@ -907,97 +933,105 @@ function BookingsManagementPage() {
         onCancel={() => setRejectingBooking(null)}
       />
 
+      {/* Cancellation Dialog */}
       {cancellingBooking && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm"
           role="presentation"
         >
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby="cancel-booking-title"
-            className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl"
+            className="relative w-full max-w-lg overflow-hidden rounded-2xl border border-white/70 bg-white/85 p-6 shadow-2xl shadow-slate-950/20 backdrop-blur-2xl"
           >
-            <h2
-              id="cancel-booking-title"
-              className="text-lg font-bold text-slate-900"
-            >
-              Cancel booking
-            </h2>
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-blue-400/10 blur-3xl"
+            />
 
-            <p className="mt-2 text-sm text-slate-600">
-              You are cancelling booking{" "}
-              <span className="font-semibold text-slate-900">
-                {cancellingBooking.reference}
-              </span>
-              . This action cannot be undone.
-            </p>
+            <div className="relative z-10">
+              <h2
+                id="cancel-booking-title"
+                className="text-lg font-bold text-slate-900"
+              >
+                Cancel booking
+              </h2>
 
-            <form
-              onSubmit={handleCancelBooking}
-              className="mt-5 space-y-4"
-            >
-              <div>
-                <label
-                  htmlFor="cancellation-reason"
-                  className="mb-2 block text-sm font-medium text-slate-700"
-                >
-                  Cancellation reason
-                </label>
+              <p className="mt-2 text-sm leading-6 text-slate-600">
+                You are cancelling booking{" "}
+                <span className="font-semibold text-slate-900">
+                  {cancellingBooking.reference}
+                </span>
+                . This action cannot be undone.
+              </p>
 
-                <textarea
-                  id="cancellation-reason"
-                  value={cancellationReason}
-                  onChange={(event) => {
-                    setCancellationReason(event.target.value);
-                    setCancellationError("");
-                  }}
-                  rows={4}
-                  maxLength={1000}
-                  required
-                  disabled={cancelMutation.isPending}
-                  placeholder="Explain why this booking is being cancelled..."
-                  className="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100"
-                />
+              <form
+                onSubmit={handleCancelBooking}
+                className="mt-5 space-y-4"
+              >
+                <div>
+                  <label
+                    htmlFor="cancellation-reason"
+                    className="mb-2 block text-sm font-medium text-slate-700"
+                  >
+                    Cancellation reason
+                  </label>
 
-                <p className="mt-1 text-right text-xs text-slate-400">
-                  {cancellationReason.length}/1000
-                </p>
-              </div>
+                  <textarea
+                    id="cancellation-reason"
+                    value={cancellationReason}
+                    onChange={(event) => {
+                      setCancellationReason(event.target.value);
+                      setCancellationError("");
+                    }}
+                    rows={4}
+                    maxLength={1000}
+                    required
+                    disabled={cancelMutation.isPending}
+                    placeholder="Explain why this booking is being cancelled..."
+                    className={`${inputClasses} resize-y`}
+                  />
 
-              {cancellationError && (
-                <p
-                  role="alert"
-                  className="text-sm text-red-600"
-                >
-                  {cancellationError}
-                </p>
-              )}
+                  <p className="mt-1 text-right text-xs text-slate-400">
+                    {cancellationReason.length}/1000
+                  </p>
+                </div>
 
-              <div className="flex justify-end gap-3">
-                <button
-                  type="button"
-                  disabled={cancelMutation.isPending}
-                  onClick={handleCloseCancellation}
-                  className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  Keep booking
-                </button>
+                {cancellationError && (
+                  <p
+                    role="alert"
+                    className="rounded-xl border border-red-200/70 bg-red-50/70 px-4 py-3 text-sm text-red-700"
+                  >
+                    {cancellationError}
+                  </p>
+                )}
 
-                <button
-                  type="submit"
-                  disabled={
-                    cancelMutation.isPending ||
-                    cancellationReason.trim().length < 3
-                  }
-                  className="rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {cancelMutation.isPending
-                    ? "Cancelling..."
-                    : "Confirm cancellation"}
-                </button>
-              </div>
-            </form>
+                <div className="flex flex-wrap justify-end gap-3 border-t border-white/60 pt-4">
+                  <button
+                    type="button"
+                    disabled={cancelMutation.isPending}
+                    onClick={handleCloseCancellation}
+                    className="rounded-xl border border-white/70 bg-white/40 px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-white/70 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    Keep booking
+                  </button>
+
+                  <button
+                    type="submit"
+                    disabled={
+                      cancelMutation.isPending ||
+                      cancellationReason.trim().length < 3
+                    }
+                    className="rounded-xl border border-red-400/30 bg-red-600 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-red-900/10 transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {cancelMutation.isPending
+                      ? "Cancelling..."
+                      : "Confirm cancellation"}
+                  </button>
+                </div>
+              </form>
+            </div>
           </div>
         </div>
       )}

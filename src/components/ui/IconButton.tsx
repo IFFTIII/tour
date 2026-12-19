@@ -35,13 +35,22 @@ function IconButton({
       disabled={disabled}
       className={`
         inline-flex shrink-0 items-center justify-center
-        rounded-xl text-slate-600
-        transition-colors duration-200
-        hover:bg-slate-100 hover:text-slate-900
+        rounded-xl border border-white/70
+        bg-white/35 text-slate-600
+        shadow-sm backdrop-blur-xl
+        transition-all duration-300
+        hover:border-white/90
+        hover:bg-white/65 hover:text-slate-900
+        hover:shadow-md hover:shadow-slate-900/5
+        active:scale-95
         focus-visible:outline-none
-        focus-visible:ring-2 focus-visible:ring-blue-500
+        focus-visible:ring-2 focus-visible:ring-blue-500/60
         focus-visible:ring-offset-2
-        disabled:cursor-not-allowed disabled:opacity-50
+        disabled:cursor-not-allowed
+        disabled:opacity-50
+        disabled:hover:bg-white/35
+        disabled:hover:shadow-sm
+        disabled:active:scale-100
         ${sizeStyles[size]}
         ${className}
       `}

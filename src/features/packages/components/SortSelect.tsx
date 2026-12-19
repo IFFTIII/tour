@@ -1,3 +1,4 @@
+
 import Select, {
   type SelectOption,
 } from "../../../components/ui/Select";
@@ -49,7 +50,7 @@ function SortSelect({
   disabled = false,
 }: SortSelectProps) {
   return (
-    <div className="w-full sm:w-64">
+    <div className="w-full min-w-0 sm:w-64">
       <Select
         label="Sort by"
         name="package-sort"

@@ -7,6 +7,7 @@ interface PackageRowActionsProps {
   onEdit: (packageId: string) => void;
   onDeactivate: (packageId: string) => void;
   onActivate: (packageId: string) => void;
+  onDelete: (packageId: string) => void;
   loading?: boolean;
 }
 
@@ -16,10 +17,11 @@ function PackageRowActions({
   onEdit,
   onDeactivate,
   onActivate,
+  onDelete,
   loading = false,
 }: PackageRowActionsProps) {
   return (
-    <div className="flex items-center justify-end gap-2">
+    <div className="flex flex-wrap items-center justify-end gap-2">
       <Button
         type="button"
         variant="outline"
@@ -53,6 +55,16 @@ function PackageRowActions({
           Activate
         </Button>
       )}
+
+      <Button
+        type="button"
+        variant="danger"
+        size="sm"
+        disabled={loading}
+        onClick={() => onDelete(packageId)}
+      >
+        Archive
+      </Button>
     </div>
   );
 }

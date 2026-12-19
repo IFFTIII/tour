@@ -25,12 +25,14 @@ function ValidationSummary({
     <div
       role="alert"
       aria-labelledby={headingId}
-      className="rounded-xl border border-red-200 bg-red-50 p-4"
+      className="relative overflow-hidden rounded-2xl border border-red-200/70 bg-red-50/65 p-4 shadow-lg shadow-red-900/5 backdrop-blur-2xl"
     >
-      <div className="flex items-start gap-3">
+      <div className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-red-400/10 blur-3xl" />
+
+      <div className="relative flex items-start gap-3">
         <span
           aria-hidden="true"
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-red-100 text-sm font-bold text-red-700"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-red-400/20 bg-red-100/70 text-sm font-bold text-red-700 shadow-sm"
         >
           !
         </span>
@@ -38,15 +40,15 @@ function ValidationSummary({
         <div className="min-w-0 flex-1">
           <h3
             id={headingId}
-            className="text-sm font-semibold text-red-800"
+            className="text-sm font-bold text-red-800"
           >
             {title}
           </h3>
 
-          <ul className="mt-3 list-inside list-disc space-y-2 text-sm text-red-700">
+          <ul className="mt-3 list-inside list-disc space-y-2 text-sm leading-6 text-red-700">
             {errors.map((error, index) => (
               <li key={`${error.field}-${index}`}>
-                <span className="font-medium">{error.field}:</span>{" "}
+                <span className="font-semibold">{error.field}:</span>{" "}
                 {error.message}
               </li>
             ))}

@@ -299,22 +299,27 @@ function PackagesPage() {
     <>
       <Header activePath="/packages" />
 
-      <main className="min-h-screen bg-slate-50">
+      <main className="min-h-screen bg-[#FAF9F5]">
         {/* Hero section */}
-        <section className="bg-linear-to-r from-blue-950 to-blue-800 px-4 py-14 text-white sm:px-6 lg:py-16">
-          <PageContainer>
-            <p className="text-sm font-semibold uppercase tracking-wider text-teal-300">
+        <section className="relative isolate overflow-hidden bg-[#14243D] px-4 py-14 text-white sm:px-6 lg:py-16">
+          <div className="pointer-events-none absolute -right-24 -top-28 h-80 w-80 rounded-full bg-[#367F91]/15 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-32 left-1/3 h-80 w-80 rounded-full bg-[#78B5C0]/10 blur-3xl" />
+
+          <PageContainer className="relative">
+            <p className="text-sm font-bold uppercase tracking-[0.18em] text-[#78B5C0]">
               Explore Pakistan
             </p>
 
-            <h1 className="mt-3 text-3xl font-bold sm:text-4xl lg:text-5xl">
+            <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
               Tour Packages
             </h1>
 
-            <p className="mt-3 max-w-2xl leading-7 text-blue-100">
+            <p className="mt-4 max-w-2xl text-sm leading-8 text-[#D6E0E7] sm:text-base">
               Find your next journey through the valleys, mountains,
               and cultural destinations of Pakistan.
             </p>
+
+            <div className="mt-6 h-1 w-16 rounded-full bg-[#367F91]" />
           </PageContainer>
         </section>
 
@@ -347,11 +352,15 @@ function PackagesPage() {
               <section className="min-w-0">
                 <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <h2 className="text-xl font-bold text-slate-900 sm:text-2xl">
+                    <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#367F91]">
+                      Find your next journey
+                    </p>
+
+                    <h2 className="mt-2 text-xl font-bold text-[#14243D] sm:text-2xl">
                       Available Packages
                     </h2>
 
-                    <p className="mt-1 text-sm text-slate-500">
+                    <p className="mt-1 text-sm text-[#7B898F]">
                       {isLoading
                         ? "Loading packages..."
                         : `${filteredPackages.length} package(s) found`}

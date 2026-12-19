@@ -12,14 +12,15 @@ function Pagination({
   total,
   onPageChange,
 }: PaginationProps) {
+  // Avoid division by zero and invalid pagination values.
+  if (pageSize <= 0 || total <= 0) {
+    return null;
+  }
+
   const totalPages = Math.ceil(total / pageSize);
 
   // Do not render pagination when it is unnecessary.
-  if (
-    totalPages <= 1 ||
-    pageSize <= 0 ||
-    total <= 0
-  ) {
+  if (totalPages <= 1) {
     return null;
   }
 
@@ -54,19 +55,38 @@ function Pagination({
     (_, index) => startPage + index
   );
 
-  const buttonStyles =
-    "inline-flex h-9 min-w-9 items-center justify-center rounded-lg border px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40";
+  const buttonStyles = `
+    inline-flex h-9 min-w-9 items-center justify-center
+    rounded-xl border px-3
+    text-sm font-medium
+    backdrop-blur-xl
+    transition-all duration-200
+    focus-visible:outline-none
+    focus-visible:ring-2
+    focus-visible:ring-blue-500/60
+    focus-visible:ring-offset-2
+    disabled:cursor-not-allowed
+    disabled:opacity-40
+  `;
+
+  const inactiveButtonStyles = `
+    border-white/70 bg-white/35
+    text-slate-700 shadow-sm
+    hover:border-white hover:bg-white/65
+    hover:shadow-md hover:shadow-slate-900/5
+    active:scale-95
+  `;
 
   return (
     <nav
       aria-label="Pagination"
       className="
         flex flex-col items-center justify-between
-        gap-4 border-t border-slate-200
-        pt-4 sm:flex-row
+        gap-4 border-t border-white/60
+        pt-5 sm:flex-row
       "
     >
-      {/* Record information */}
+      {/* Record Information */}
       <p
         className="text-sm text-slate-500"
         aria-live="polite"
@@ -82,8 +102,9 @@ function Pagination({
         results
       </p>
 
-      {/* Page controls */}
+      {/* Page Controls */}
       <div className="flex items-center gap-1.5">
+        {/* Previous Page */}
         <button
           type="button"
           onClick={() => onPageChange(currentPage - 1)}
@@ -91,8 +112,7 @@ function Pagination({
           aria-label="Go to previous page"
           className={`
             ${buttonStyles}
-            border-slate-300 bg-white text-slate-700
-            hover:bg-slate-50
+            ${inactiveButtonStyles}
           `}
         >
           <svg
@@ -101,12 +121,15 @@ function Pagination({
             fill="none"
             stroke="currentColor"
             strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
             aria-hidden="true"
           >
             <path d="m15 18-6-6 6-6" />
           </svg>
         </button>
 
+        {/* Page Numbers */}
         {pages.map((pageNumber) => {
           const isActive = pageNumber === currentPage;
 
@@ -121,8 +144,14 @@ function Pagination({
                 ${buttonStyles}
                 ${
                   isActive
-                    ? "border-blue-600 bg-blue-600 text-white"
-                    : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+                    ? `
+                      border-blue-500/80
+                      bg-blue-600
+                      text-white
+                      shadow-md shadow-blue-600/20
+                      hover:bg-blue-700
+                    `
+                    : inactiveButtonStyles
                 }
               `}
             >
@@ -131,6 +160,7 @@ function Pagination({
           );
         })}
 
+        {/* Next Page */}
         <button
           type="button"
           onClick={() => onPageChange(currentPage + 1)}
@@ -138,8 +168,7 @@ function Pagination({
           aria-label="Go to next page"
           className={`
             ${buttonStyles}
-            border-slate-300 bg-white text-slate-700
-            hover:bg-slate-50
+            ${inactiveButtonStyles}
           `}
         >
           <svg
@@ -148,6 +177,8 @@ function Pagination({
             fill="none"
             stroke="currentColor"
             strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
             aria-hidden="true"
           >
             <path d="m9 18 6-6-6-6" />

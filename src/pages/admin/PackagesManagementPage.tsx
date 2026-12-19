@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { Plus } from "lucide-react";
 
 import Button from "../../components/ui/Button";
+import AdminPageHeader from "../../layouts/AdminPageHeader";
 import EmptyState from "../../components/feedback/EmptyState";
 import ErrorState from "../../components/feedback/ErrorState";
 
@@ -12,6 +13,7 @@ import PackageTable from "../../features/packages/components/PackageTable";
 
 import usePackages from "../../features/packages/hooks/usePackages";
 import useUpdatePackageStatus from "../../features/packages/hooks/useUpdatePackageStatus";
+import useDeletePackage from "../../features/packages/hooks/useDeletePackage";
 
 import { useAuthContext } from "../../context/AuthContext";
 
@@ -25,6 +27,24 @@ type PackageStatusFilter = "all" | "active" | "inactive";
 const PAGE_SIZE = 10;
 const SEARCH_DEBOUNCE_MS = 350;
 
+function getErrorMessage(error: unknown, fallback: string): string {
+  if (axios.isAxiosError(error)) {
+    const responseData = error.response?.data;
+
+    return (
+      responseData?.message ||
+      error.message ||
+      fallback
+    );
+  }
+
+  if (error instanceof Error) {
+    return error.message;
+  }
+
+  return fallback;
+}
+
 function PackagesManagementPage() {
   const navigate = useNavigate();
 
@@ -34,8 +54,10 @@ function PackagesManagementPage() {
 
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
+
   const [statusFilter, setStatusFilter] =
     useState<PackageStatusFilter>("all");
+
   const [page, setPage] = useState(1);
 
   const [processingPackageId, setProcessingPackageId] =
@@ -43,10 +65,11 @@ function PackagesManagementPage() {
 
   const [errorMessage, setErrorMessage] = useState("");
 
-  // Debounce search input to reduce unnecessary API requests.
+  // Debounce search and reset pagination together.
   useEffect(() => {
     const timeoutId = window.setTimeout(() => {
       setDebouncedSearch(search.trim());
+      setPage(1);
     }, SEARCH_DEBOUNCE_MS);
 
     return () => {
@@ -54,11 +77,7 @@ function PackagesManagementPage() {
     };
   }, [search]);
 
-  // Reset pagination immediately when search or status changes.
-  useEffect(() => {
-    setPage(1);
-  }, [debouncedSearch, statusFilter]);
-
+  // Build server-side filters.
   const filters: PackageFilters = {
     search: debouncedSearch || undefined,
     isActive:
@@ -78,9 +97,35 @@ function PackagesManagementPage() {
   } = usePackages(filters, isAdmin);
 
   const statusMutation = useUpdatePackageStatus();
+  const deleteMutation = useDeletePackage();
+
+  // Correct the current page if the result count decreases.
+  useEffect(() => {
+    if (!pagination) return;
+
+    const lastValidPage = Math.max(1, pagination.totalPages);
+
+    if (page > lastValidPage) {
+      setPage(lastValidPage);
+    }
+  }, [pagination, page]);
+
+  const handleStatusFilterChange = (
+    value: PackageStatusFilter
+  ) => {
+    setStatusFilter(value);
+    setPage(1);
+    setErrorMessage("");
+  };
 
   const handleToggleStatus = async (packageId: string) => {
-    if (!isAdmin || statusMutation.isPending) return;
+    if (
+      !isAdmin ||
+      statusMutation.isPending ||
+      deleteMutation.isPending
+    ) {
+      return;
+    }
 
     const selectedPackage = packages.find(
       (item: TourPackage) => item.id === packageId
@@ -99,21 +144,57 @@ function PackagesManagementPage() {
     } catch (error: unknown) {
       console.error("Unable to update package status:", error);
 
-      if (axios.isAxiosError(error)) {
-        const responseData = error.response?.data;
+      setErrorMessage(
+        getErrorMessage(
+          error,
+          "Unable to update package status."
+        )
+      );
+    } finally {
+      setProcessingPackageId(null);
+    }
+  };
 
-        setErrorMessage(
-          responseData?.message ||
-            error.message ||
-            "Unable to update package status."
-        );
-      } else if (error instanceof Error) {
-        setErrorMessage(error.message);
-      } else {
-        setErrorMessage(
-          "An unexpected error occurred while updating package status."
-        );
-      }
+  const handleDeletePackage = async (packageId: string) => {
+    if (
+      !isAdmin ||
+      deleteMutation.isPending ||
+      statusMutation.isPending
+    ) {
+      return;
+    }
+
+    const selectedPackage = packages.find(
+      (item: TourPackage) => item.id === packageId
+    );
+
+    if (!selectedPackage) return;
+
+    const confirmed = window.confirm(
+      `Archive "${selectedPackage.name}"?\n\n` +
+        "This will deactivate the package and remove it from public listings. " +
+        "The package record and its historical booking references will be retained. " +
+        "You can reactivate it later from the Inactive packages filter."
+    );
+
+    if (!confirmed) return;
+
+    setErrorMessage("");
+    setProcessingPackageId(packageId);
+
+    try {
+      await deleteMutation.mutateAsync(packageId);
+
+      setErrorMessage("");
+    } catch (error: unknown) {
+      console.error("Unable to archive package:", error);
+
+      setErrorMessage(
+        getErrorMessage(
+          error,
+          "Unable to archive package."
+        )
+      );
     } finally {
       setProcessingPackageId(null);
     }
@@ -140,30 +221,45 @@ function PackagesManagementPage() {
 
   if (isError) {
     return (
-      <ErrorState
-        title="Unable to load packages"
-        description="Something went wrong while loading tour packages."
-        retry={() => {
-          void refetch();
-        }}
-      />
+      <div className="space-y-6">
+        <AdminPageHeader
+          title={isAdmin ? "Package Management" : "Tour Packages"}
+          description={
+            isAdmin
+              ? "Create, update and manage your TourFlow tour packages."
+              : "Explore available TourFlow tour packages."
+          }
+        />
+
+        <ErrorState
+          title="Unable to load packages"
+          description="Something went wrong while loading tour packages."
+          retry={() => {
+            void refetch();
+          }}
+        />
+      </div>
     );
   }
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">
-            {isAdmin ? "Package Management" : "Tour Packages"}
-          </h1>
+      <AdminPageHeader
+        title={isAdmin ? "Package Management" : "Tour Packages"}
+        description={
+          isAdmin
+            ? "Create, update and manage your tour packages, pricing and availability."
+            : "Explore available tour packages and review their destinations and availability."
+        }
+      />
 
-          <p className="mt-1 text-sm text-slate-500">
-            {isAdmin
-              ? "Create, update, and manage your tour packages."
-              : "View available tour packages."}
-          </p>
-        </div>
+      {/* Page Actions */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-slate-500">
+          {isAdmin
+            ? "Manage your tour package inventory."
+            : "Browse available tour packages."}
+        </p>
 
         {isAdmin && (
           <Button onClick={() => navigate("/admin/packages/new")}>
@@ -173,67 +269,108 @@ function PackagesManagementPage() {
         )}
       </div>
 
+      {/* Mutation Error */}
       {errorMessage && (
         <div
           role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 p-4"
+          className="relative overflow-hidden rounded-2xl border border-red-200/70 bg-red-50/70 p-5 shadow-lg shadow-red-900/5 backdrop-blur-xl"
         >
-          <h3 className="font-semibold text-red-800">
-            Package Status Could Not Be Updated
-          </h3>
+          <div className="flex items-start gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-red-300/40 bg-red-100/70 text-red-700">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                className="h-5 w-5"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M12 9v4m0 4h.01M10.3 3.9 2.8 17a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3l-7.5-13.1a2 2 0 0 0-3.4 0Z"
+                />
+              </svg>
+            </div>
 
-          <p className="mt-1 text-sm text-red-700">
-            {errorMessage}
-          </p>
+            <div className="min-w-0 flex-1">
+              <h3 className="font-semibold text-red-900">
+                Package Action Could Not Be Completed
+              </h3>
+
+              <p className="mt-1 wrap-break-words text-sm leading-6 text-red-800">
+                {errorMessage}
+              </p>
+            </div>
+          </div>
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div>
-          <label
-            htmlFor="package-search"
-            className="mb-2 block text-sm font-medium text-slate-700"
-          >
-            Search packages
-          </label>
+      {/* Search and Filters */}
+      <section className="relative overflow-hidden rounded-2xl border border-white/70 bg-white/45 p-5 shadow-lg shadow-slate-900/5 backdrop-blur-2xl transition-all duration-300 hover:bg-white/55 sm:p-6">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-16 -top-20 h-40 w-40 rounded-full bg-blue-400/10 blur-3xl"
+        />
 
-          <input
-            id="package-search"
-            type="search"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search by name or destination..."
-            className="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-          />
+        <div className="relative z-10 mb-4">
+          <h2 className="text-base font-bold text-slate-900">
+            Find Packages
+          </h2>
+
+          <p className="mt-1 text-sm text-slate-500">
+            Search and filter your tour package inventory.
+          </p>
         </div>
 
-        {isAdmin && (
+        <div className="relative z-10 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label
-              htmlFor="package-status"
+              htmlFor="package-search"
               className="mb-2 block text-sm font-medium text-slate-700"
             >
-              Package status
+              Search packages
             </label>
 
-            <select
-              id="package-status"
-              value={statusFilter}
-              onChange={(event) =>
-                setStatusFilter(
-                  event.target.value as PackageStatusFilter
-                )
-              }
-              className="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-            >
-              <option value="all">All packages</option>
-              <option value="active">Active packages</option>
-              <option value="inactive">Inactive packages</option>
-            </select>
+            <input
+              id="package-search"
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Search by name or destination..."
+              className="w-full rounded-xl border border-white/70 bg-white/60 px-4 py-3 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:bg-white/80 focus:ring-4 focus:ring-blue-100/70"
+            />
           </div>
-        )}
-      </div>
 
+          {isAdmin && (
+            <div>
+              <label
+                htmlFor="package-status"
+                className="mb-2 block text-sm font-medium text-slate-700"
+              >
+                Package status
+              </label>
+
+              <select
+                id="package-status"
+                value={statusFilter}
+                onChange={(event) =>
+                  handleStatusFilterChange(
+                    event.target.value as PackageStatusFilter
+                  )
+                }
+                className="w-full rounded-xl border border-white/70 bg-white/60 px-4 py-3 text-sm text-slate-900 shadow-sm outline-none transition focus:border-blue-400 focus:bg-white/80 focus:ring-4 focus:ring-blue-100/70"
+              >
+                <option value="all">All packages</option>
+                <option value="active">Active packages</option>
+                <option value="inactive">Inactive packages</option>
+              </select>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Package Results */}
       {!isLoading && tablePackages.length === 0 ? (
         <EmptyState
           title={
@@ -261,28 +398,67 @@ function PackagesManagementPage() {
         />
       ) : (
         <>
-          <PackageTable
-            packages={tablePackages}
-            loading={isLoading}
-            readOnly={!isAdmin}
-            processingPackageId={processingPackageId}
-            onEdit={(packageId) => {
-              if (isAdmin) {
-                navigate(`/admin/packages/${packageId}/edit`);
-              }
-            }}
-            onActivate={handleToggleStatus}
-            onDeactivate={handleToggleStatus}
-          />
+          <section className="relative overflow-hidden rounded-2xl border border-white/70 bg-white/45 shadow-lg shadow-slate-900/5 backdrop-blur-2xl transition-all duration-300 hover:bg-white/55 hover:shadow-xl hover:shadow-slate-900/10">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-16 -top-20 h-48 w-48 rounded-full bg-indigo-400/10 blur-3xl"
+            />
 
-          <div className="flex flex-col items-center justify-between gap-4 border-t border-slate-200 pt-4 sm:flex-row">
+            <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 border-b border-white/60 p-5">
+              <div>
+                <h2 className="text-lg font-bold text-slate-900">
+                  Package Inventory
+                </h2>
+
+                <p className="mt-1 text-sm text-slate-500">
+                  Review and manage your tour packages.
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-blue-200/50 bg-blue-50/60 px-3 py-2">
+                <p className="text-xs font-medium text-blue-700">
+                  Total packages
+                </p>
+                <p className="text-lg font-bold tabular-nums text-blue-900">
+                  {totalPackages}
+                </p>
+              </div>
+            </div>
+
+            <div className="relative z-10 p-3 sm:p-5">
+              <PackageTable
+                packages={tablePackages}
+                loading={isLoading}
+                readOnly={!isAdmin}
+                processingPackageId={processingPackageId}
+                onEdit={(packageId) => {
+                  if (isAdmin) {
+                    navigate(`/admin/packages/${packageId}/edit`);
+                  }
+                }}
+                onActivate={handleToggleStatus}
+                onDeactivate={handleToggleStatus}
+                onDelete={handleDeletePackage}
+              />
+            </div>
+          </section>
+
+          {/* Pagination */}
+          <div className="flex flex-col items-center justify-between gap-4 rounded-2xl border border-white/70 bg-white/40 p-4 shadow-sm backdrop-blur-xl sm:flex-row sm:px-5">
             <p className="text-sm text-slate-600">
               Total packages:{" "}
               <span className="font-semibold text-slate-900">
                 {totalPackages}
               </span>
               {" · "}
-              Page {currentPage} of {Math.max(1, totalPages)}
+              Page{" "}
+              <span className="font-semibold text-slate-900">
+                {currentPage}
+              </span>{" "}
+              of{" "}
+              <span className="font-semibold text-slate-900">
+                {Math.max(1, totalPages)}
+              </span>
             </p>
 
             <div className="flex items-center gap-2">
@@ -290,7 +466,9 @@ function PackagesManagementPage() {
                 variant="secondary"
                 disabled={isLoading || currentPage <= 1}
                 onClick={() =>
-                  setPage((previous) => Math.max(1, previous - 1))
+                  setPage((previous) =>
+                    Math.max(1, previous - 1)
+                  )
                 }
               >
                 Previous

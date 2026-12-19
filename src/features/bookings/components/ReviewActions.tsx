@@ -40,40 +40,55 @@ function ReviewActions({
 }: ReviewActionsProps) {
   if (status !== "pending") {
     return (
-      <p className="text-sm font-medium text-slate-500">
-        {getStatusMessage(status)}
-      </p>
+      <div className="rounded-xl border border-white/60 bg-white/30 px-4 py-3 backdrop-blur-xl">
+        <p className="text-sm font-medium text-slate-600">
+          {getStatusMessage(status)}
+        </p>
+      </div>
     );
   }
 
   return (
-    <div className="space-y-2">
-      <div className="flex flex-wrap gap-3">
-        <Button
-          variant="primary"
-          size="md"
-          loading={loading}
-          disabled={loading || approvalDisabled}
-          onClick={onApprove}
-        >
-          Approve Booking
-        </Button>
+    <div className="relative space-y-3 overflow-hidden rounded-2xl border border-white/70 bg-white/35 p-4 shadow-lg shadow-slate-900/5 backdrop-blur-2xl transition-all duration-300 hover:bg-white/45">
+      <div className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-blue-400/10 blur-3xl" />
 
-        <Button
-          variant="danger"
-          size="md"
-          disabled={loading}
-          onClick={onReject}
-        >
-          Reject Booking
-        </Button>
-      </div>
-
-      {approvalDisabled && approvalDisabledReason && (
-        <p className="max-w-sm text-xs text-amber-700" role="status">
-          {approvalDisabledReason}
+      <div className="relative z-10">
+        <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
+          Booking review
         </p>
-      )}
+
+        <div className="flex flex-wrap gap-3">
+          <Button
+            variant="primary"
+            size="md"
+            loading={loading}
+            disabled={loading || approvalDisabled}
+            onClick={onApprove}
+          >
+            Approve Booking
+          </Button>
+
+          <Button
+            variant="danger"
+            size="md"
+            disabled={loading}
+            onClick={onReject}
+          >
+            Reject Booking
+          </Button>
+        </div>
+
+        {approvalDisabled && approvalDisabledReason && (
+          <div
+            className="mt-3 rounded-xl border border-amber-300/40 bg-amber-50/60 px-3 py-2 backdrop-blur-xl"
+            role="status"
+          >
+            <p className="text-xs leading-relaxed text-amber-700">
+              {approvalDisabledReason}
+            </p>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

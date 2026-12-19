@@ -1,33 +1,47 @@
 
 import { Link } from "react-router-dom";
+import { ArrowRight, Compass, MapPin } from "lucide-react";
 
 const quickLinks = [
   { label: "Home", path: "/" },
   { label: "Tour Packages", path: "/packages" },
-  { label: "Destinations", path: "/#destinations" },
-  { label: "About Us", path: "/#about" },
-  { label: "Contact", path: "/#contact" },
+  { label: "Destinations", path: "/destinations" },
+  { label: "About Us", path: "/about" },
+  { label: "Contact", path: "/contact" },
 ];
 
 function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-slate-800 bg-blue-950 text-slate-300">
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-3">
+    <footer className="relative isolate mt-auto overflow-hidden border-t border-white/15 bg-[#14243D]/95 text-slate-200 shadow-[0_-12px_40px_rgba(20,36,61,0.12)] backdrop-blur-2xl">
+      <div
+        className="pointer-events-none absolute -left-32 -top-32 size-96 rounded-full bg-[#367F91]/20 blur-3xl"
+        aria-hidden="true"
+      />
 
-          {/* Brand Information */}
+      <div
+        className="pointer-events-none absolute -bottom-40 -right-24 size-96 rounded-full bg-[#263F59]/70 blur-3xl"
+        aria-hidden="true"
+      />
+
+      <div
+        className="pointer-events-none absolute right-1/3 top-0 size-72 rounded-full bg-[#A77E5A]/10 blur-3xl"
+        aria-hidden="true"
+      />
+
+      <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-16">
           <div>
             <Link
               to="/"
-              className="inline-flex items-center gap-3"
+              className="group inline-flex items-center gap-3"
               aria-label="TourFlow home"
             >
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-600 text-white">
+              <div className="flex size-12 items-center justify-center rounded-2xl border border-white/20 bg-linear-to-br from-[#367F91] to-[#263F59] text-white shadow-lg shadow-black/20 transition duration-300 group-hover:-translate-y-1">
                 <svg
                   viewBox="0 0 24 24"
-                  className="h-6 w-6"
+                  className="size-6"
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="1.8"
@@ -41,31 +55,43 @@ function Footer() {
                 </svg>
               </div>
 
-              <span className="text-2xl font-bold tracking-tight text-white">
-                TourFlow
-              </span>
+              <div className="leading-tight">
+                <span className="block text-2xl font-bold tracking-tight text-white">
+                  TourFlow
+                </span>
+                <span className="mt-1 block text-[10px] font-semibold uppercase tracking-[0.22em] text-[#A9D5D8]">
+                  Explore Beyond
+                </span>
+              </div>
             </Link>
 
-            <p className="mt-5 max-w-sm text-sm leading-7 text-slate-400">
-              Discover destinations, explore exciting tour
-              packages, and plan your next journey with
-              TourFlow. Your next adventure starts here.
+            <p className="mt-6 max-w-sm text-sm leading-7 text-slate-200/85">
+              Discover remarkable destinations, explore thoughtfully
+              selected tour packages, and experience the extraordinary
+              beauty of northern Pakistan with TourFlow.
             </p>
+
+            <div className="mt-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold text-[#B8D9DE] shadow-sm backdrop-blur-2xl">
+              <MapPin className="size-3.5 text-[#78B5C0]" />
+              Discover Northern Pakistan
+            </div>
           </div>
 
-          {/* Quick Links */}
           <div>
-            <h2 className="text-base font-semibold text-white">
-              Quick Links
+            <h2 className="text-sm font-bold uppercase tracking-[0.16em] text-white">
+              Explore TourFlow
             </h2>
 
-            <ul className="mt-5 space-y-3">
+            <div className="mt-3 h-0.5 w-10 rounded-full bg-[#78B5C0]" />
+
+            <ul className="mt-6 space-y-4">
               {quickLinks.map((link) => (
                 <li key={link.path}>
                   <Link
                     to={link.path}
-                    className="text-sm text-slate-400 transition-colors hover:text-white"
+                    className="group inline-flex items-center gap-2 text-sm text-slate-200/80 transition duration-200 hover:translate-x-1 hover:text-[#A9D5D8] focus-visible:outline-none focus-visible:text-[#A9D5D8]"
                   >
+                    <span className="size-1 rounded-full bg-[#78B5C0]/80 transition group-hover:bg-[#A9D5D8]" />
                     {link.label}
                   </Link>
                 </li>
@@ -73,46 +99,38 @@ function Footer() {
             </ul>
           </div>
 
-          {/* Platform Information */}
           <div>
-            <h2 className="text-base font-semibold text-white">
-              Plan Your Journey
+            <h2 className="text-sm font-bold uppercase tracking-[0.16em] text-white">
+              Start Your Journey
             </h2>
 
-            <p className="mt-5 text-sm leading-7 text-slate-400">
-              Browse available tour packages and submit a
-              booking request. Our team can review your
-              request and help you plan your trip.
+            <div className="mt-3 h-0.5 w-10 rounded-full bg-[#78B5C0]" />
+
+            <p className="mt-6 text-sm leading-7 text-slate-200/85">
+              Browse destinations and available tour packages, then
+              submit your booking request. Our team can review your
+              request and help you plan your next journey.
             </p>
 
             <Link
               to="/packages"
-              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-blue-950"
+              className="group mt-7 inline-flex max-w-full items-center gap-3 rounded-xl border border-[#78B5C0]/45 bg-white/10 px-5 py-3.5 text-sm font-semibold text-white shadow-lg shadow-black/10 backdrop-blur-2xl transition duration-300 hover:-translate-y-0.5 hover:border-[#78B5C0]/80 hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#78B5C0]"
             >
-              Explore Packages
-              <svg
-                viewBox="0 0 24 24"
-                className="h-4 w-4"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M5 12h14m-7-7 7 7-7 7" />
-              </svg>
+              <Compass className="size-4 shrink-0 text-[#A9D5D8]" />
+              <span>Explore Packages</span>
+              <ArrowRight className="size-4 shrink-0 transition-transform duration-300 group-hover:translate-x-1" />
             </Link>
           </div>
         </div>
 
-        {/* Copyright */}
-        <div className="mt-12 flex flex-col gap-3 border-t border-slate-800 pt-6 text-center sm:flex-row sm:items-center sm:justify-between sm:text-left">
-          <p className="text-xs text-slate-400">
+        <div className="mt-14 h-px bg-linear-to-r from-transparent via-white/25 to-transparent" />
+
+        <div className="flex flex-col gap-4 pt-7 text-center sm:flex-row sm:items-center sm:justify-between sm:text-left">
+          <p className="text-xs text-slate-300/85">
             © {currentYear} TourFlow. All rights reserved.
           </p>
 
-          <p className="text-xs text-slate-500">
+          <p className="text-xs font-semibold tracking-wide text-[#B8D9DE]">
             Explore Beyond. Travel Better.
           </p>
         </div>

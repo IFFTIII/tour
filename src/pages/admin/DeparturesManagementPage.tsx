@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import {
   useMutation,
   useQuery,
@@ -25,11 +25,10 @@ import type {
   UpdateDepartureStatusPayload,
 } from "../../features/departures/types/departure.types";
 
-import type {
-  TourPackage,
-} from "../../features/packages/types/package.types";
+import type { TourPackage } from "../../features/packages/types/package.types";
 
 import Button from "../../components/ui/Button";
+import AdminPageHeader from "../../layouts/AdminPageHeader";
 
 const departureQueryKey = ["departures"];
 
@@ -110,11 +109,17 @@ function getDeparturePackageId(departure: Departure): string {
 function formatDate(date: string): string {
   if (!date) return "—";
 
+  const parsedDate = new Date(date);
+
+  if (Number.isNaN(parsedDate.getTime())) {
+    return "—";
+  }
+
   return new Intl.DateTimeFormat("en-GB", {
     day: "2-digit",
     month: "short",
     year: "numeric",
-  }).format(new Date(date));
+  }).format(parsedDate);
 }
 
 function getDateInputValue(date: string): string {
@@ -146,18 +151,71 @@ function getTodayInputValue(): string {
 function statusClasses(status: DepartureStatus): string {
   switch (status) {
     case "scheduled":
-      return "bg-green-100 text-green-700";
+      return "border-emerald-400/20 bg-emerald-400/10 text-emerald-700";
 
     case "cancelled":
-      return "bg-red-100 text-red-700";
+      return "border-rose-400/20 bg-rose-400/10 text-rose-700";
 
     case "completed":
-      return "bg-slate-200 text-slate-700";
+      return "border-slate-300/60 bg-slate-400/10 text-slate-600";
 
     default:
-      return "bg-slate-100 text-slate-600";
+      return "border-slate-300/60 bg-slate-400/10 text-slate-600";
   }
 }
+
+function StatCard({
+  title,
+  value,
+  icon,
+  iconClass,
+  description,
+}: {
+  title: string;
+  value: number;
+  icon: React.ReactNode;
+  iconClass: string;
+  description?: string;
+}) {
+  return (
+    <div className="relative overflow-hidden rounded-2xl border border-white/70 bg-white/45 p-5 shadow-lg shadow-slate-900/5 backdrop-blur-2xl transition-all duration-300 hover:bg-white/55 hover:shadow-xl hover:shadow-slate-900/10">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full bg-blue-400/10 blur-3xl"
+      />
+
+      <div className="relative z-10 flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-sm font-medium text-slate-500">
+            {title}
+          </p>
+
+          <p className="mt-3 text-3xl font-bold tracking-tight text-slate-900">
+            {value.toLocaleString()}
+          </p>
+
+          {description && (
+            <p className="mt-2 text-xs text-slate-500">
+              {description}
+            </p>
+          )}
+        </div>
+
+        <div
+          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/50 ${iconClass}`}
+        >
+          {icon}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const inputClasses =
+  "w-full rounded-xl border border-white/70 bg-white/40 px-3 py-2.5 text-sm text-slate-700 shadow-sm outline-none backdrop-blur-xl transition placeholder:text-slate-400 hover:bg-white/55 focus:border-blue-400/60 focus:bg-white/65 focus:ring-2 focus:ring-blue-400/15 disabled:cursor-not-allowed disabled:bg-slate-100/60 disabled:opacity-70";
+
+const labelClasses =
+  "mb-2 block text-sm font-semibold text-slate-700";
 
 function DeparturesManagementPage() {
   const queryClient = useQueryClient();
@@ -204,8 +262,9 @@ function DeparturesManagementPage() {
 
   const departures = departuresQuery.data?.departures ?? [];
 
-  const packages = (packagesQuery.data?.packages ?? [])
-    .filter((item) => getPackageId(item));
+  const packages = (packagesQuery.data?.packages ?? []).filter(
+    (item) => getPackageId(item),
+  );
 
   const createMutation = useMutation({
     mutationFn: (payload: CreateDeparturePayload) =>
@@ -251,7 +310,6 @@ function DeparturesManagementPage() {
     },
   });
 
-  // Uses the discriminated status payload type.
   const statusMutation = useMutation({
     mutationFn: (payload: UpdateDepartureStatusPayload) =>
       departureService.updateDepartureStatus(payload),
@@ -322,9 +380,7 @@ function DeparturesManagementPage() {
     setShowForm(true);
   }
 
-  function handleSubmit(
-    event: React.FormEvent<HTMLFormElement>,
-  ) {
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setFormError("");
 
@@ -414,7 +470,7 @@ function DeparturesManagementPage() {
   }
 
   function handleCancellationSubmit(
-    event: React.FormEvent<HTMLFormElement>,
+    event: FormEvent<HTMLFormElement>,
   ) {
     event.preventDefault();
 
@@ -473,8 +529,7 @@ function DeparturesManagementPage() {
   }
 
   const isSaving =
-    createMutation.isPending ||
-    updateMutation.isPending;
+    createMutation.isPending || updateMutation.isPending;
 
   const scheduledCount = departures.filter(
     (item) => item.status === "scheduled",
@@ -488,9 +543,7 @@ function DeparturesManagementPage() {
   const availableSeats = departures.reduce(
     (total, item) =>
       total +
-      (item.status === "scheduled"
-        ? item.remainingSeats
-        : 0),
+      (item.status === "scheduled" ? item.remainingSeats : 0),
     0,
   );
 
@@ -507,89 +560,73 @@ function DeparturesManagementPage() {
       : "";
 
   return (
-    <div className="space-y-6">
-      {/* Page heading */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">
-            Departure Management
-          </h1>
+    <div className="min-h-screen space-y-7 bg-linear-to-br from-slate-50 via-blue-50/40 to-indigo-50/40 p-4 sm:p-6 lg:p-8">
+      <AdminPageHeader
+        title="Departure Management"
+        description="Create, review and manage tour departure schedules, availability and cancellation requests."
+      />
 
-          <p className="mt-1 text-sm text-slate-500">
-            Create and manage scheduled tour departure dates.
-          </p>
-        </div>
+      {/* Page Actions */}
+      <div className="flex flex-col justify-end gap-3 sm:flex-row">
+        <Button
+          variant="outline"
+          onClick={() => {
+            void departuresQuery.refetch();
+          }}
+          disabled={departuresQuery.isFetching}
+        >
+          <RefreshCw
+            className={`mr-2 h-4 w-4 ${
+              departuresQuery.isFetching ? "animate-spin" : ""
+            }`}
+          />
+          Refresh
+        </Button>
 
-        <div className="flex gap-2">
-          <Button
-            variant="outline"
-            onClick={() => {
-              void departuresQuery.refetch();
-            }}
-          >
-            <RefreshCw className="mr-2 h-4 w-4" />
-            Refresh
-          </Button>
-
-          <Button onClick={openCreateForm}>
-            <Plus className="mr-2 h-4 w-4" />
-            Add Departure
-          </Button>
-        </div>
+        <Button onClick={openCreateForm}>
+          <Plus className="mr-2 h-4 w-4" />
+          Add Departure
+        </Button>
       </div>
 
-      {/* Summary cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
-          <div className="flex items-center justify-between">
-            <p className="text-sm text-slate-500">
-              Total Departures
-            </p>
-            <CalendarDays className="h-5 w-5 text-blue-600" />
-          </div>
+      {/* Summary Cards */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <StatCard
+          title="Total Departures"
+          value={departures.length}
+          icon={<CalendarDays className="h-5 w-5" />}
+          iconClass="bg-blue-400/10 text-blue-700"
+          description="All departure schedules"
+        />
 
-          <p className="mt-3 text-2xl font-bold text-slate-900">
-            {departures.length}
-          </p>
-        </div>
+        <StatCard
+          title="Scheduled Departures"
+          value={scheduledCount}
+          icon={<CalendarDays className="h-5 w-5" />}
+          iconClass="bg-emerald-400/10 text-emerald-700"
+          description="Currently available schedules"
+        />
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
-          <div className="flex items-center justify-between">
-            <p className="text-sm text-slate-500">
-              Scheduled Departures
-            </p>
-            <CalendarDays className="h-5 w-5 text-green-600" />
-          </div>
-
-          <p className="mt-3 text-2xl font-bold text-slate-900">
-            {scheduledCount}
-          </p>
-        </div>
-
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
-          <div className="flex items-center justify-between">
-            <p className="text-sm text-slate-500">
-              Available Seats
-            </p>
-            <Users className="h-5 w-5 text-teal-600" />
-          </div>
-
-          <p className="mt-3 text-2xl font-bold text-slate-900">
-            {availableSeats}
-          </p>
-
-          <p className="mt-1 text-xs text-slate-400">
-            Total capacity: {totalSeats}
-          </p>
-        </div>
+        <StatCard
+          title="Available Seats"
+          value={availableSeats}
+          icon={<Users className="h-5 w-5" />}
+          iconClass="bg-violet-400/10 text-violet-700"
+          description={`Total capacity: ${totalSeats.toLocaleString()} seats`}
+        />
       </div>
 
-      {/* Create / edit form */}
+      {/* Create / Edit Form */}
       {showForm && (
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-          <div className="mb-6 flex items-center justify-between">
+        <section className="relative overflow-hidden rounded-2xl border border-white/70 bg-white/45 p-5 shadow-lg shadow-slate-900/5 backdrop-blur-2xl sm:p-6">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-blue-400/10 blur-3xl"
+          />
+
+          <div className="relative z-10 mb-6 flex items-center justify-between gap-4 border-b border-white/60 pb-5">
             <div>
-              <h2 className="text-lg font-semibold text-slate-900">
+              <h2 className="text-lg font-bold text-slate-900">
                 {editingDeparture
                   ? "Edit Departure"
                   : "Create New Departure"}
@@ -603,19 +640,22 @@ function DeparturesManagementPage() {
             <button
               type="button"
               onClick={closeForm}
-              className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"
+              className="rounded-xl border border-white/60 bg-white/40 p-2 text-slate-500 shadow-sm transition hover:bg-white/80 hover:text-slate-800"
               aria-label="Close form"
             >
               <X className="h-5 w-5" />
             </button>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form
+            onSubmit={handleSubmit}
+            className="relative z-10 space-y-5"
+          >
             <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
               <div className="md:col-span-2">
                 <label
                   htmlFor="departure-package"
-                  className="mb-2 block text-sm font-medium text-slate-700"
+                  className={labelClasses}
                 >
                   Tour Package
                 </label>
@@ -633,7 +673,7 @@ function DeparturesManagementPage() {
                       packageId: event.target.value,
                     }))
                   }
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100"
+                  className={inputClasses}
                 >
                   <option value="">
                     Select a tour package
@@ -650,20 +690,20 @@ function DeparturesManagementPage() {
                 </select>
 
                 {packagesQuery.isLoading && (
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-2 text-xs text-slate-500">
                     Loading packages...
                   </p>
                 )}
 
                 {!packagesQuery.isLoading &&
                   packages.length === 0 && (
-                    <p className="mt-1 text-xs text-amber-600">
+                    <p className="mt-2 text-xs text-amber-700">
                       No active packages available. Create or activate a package first.
                     </p>
                   )}
 
                 {packagesQuery.isError && (
-                  <p className="mt-1 text-xs text-red-600">
+                  <p className="mt-2 text-xs text-rose-600">
                     Unable to load packages. Refresh and try again.
                   </p>
                 )}
@@ -672,7 +712,7 @@ function DeparturesManagementPage() {
               <div>
                 <label
                   htmlFor="departure-date"
-                  className="mb-2 block text-sm font-medium text-slate-700"
+                  className={labelClasses}
                 >
                   Departure Date
                 </label>
@@ -689,14 +729,14 @@ function DeparturesManagementPage() {
                     }))
                   }
                   required
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  className={inputClasses}
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="departure-end-date"
-                  className="mb-2 block text-sm font-medium text-slate-700"
+                  className={labelClasses}
                 >
                   Return Date
                 </label>
@@ -713,14 +753,14 @@ function DeparturesManagementPage() {
                     }))
                   }
                   required
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  className={inputClasses}
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="departure-capacity"
-                  className="mb-2 block text-sm font-medium text-slate-700"
+                  className={labelClasses}
                 >
                   Total Capacity
                 </label>
@@ -739,11 +779,11 @@ function DeparturesManagementPage() {
                     }))
                   }
                   required
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  className={inputClasses}
                 />
 
                 {editingDeparture && (
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-2 text-xs text-slate-500">
                     Capacity cannot be lower than already reserved seats.
                   </p>
                 )}
@@ -752,7 +792,7 @@ function DeparturesManagementPage() {
               <div className="md:col-span-2">
                 <label
                   htmlFor="departure-notes"
-                  className="mb-2 block text-sm font-medium text-slate-700"
+                  className={labelClasses}
                 >
                   Notes (Optional)
                 </label>
@@ -769,18 +809,21 @@ function DeparturesManagementPage() {
                     }))
                   }
                   placeholder="Add any special information about this departure..."
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  className={`${inputClasses} resize-y`}
                 />
               </div>
             </div>
 
             {formError && (
-              <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+              <div
+                role="alert"
+                className="rounded-xl border border-rose-300/50 bg-rose-50/70 px-4 py-3 text-sm text-rose-700 shadow-sm"
+              >
                 {formError}
               </div>
             )}
 
-            <div className="flex flex-wrap justify-end gap-3">
+            <div className="flex flex-wrap justify-end gap-3 border-t border-white/60 pt-5">
               <Button
                 type="button"
                 variant="outline"
@@ -804,29 +847,45 @@ function DeparturesManagementPage() {
               </Button>
             </div>
           </form>
-        </div>
+        </section>
       )}
 
-      {/* Departure table */}
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-        <div className="border-b border-slate-200 px-5 py-4">
-          <h2 className="font-semibold text-slate-900">
+      {/* Departure Table */}
+      <section className="relative overflow-hidden rounded-2xl border border-white/70 bg-white/45 shadow-lg shadow-slate-900/5 backdrop-blur-2xl transition-all duration-300 hover:shadow-xl hover:shadow-slate-900/10">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-indigo-400/10 blur-3xl"
+        />
+
+        <div className="relative z-10 flex flex-col gap-2 border-b border-white/60 p-5">
+          <h2 className="text-lg font-bold text-slate-900">
             All Departures
           </h2>
 
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="text-sm text-slate-500">
             Manage the scheduled dates for your tour packages.
           </p>
         </div>
 
         {departuresQuery.isLoading ? (
-          <div className="p-10 text-center text-sm text-slate-500">
-            Loading departures...
+          <div className="relative z-10 space-y-3 p-6">
+            <div className="h-10 animate-pulse rounded-xl bg-white/40" />
+            <div className="h-14 animate-pulse rounded-xl bg-white/30" />
+            <div className="h-14 animate-pulse rounded-xl bg-white/30" />
+            <div className="h-14 animate-pulse rounded-xl bg-white/30" />
           </div>
         ) : departuresQuery.isError ? (
-          <div className="p-10 text-center">
-            <p className="text-sm text-red-600">
-              Unable to load departures.
+          <div className="relative z-10 px-6 py-14 text-center">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-rose-300/30 bg-rose-400/10 text-rose-600">
+              <CalendarDays className="h-6 w-6" />
+            </div>
+
+            <h3 className="mt-4 font-semibold text-slate-900">
+              Unable to load departures
+            </h3>
+
+            <p className="mt-1 text-sm text-slate-500">
+              Something went wrong while retrieving departure schedules.
             </p>
 
             <button
@@ -834,16 +893,18 @@ function DeparturesManagementPage() {
               onClick={() => {
                 void departuresQuery.refetch();
               }}
-              className="mt-3 text-sm font-medium text-blue-600 hover:underline"
+              className="mt-4 rounded-lg border border-blue-400/25 bg-blue-400/10 px-4 py-2 text-sm font-semibold text-blue-700 transition hover:bg-blue-400/20"
             >
               Try again
             </button>
           </div>
         ) : departures.length === 0 ? (
-          <div className="p-10 text-center">
-            <CalendarDays className="mx-auto h-10 w-10 text-slate-300" />
+          <div className="relative z-10 px-6 py-14 text-center">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-white/60 bg-white/40 text-slate-400">
+              <CalendarDays className="h-7 w-7" />
+            </div>
 
-            <h3 className="mt-3 font-semibold text-slate-800">
+            <h3 className="mt-4 font-semibold text-slate-900">
               No departures created
             </h3>
 
@@ -851,7 +912,7 @@ function DeparturesManagementPage() {
               Create a departure schedule so customers can book your tours.
             </p>
 
-            <div className="mt-4">
+            <div className="mt-5">
               <Button onClick={openCreateForm}>
                 <Plus className="mr-2 h-4 w-4" />
                 Create First Departure
@@ -859,32 +920,46 @@ function DeparturesManagementPage() {
             </div>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="relative z-10 overflow-x-auto">
             <table className="w-full min-w-225 text-left text-sm">
-              <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+              <thead className="bg-white/25">
                 <tr>
-                  <th className="px-5 py-4 font-semibold">Package</th>
-                  <th className="px-5 py-4 font-semibold">Departure</th>
-                  <th className="px-5 py-4 font-semibold">Return</th>
-                  <th className="px-5 py-4 font-semibold">Capacity</th>
-                  <th className="px-5 py-4 font-semibold">Available</th>
-                  <th className="px-5 py-4 font-semibold">Status</th>
-                  <th className="px-5 py-4 text-right font-semibold">Actions</th>
+                  <th className="px-5 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    Package
+                  </th>
+                  <th className="px-5 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    Departure
+                  </th>
+                  <th className="px-5 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    Return
+                  </th>
+                  <th className="px-5 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    Capacity
+                  </th>
+                  <th className="px-5 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    Available
+                  </th>
+                  <th className="px-5 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    Status
+                  </th>
+                  <th className="px-5 py-4 text-right text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    Actions
+                  </th>
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-white/50">
                 {departures.map((departure) => (
                   <tr
                     key={departure.id}
-                    className="hover:bg-slate-50"
+                    className="transition-colors hover:bg-white/35"
                   >
                     <td className="px-5 py-4">
-                      <p className="font-medium text-slate-900">
+                      <p className="font-semibold text-slate-900">
                         {getDeparturePackageName(departure)}
                       </p>
 
-                      <p className="mt-1 text-xs text-slate-500">
+                      <p className="mt-1 max-w-xs truncate text-xs text-slate-500">
                         {departure.notes || "No additional notes"}
                       </p>
                     </td>
@@ -897,31 +972,41 @@ function DeparturesManagementPage() {
                       {formatDate(departure.endDate)}
                     </td>
 
-                    <td className="px-5 py-4 text-slate-700">
-                      {departure.capacity}
+                    <td className="px-5 py-4 font-medium text-slate-700">
+                      {departure.capacity.toLocaleString()}
                     </td>
 
-                    <td className="px-5 py-4 font-medium text-slate-700">
-                      {departure.remainingSeats}
+                    <td className="px-5 py-4 font-semibold text-slate-700">
+                      {departure.remainingSeats.toLocaleString()}
                     </td>
 
                     <td className="px-5 py-4">
                       <span
-                        className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold capitalize ${statusClasses(departure.status)}`}
+                        className={`inline-flex items-center rounded-full border px-3 py-1.5 text-xs font-semibold capitalize ${statusClasses(departure.status)}`}
                       >
+                        <span
+                          className={`mr-2 h-1.5 w-1.5 rounded-full ${
+                            departure.status === "scheduled"
+                              ? "bg-emerald-500"
+                              : departure.status === "cancelled"
+                                ? "bg-rose-500"
+                                : "bg-slate-400"
+                          }`}
+                        />
                         {departure.status}
                       </span>
                     </td>
 
                     <td className="px-5 py-4">
-                      <div className="flex items-center justify-end gap-2">
+                      <div className="flex items-center justify-end gap-1.5">
                         {departure.status === "scheduled" && (
                           <>
                             <button
                               type="button"
                               title="Edit departure"
+                              aria-label="Edit departure"
                               onClick={() => openEditForm(departure)}
-                              className="rounded-lg p-2 text-blue-600 hover:bg-blue-50"
+                              className="rounded-lg border border-blue-400/20 bg-blue-400/10 p-2 text-blue-700 transition hover:bg-blue-400/20"
                             >
                               <Pencil className="h-4 w-4" />
                             </button>
@@ -933,7 +1018,7 @@ function DeparturesManagementPage() {
                                 openCancellationDialog(departure)
                               }
                               disabled={statusMutation.isPending}
-                              className="rounded-lg px-2 py-1.5 text-xs font-medium text-amber-700 hover:bg-amber-50 disabled:opacity-50"
+                              className="rounded-lg border border-amber-400/20 bg-amber-400/10 px-2.5 py-2 text-xs font-semibold text-amber-700 transition hover:bg-amber-400/20 disabled:cursor-not-allowed disabled:opacity-50"
                             >
                               Cancel
                             </button>
@@ -948,7 +1033,7 @@ function DeparturesManagementPage() {
                                 )
                               }
                               disabled={statusMutation.isPending}
-                              className="rounded-lg px-2 py-1.5 text-xs font-medium text-green-700 hover:bg-green-50 disabled:opacity-50"
+                              className="rounded-lg border border-emerald-400/20 bg-emerald-400/10 px-2.5 py-2 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-400/20 disabled:cursor-not-allowed disabled:opacity-50"
                             >
                               Complete
                             </button>
@@ -956,9 +1041,10 @@ function DeparturesManagementPage() {
                             <button
                               type="button"
                               title="Delete departure"
+                              aria-label="Delete departure"
                               onClick={() => handleDelete(departure)}
                               disabled={deleteMutation.isPending}
-                              className="rounded-lg p-2 text-red-600 hover:bg-red-50 disabled:opacity-50"
+                              className="rounded-lg border border-rose-400/20 bg-rose-400/10 p-2 text-rose-700 transition hover:bg-rose-400/20 disabled:cursor-not-allowed disabled:opacity-50"
                             >
                               <Trash2 className="h-4 w-4" />
                             </button>
@@ -972,25 +1058,30 @@ function DeparturesManagementPage() {
             </table>
           </div>
         )}
-      </div>
+      </section>
 
-      {/* Cancellation dialog */}
+      {/* Cancellation Dialog */}
       {cancellingDeparture && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4 backdrop-blur-sm"
           role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              closeCancellationDialog();
+            }
+          }}
         >
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby="cancel-departure-title"
-            className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl"
+            className="my-auto w-full max-w-lg overflow-hidden rounded-2xl border border-white/70 bg-white/85 shadow-2xl shadow-slate-950/20 backdrop-blur-2xl"
           >
-            <div className="mb-4 flex items-start justify-between gap-4">
+            <div className="flex items-start justify-between gap-4 border-b border-white/60 bg-white/50 px-6 py-5">
               <div>
                 <h2
                   id="cancel-departure-title"
-                  className="text-lg font-semibold text-slate-900"
+                  className="text-lg font-bold text-slate-900"
                 >
                   Cancel Departure
                 </h2>
@@ -1004,7 +1095,7 @@ function DeparturesManagementPage() {
                 type="button"
                 onClick={closeCancellationDialog}
                 disabled={statusMutation.isPending}
-                className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 disabled:opacity-50"
+                className="rounded-lg border border-white/60 bg-white/40 p-2 text-slate-500 transition hover:bg-white/80 hover:text-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
                 aria-label="Close cancellation dialog"
               >
                 <X className="h-5 w-5" />
@@ -1013,14 +1104,14 @@ function DeparturesManagementPage() {
 
             <form
               onSubmit={handleCancellationSubmit}
-              className="space-y-4"
+              className="space-y-5 p-6"
             >
               <div>
                 <label
                   htmlFor="departure-cancellation-reason"
-                  className="mb-2 block text-sm font-medium text-slate-700"
+                  className={labelClasses}
                 >
-                  Cancellation reason
+                  Cancellation Reason
                 </label>
 
                 <textarea
@@ -1036,10 +1127,10 @@ function DeparturesManagementPage() {
                     setCancellationError("");
                   }}
                   placeholder="Explain why this departure is being cancelled..."
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100"
+                  className={`${inputClasses} resize-y`}
                 />
 
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-2 text-xs text-slate-500">
                   Minimum 5 and maximum 1000 characters.
                 </p>
               </div>
@@ -1047,13 +1138,13 @@ function DeparturesManagementPage() {
               {cancellationError && (
                 <div
                   role="alert"
-                  className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700"
+                  className="rounded-xl border border-rose-300/50 bg-rose-50/70 px-4 py-3 text-sm text-rose-700"
                 >
                   {cancellationError}
                 </div>
               )}
 
-              <div className="flex justify-end gap-3">
+              <div className="flex flex-wrap justify-end gap-3 border-t border-white/60 pt-5">
                 <Button
                   type="button"
                   variant="outline"
@@ -1081,10 +1172,11 @@ function DeparturesManagementPage() {
         </div>
       )}
 
+      {/* Operation Error */}
       {operationError && (
         <div
           role="alert"
-          className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700"
+          className="rounded-xl border border-rose-300/50 bg-rose-50/70 px-4 py-3 text-sm text-rose-700 shadow-sm"
         >
           {operationError}
         </div>

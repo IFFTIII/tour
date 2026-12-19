@@ -32,23 +32,26 @@ function Button({
   ...rest
 }: ButtonProps) {
   const baseStyles =
-    "inline-flex items-center justify-center gap-2 rounded-xl font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60";
+    "inline-flex min-w-0 items-center justify-center gap-2 rounded-xl border font-semibold backdrop-blur-2xl transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#367F91] focus-visible:ring-offset-2 focus-visible:ring-offset-transparent disabled:cursor-not-allowed disabled:opacity-55 active:scale-[0.98]";
 
   const variants: Record<ButtonVariant, string> = {
     primary:
-      "bg-blue-600 text-white hover:bg-blue-700 focus:ring-blue-500",
+      "border-[#367F91]/45 bg-gradient-to-r from-[#263F59]/95 to-[#367F91]/95 text-white shadow-lg shadow-[#14243D]/15 hover:-translate-y-0.5 hover:border-[#78B5C0] hover:shadow-xl hover:shadow-[#14243D]/20",
+
     secondary:
-      "bg-slate-100 text-slate-800 hover:bg-slate-200 focus:ring-slate-400",
+      "border-white/80 bg-white/65 text-[#263F59] shadow-sm shadow-[#14243D]/5 hover:-translate-y-0.5 hover:bg-white/85 hover:shadow-md",
+
     outline:
-      "border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 focus:ring-blue-500",
+      "border-[#367F91]/35 bg-white/30 text-[#263F59] shadow-sm hover:border-[#367F91]/65 hover:bg-[#367F91]/10 hover:text-[#14243D]",
+
     danger:
-      "bg-red-600 text-white hover:bg-red-700 focus:ring-red-500",
+      "border-red-400/45 bg-red-500/85 text-white shadow-md shadow-red-900/10 hover:-translate-y-0.5 hover:bg-red-600 hover:shadow-lg",
   };
 
   const sizes: Record<ButtonSize, string> = {
-    sm: "px-3 py-2 text-sm",
-    md: "px-4 py-2.5 text-sm",
-    lg: "px-6 py-3 text-base",
+    sm: "min-h-9 px-3 py-2 text-xs sm:text-sm",
+    md: "min-h-10 px-4 py-2.5 text-sm",
+    lg: "min-h-12 px-6 py-3 text-sm sm:text-base",
   };
 
   return (
@@ -56,6 +59,7 @@ function Button({
       type={type}
       disabled={disabled || loading}
       onClick={onClick}
+      aria-busy={loading || undefined}
       className={[
         baseStyles,
         variants[variant],
@@ -69,10 +73,11 @@ function Button({
     >
       {loading && (
         <span
-          className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
+          className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent"
           aria-hidden="true"
         />
       )}
+
       {children}
     </button>
   );

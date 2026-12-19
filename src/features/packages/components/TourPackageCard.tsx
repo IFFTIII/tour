@@ -1,5 +1,6 @@
 
 import { useState } from "react";
+
 import Button from "../../../components/ui/Button";
 
 export interface TourPackage {
@@ -31,14 +32,16 @@ function TourPackageCard({
   }).format(tourPackage.price);
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-lg motion-reduce:transform-none">
+    <article className="group relative flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-white/70 bg-white/45 shadow-lg shadow-slate-900/5 backdrop-blur-2xl transition-all duration-300 hover:-translate-y-1 hover:bg-white/55 hover:shadow-xl hover:shadow-slate-900/10 motion-reduce:transform-none">
+      {/* Ambient glow */}
+      <div className="pointer-events-none absolute -right-12 -top-12 z-0 h-36 w-36 rounded-full bg-blue-400/10 blur-3xl" />
 
       {/* Package Image */}
       <button
         type="button"
         onClick={() => onOpen(tourPackage.id)}
         aria-label={`View ${tourPackage.title} details`}
-        className="relative block aspect-16/10 w-full overflow-hidden bg-slate-100 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500"
+        className="relative z-10 block aspect-video w-full overflow-hidden bg-slate-100/60 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500"
       >
         {tourPackage.imageUrl && !imageError ? (
           <img
@@ -49,7 +52,7 @@ function TourPackageCard({
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transform-none"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center bg-linear-to-br from-blue-100 to-teal-50">
+          <div className="flex h-full w-full items-center justify-center bg-linear-to-br from-blue-100/80 to-teal-50/80">
             <svg
               viewBox="0 0 24 24"
               className="h-16 w-16 text-blue-300"
@@ -67,30 +70,34 @@ function TourPackageCard({
           </div>
         )}
 
+        {/* Image overlay */}
+        <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-slate-950/35 via-transparent to-transparent" />
+
         {/* Destination */}
-        <span className="absolute bottom-3 left-3 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-slate-700 shadow-sm backdrop-blur">
+        <span className="absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] truncate rounded-full border border-white/60 bg-white/75 px-3 py-1.5 text-xs font-semibold text-slate-800 shadow-lg backdrop-blur-xl">
           {tourPackage.destination}
         </span>
       </button>
 
       {/* Package Information */}
-      <div className="flex flex-1 flex-col p-5">
-
+      <div className="relative z-10 flex flex-1 flex-col p-5">
         {/* Duration */}
         <div className="mb-3 flex items-center gap-2 text-xs font-medium text-slate-500">
-          <svg
-            viewBox="0 0 24 24"
-            className="h-4 w-4"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <circle cx="12" cy="12" r="9" />
-            <path d="M12 7v5l3 2" />
-          </svg>
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-blue-400/20 bg-blue-400/10 text-blue-600">
+            <svg
+              viewBox="0 0 24 24"
+              className="h-4 w-4"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 2" />
+            </svg>
+          </span>
 
           <span>{tourPackage.duration}</span>
         </div>
@@ -99,7 +106,7 @@ function TourPackageCard({
         <button
           type="button"
           onClick={() => onOpen(tourPackage.id)}
-          className="mb-2 text-left text-lg font-bold leading-snug text-slate-900 transition-colors hover:text-blue-700 focus-visible:outline-none focus-visible:underline"
+          className="mb-2 text-left text-lg font-bold leading-snug text-slate-900 transition-colors duration-200 hover:text-blue-700 focus-visible:outline-none focus-visible:underline"
         >
           {tourPackage.title}
         </button>
@@ -112,19 +119,19 @@ function TourPackageCard({
         )}
 
         {/* Price and Actions */}
-        <div className="mt-auto border-t border-slate-100 pt-4">
+        <div className="mt-auto border-t border-white/60 pt-4">
           <div className="mb-4 flex items-end justify-between gap-2">
-            <div>
-              <p className="text-xs text-slate-500">
+            <div className="min-w-0">
+              <p className="text-xs font-medium text-slate-500">
                 Starting from
               </p>
 
-              <p className="mt-1 text-xl font-bold text-blue-950">
+              <p className="mt-1 wrap-break-words text-xl font-bold tracking-tight text-slate-900">
                 {tourPackage.currency ?? "PKR"} {formattedPrice}
               </p>
             </div>
 
-            <span className="text-xs text-slate-400">
+            <span className="shrink-0 text-xs text-slate-500">
               Per person
             </span>
           </div>

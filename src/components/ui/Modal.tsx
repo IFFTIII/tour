@@ -106,9 +106,10 @@ function Modal({
         fixed inset-0 z-50
         flex items-center justify-center
         overflow-y-auto
-        bg-slate-950/50
+        bg-slate-950/40
         p-4
-        backdrop-blur-sm
+        backdrop-blur-md
+        animate-in fade-in duration-200
       "
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) {
@@ -124,52 +125,78 @@ function Modal({
         tabIndex={-1}
         className="
           relative my-auto w-full max-w-lg
-          rounded-2xl border border-slate-200
-          bg-white p-5 shadow-2xl
+          overflow-hidden rounded-2xl
+          border border-white/70
+          bg-white/75
+          p-5
+          shadow-2xl shadow-slate-950/15
+          backdrop-blur-2xl
+          outline-none
+          animate-in zoom-in-95 duration-200
           sm:p-6
         "
       >
-        {/* Modal Header */}
-        <div className="mb-5 flex items-center justify-between gap-4">
-          <h2
-            id={titleId}
-            className="text-lg font-bold text-slate-900 sm:text-xl"
-          >
-            {title}
-          </h2>
+        {/* Ambient Background */}
+        <div
+          className="
+            pointer-events-none absolute
+            -right-20 -top-20
+            h-48 w-48 rounded-full
+            bg-blue-400/10 blur-3xl
+          "
+          aria-hidden="true"
+        />
 
-          <button
-            ref={closeButtonRef}
-            type="button"
-            onClick={() => onCloseRef.current()}
-            aria-label="Close modal"
-            className="
-              inline-flex h-9 w-9 shrink-0
-              items-center justify-center
-              rounded-lg text-slate-500
-              transition-colors
-              hover:bg-slate-100 hover:text-slate-900
-              focus-visible:outline-none
-              focus-visible:ring-2 focus-visible:ring-blue-500
-            "
-          >
-            <svg
-              viewBox="0 0 24 24"
-              className="h-5 w-5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              aria-hidden="true"
+        <div className="relative z-10">
+          {/* Modal Header */}
+          <div className="
+            mb-5 flex items-center justify-between
+            gap-4 border-b border-white/60 pb-4
+          ">
+            <h2
+              id={titleId}
+              className="text-lg font-bold text-slate-900 sm:text-xl"
             >
-              <path d="m18 6-12 12M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
+              {title}
+            </h2>
 
-        {/* Modal Content */}
-        <div className="text-sm text-slate-600">
-          {children}
+            <button
+              ref={closeButtonRef}
+              type="button"
+              onClick={() => onCloseRef.current()}
+              aria-label="Close modal"
+              className="
+                inline-flex h-9 w-9 shrink-0
+                items-center justify-center
+                rounded-xl border border-white/60
+                bg-white/35 text-slate-500
+                backdrop-blur-md
+                transition-all duration-200
+                hover:bg-white/70 hover:text-slate-900
+                hover:shadow-sm
+                focus-visible:outline-none
+                focus-visible:ring-2
+                focus-visible:ring-blue-500
+              "
+            >
+              <svg
+                viewBox="0 0 24 24"
+                className="h-5 w-5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
+                <path d="m18 6-12 12M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          {/* Modal Content */}
+          <div className="text-sm text-slate-600">
+            {children}
+          </div>
         </div>
       </div>
     </div>

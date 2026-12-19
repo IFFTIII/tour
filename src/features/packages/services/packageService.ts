@@ -21,18 +21,36 @@ const packageApi = axios.create({
   },
 });
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    !Array.isArray(value)
+  );
+}
+
 /**
  * Normalize MongoDB package documents for the frontend.
  * MongoDB returns _id, while the frontend uses id.
  */
 const normalizePackage = (value: unknown): TourPackage => {
-  const item = value as Record<string, unknown>;
+  if (!isRecord(value)) {
+    throw new Error("Invalid package data received from the server.");
+  }
 
-  const packageId = item.id ?? item._id;
+  const packageId = value.id ?? value._id;
+
+  if (
+    packageId === undefined ||
+    packageId === null ||
+    String(packageId).trim() === ""
+  ) {
+    throw new Error("Package response is missing its ID.");
+  }
 
   return {
-    ...item,
-    id: packageId ? String(packageId) : "",
+    ...value,
+    id: String(packageId),
   } as TourPackage;
 };
 
@@ -40,14 +58,18 @@ const normalizePackage = (value: unknown): TourPackage => {
  * Normalize package lists returned by the backend.
  */
 const normalizePackageList = (
-  value: PackageListResponse
+  value: unknown
 ): PackageListResponse => {
+  if (!isRecord(value) || !Array.isArray(value.packages)) {
+    throw new Error(
+      "Invalid package list response received from the server."
+    );
+  }
+
   return {
     ...value,
-    packages: Array.isArray(value.packages)
-      ? value.packages.map(normalizePackage)
-      : [],
-  };
+    packages: value.packages.map(normalizePackage),
+  } as PackageListResponse;
 };
 
 /**
@@ -205,6 +227,19 @@ const packageService = {
     });
 
     return normalizePackage(response.data.data);
+  },
+
+  /**
+   * Archive a package.
+   * DELETE /api/packages/:packageId
+   *
+   * The backend currently performs a soft delete by setting
+   * isActive to false. The MongoDB document is retained.
+   */
+  async deletePackage(packageId: string): Promise<void> {
+    await packageApi.delete<PackageApiResponse<null>>(
+      `/${packageId}`
+    );
   },
 };
 

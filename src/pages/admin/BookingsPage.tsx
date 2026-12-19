@@ -4,6 +4,8 @@ import { useNavigate } from "react-router-dom";
 
 import EmptyState from "../../components/feedback/EmptyState";
 import ErrorState from "../../components/feedback/ErrorState";
+import AdminPageHeader from "../../layouts/AdminPageHeader";
+
 
 import BookingTable from "../../features/bookings/components/BookingTable";
 import BookingFilters from "../../features/bookings/components/BookingFilters";
@@ -44,15 +46,15 @@ function BookingsPage() {
       total: bookingList.length,
 
       pending: bookingList.filter(
-        (booking) => booking.status === "pending"
+        (booking) => booking.status === "pending",
       ).length,
 
       approved: bookingList.filter(
-        (booking) => booking.status === "approved"
+        (booking) => booking.status === "approved",
       ).length,
 
       rejected: bookingList.filter(
-        (booking) => booking.status === "rejected"
+        (booking) => booking.status === "rejected",
       ).length,
     };
   }, [bookingList]);
@@ -78,16 +80,11 @@ function BookingsPage() {
   // Handle API errors.
   if (isError) {
     return (
-      <div className="space-y-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">
-            Booking Management
-          </h1>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Review and manage customer booking requests.
-          </p>
-        </div>
+      <div className="space-y-6">
+        <AdminPageHeader
+          title="Booking Management"
+          description="Review and manage customer booking requests."
+        />
 
         <ErrorState
           title="Unable to load bookings"
@@ -107,15 +104,10 @@ function BookingsPage() {
   return (
     <div className="space-y-6">
       {/* Page Header */}
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">
-          Booking Management
-        </h1>
-
-        <p className="mt-1 text-sm text-slate-500">
-          Review and manage customer booking requests.
-        </p>
-      </div>
+      <AdminPageHeader
+        title="Booking Management"
+        description="Review and manage customer booking requests."
+      />
 
       {/* Booking Status Tabs */}
       <StatusTabs
@@ -131,14 +123,21 @@ function BookingsPage() {
         onReset={handleReset}
       />
 
-      {/* Loading State */}
+      {/* Loading and Booking Results */}
       {isLoading ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-12 text-center">
-          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-blue-600" />
+        <div className="relative overflow-hidden rounded-2xl border border-white/70 bg-white/45 p-12 text-center shadow-lg shadow-slate-900/5 backdrop-blur-2xl">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-blue-400/10 blur-3xl"
+          />
 
-          <p className="mt-4 text-sm font-medium text-slate-600">
-            Loading booking records...
-          </p>
+          <div className="relative z-10">
+            <div className="mx-auto h-9 w-9 animate-spin rounded-full border-4 border-white/70 border-t-blue-600" />
+
+            <p className="mt-4 text-sm font-medium text-slate-600">
+              Loading booking records...
+            </p>
+          </div>
         </div>
       ) : bookingList.length === 0 ? (
         <EmptyState

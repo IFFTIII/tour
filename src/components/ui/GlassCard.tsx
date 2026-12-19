@@ -22,17 +22,18 @@ const paddingStyles: Record<CardPadding, string> = {
 
 const variantStyles: Record<CardVariant, string> = {
   glass: [
-    "supports-[backdrop-filter]:bg-white/75",
-    "bg-white",
-    "backdrop-blur-md",
-    "border border-white/60",
+    "border border-white/70",
+    "bg-white/45",
+    "backdrop-blur-2xl",
     "shadow-lg shadow-slate-900/5",
+    "hover:bg-white/55",
+    "hover:shadow-xl hover:shadow-slate-900/10",
   ].join(" "),
 
   solid: [
+    "border border-slate-200/80",
     "bg-white",
-    "border border-slate-200",
-    "shadow-sm",
+    "shadow-sm shadow-slate-900/5",
   ].join(" "),
 };
 
@@ -48,9 +49,8 @@ function GlassCard({
   return (
     <Component
       className={`
-        w-full
-        rounded-2xl
-        transition-all duration-200
+        relative w-full rounded-2xl
+        transition-all duration-300
         ${paddingStyles[padding]}
         ${variantStyles[variant]}
         ${className}

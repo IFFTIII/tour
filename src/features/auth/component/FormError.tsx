@@ -16,10 +16,16 @@ function FormError({
     <div
       role="alert"
       aria-live="assertive"
-      className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4"
+      className="relative flex items-start gap-3 overflow-hidden rounded-xl border border-red-200/70 bg-red-50/45 p-4 shadow-sm shadow-red-900/5 backdrop-blur-xl transition-all duration-300"
     >
+      {/* Subtle ambient background */}
+      <div
+        className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full bg-red-400/10 blur-2xl"
+        aria-hidden="true"
+      />
+
       {/* Error Icon */}
-      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-red-100 text-red-600">
+      <div className="relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-red-300/30 bg-red-100/60 text-red-600 shadow-sm">
         <svg
           viewBox="0 0 24 24"
           fill="none"
@@ -36,7 +42,7 @@ function FormError({
       </div>
 
       {/* Error Message */}
-      <div className="min-w-0 flex-1">
+      <div className="relative z-10 min-w-0 flex-1">
         <p className="text-sm font-semibold text-red-800">
           {title}
         </p>
