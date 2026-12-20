@@ -24,7 +24,20 @@ function Skeleton({
       {Array.from({ length: safeCount }).map((_, index) => (
         <div
           key={index}
-          className={`animate-pulse border border-white/60 bg-white/45 shadow-sm shadow-slate-900/5 backdrop-blur-xl dark:border-slate-700/70 dark:bg-slate-800/60 dark:shadow-black/20 motion-reduce:animate-none ${variants[variant]} ${className}`}
+          className={`
+            animate-pulse
+            border border-slate-200/70
+            bg-slate-200/50
+            shadow-sm shadow-slate-900/5
+            backdrop-blur-xl
+            transition-colors duration-300
+            dark:border-slate-700/70
+            dark:bg-slate-800/70
+            dark:shadow-black/20
+            motion-reduce:animate-none
+            ${variants[variant]}
+            ${className}
+          `}
           aria-hidden="true"
         />
       ))}

@@ -68,6 +68,7 @@ function ServerConnectionGuard({
     };
   }, [retryKey]);
 
+  // Initial connection screen
   if (status === "checking") {
     return (
       <LoadingScreen
@@ -77,14 +78,27 @@ function ServerConnectionGuard({
     );
   }
 
+  // Server unavailable screen
   if (status === "offline") {
     return (
       <main
-        className="flex min-h-screen items-center justify-center bg-[#FAF9F5] px-5 py-12 transition-colors duration-300 dark:bg-slate-950"
+        className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#F4F7F7] px-5 py-12 transition-colors duration-300 dark:bg-[#0B1422]"
         role="alert"
       >
-        <div className="w-full max-w-lg rounded-3xl border border-[#DCE2E3] bg-white p-8 text-center shadow-[0_20px_60px_rgba(20,36,61,0.08)] transition-colors duration-300 dark:border-slate-700 dark:bg-slate-900 dark:shadow-black/30 sm:p-12">
-          <div className="mx-auto mb-7 flex h-20 w-20 items-center justify-center rounded-2xl bg-[#E9E5DB] text-[#367F91] dark:border dark:border-slate-700 dark:bg-slate-800 dark:text-[#8BCBD5]">
+        {/* Ambient background */}
+        <div
+          className="pointer-events-none absolute -left-20 -top-20 size-80 rounded-full bg-[#78B5C0]/15 blur-3xl dark:bg-[#78B5C0]/10"
+          aria-hidden="true"
+        />
+
+        <div
+          className="pointer-events-none absolute -bottom-20 -right-20 size-80 rounded-full bg-[#367F91]/10 blur-3xl dark:bg-[#367F91]/15"
+          aria-hidden="true"
+        />
+
+        {/* Connection error card */}
+        <div className="relative z-10 w-full max-w-lg rounded-3xl border border-white/80 bg-white/85 p-8 text-center shadow-[0_20px_60px_rgba(20,36,61,0.08)] backdrop-blur-xl transition-colors duration-300 dark:border-slate-700/70 dark:bg-slate-900/90 dark:shadow-black/30 sm:p-12">
+          <div className="mx-auto mb-7 flex h-20 w-20 items-center justify-center rounded-2xl border border-[#367F91]/10 bg-[#367F91]/10 text-[#367F91] dark:border-slate-700 dark:bg-slate-800 dark:text-[#8BCBD5]">
             <WifiOff size={36} strokeWidth={1.7} />
           </div>
 

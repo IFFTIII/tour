@@ -8,15 +8,18 @@ import {
 interface AdminPageHeaderProps {
   title: string;
   description: string;
+  eyebrow?: string;
+  footerLabel?: string;
 }
 
 function AdminPageHeader({
   title,
   description,
+  eyebrow = "TourFlow Administration",
+  footerLabel = "Management workspace",
 }: AdminPageHeaderProps) {
   return (
     <header className="relative isolate overflow-hidden rounded-3xl border border-white/15 bg-linear-to-br from-[#14243D] via-[#1D455B] to-[#367F91] px-6 py-7 text-white shadow-xl shadow-[#14243D]/10 sm:px-8 sm:py-9 lg:px-10 lg:py-10">
-      {/* Background decoration */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-10 opacity-[0.12]"
@@ -40,11 +43,10 @@ function AdminPageHeader({
       />
 
       <div className="relative flex flex-col justify-between gap-8 sm:flex-row sm:items-center">
-        {/* Header content */}
         <div className="max-w-3xl">
           <div className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-[#102D43]/70 px-3.5 py-2 text-xs font-bold tracking-wide text-[#F0FCFF] shadow-sm backdrop-blur-md">
             <Sparkles className="h-3.5 w-3.5 text-[#B9E8EF]" />
-            <span>TourFlow Administration</span>
+            <span>{eyebrow}</span>
           </div>
 
           <h1 className="mt-5 text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl lg:text-4xl">
@@ -57,12 +59,11 @@ function AdminPageHeader({
 
           <div className="mt-6 flex items-center gap-2 text-xs font-semibold text-[#E1F5F7]">
             <span className="h-2 w-2 rounded-full bg-emerald-300 shadow-[0_0_10px_rgba(110,231,183,0.8)]" />
-            <span>Management workspace</span>
+            <span>{footerLabel}</span>
             <ArrowUpRight className="h-3.5 w-3.5 text-[#E1F5F7]" />
           </div>
         </div>
 
-        {/* Decorative dashboard emblem */}
         <div className="hidden shrink-0 sm:flex sm:items-center sm:justify-center">
           <div className="relative flex h-28 w-28 items-center justify-center rounded-4xl border border-white/25 bg-[#102D43]/35 shadow-2xl shadow-[#14243D]/20 backdrop-blur-md lg:h-32 lg:w-32">
             <div className="absolute inset-2 rounded-3xl border border-white/20" />

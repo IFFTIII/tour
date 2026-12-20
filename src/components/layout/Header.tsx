@@ -1,7 +1,13 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, Menu, X } from "lucide-react";
+import {
+  ArrowRight,
+  Menu,
+  Moon,
+  Sun,
+  X,
+} from "lucide-react";
 
 import { useAuthContext } from "../../context/AuthContext";
 
@@ -19,16 +25,40 @@ const navigationLinks = [
   { label: "Home", path: "/" },
   { label: "Packages", path: "/packages" },
   { label: "Destinations", path: "/destinations" },
+  { label: "Our Team", path: "/team" },
   { label: "About", path: "/about" },
   { label: "Contact", path: "/contact" },
 ];
 
 function Header({ activePath, onLogin }: HeaderProps) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  const [isDarkMode, setIsDarkMode] = useState(
+    () => localStorage.getItem("tourflow-theme") === "dark"
+  );
+
   const navigate = useNavigate();
   const { user } = useAuthContext();
 
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", isDarkMode);
+
+    document.documentElement.style.colorScheme = isDarkMode
+      ? "dark"
+      : "light";
+
+    localStorage.setItem(
+      "tourflow-theme",
+      isDarkMode ? "dark" : "light"
+    );
+  }, [isDarkMode]);
+
+  const toggleTheme = () => {
+    setIsDarkMode((previous) => !previous);
+  };
+
   const isCustomer = user?.role === "customer";
+
   const isAdminOrStaff =
     user?.role === "admin" || user?.role === "staff";
 
@@ -68,6 +98,49 @@ function Header({ activePath, onLogin }: HeaderProps) {
     navigate("/signup");
   };
 
+  const renderThemeButton = (mobile = false) => (
+    <button
+      type="button"
+      onClick={toggleTheme}
+      aria-label={
+        isDarkMode ? "Switch to light mode" : "Switch to dark mode"
+      }
+      aria-pressed={isDarkMode}
+      title={isDarkMode ? "Switch to light mode" : "Switch to dark mode"}
+      className={`
+        inline-flex shrink-0 items-center justify-center gap-2
+        rounded-xl border border-white/80
+        bg-white/65 text-[#263F59]
+        shadow-sm backdrop-blur-xl
+        transition-all duration-300
+        hover:-translate-y-0.5 hover:border-[#367F91]/50
+        hover:bg-white/90 hover:text-[#367F91]
+        focus-visible:outline-none focus-visible:ring-2
+        focus-visible:ring-[#367F91]
+        dark:border-slate-600 dark:bg-slate-800/80
+        dark:text-slate-100 dark:hover:border-slate-500
+        dark:hover:bg-slate-700 dark:hover:text-[#8BCBD5]
+        ${
+          mobile
+            ? "w-full justify-center px-4 py-3"
+            : "size-10"
+        }
+      `}
+    >
+      {isDarkMode ? (
+        <Sun className="size-5" />
+      ) : (
+        <Moon className="size-5" />
+      )}
+
+      {mobile && (
+        <span className="text-sm font-semibold">
+          {isDarkMode ? "Light Mode" : "Dark Mode"}
+        </span>
+      )}
+    </button>
+  );
+
   const renderAccountLink = (mobile = false) => {
     if (!user || (!isCustomer && !isAdminOrStaff)) {
       return null;
@@ -99,6 +172,7 @@ function Header({ activePath, onLogin }: HeaderProps) {
   return (
     <header className="sticky top-0 z-40 w-full border-b border-white/65 bg-white/65 shadow-lg shadow-[#14243D]/5 backdrop-blur-2xl transition-colors duration-300 dark:border-slate-700/70 dark:bg-slate-950/85 dark:shadow-black/20">
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+        {/* Brand */}
         <Link
           to="/"
           onClick={closeMobileMenu}
@@ -126,12 +200,14 @@ function Header({ activePath, onLogin }: HeaderProps) {
             <span className="block truncate text-xl font-bold tracking-tight text-[#14243D] dark:text-slate-100">
               TourFlow
             </span>
+
             <span className="mt-1 block text-[9px] font-semibold uppercase tracking-[0.2em] text-[#367F91] dark:text-[#8BCBD5]">
               Explore Beyond
             </span>
           </div>
         </Link>
 
+        {/* Desktop navigation */}
         <nav
           aria-label="Main navigation"
           className="hidden items-center gap-1 lg:flex"
@@ -164,7 +240,10 @@ function Header({ activePath, onLogin }: HeaderProps) {
           })}
         </nav>
 
+        {/* Desktop account actions */}
         <div className="hidden items-center gap-3 lg:flex">
+          {renderThemeButton()}
+
           {user ? (
             renderAccountLink()
           ) : (
@@ -188,28 +267,34 @@ function Header({ activePath, onLogin }: HeaderProps) {
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={() =>
-            setIsMobileMenuOpen((previous) => !previous)
-          }
-          aria-label={
-            isMobileMenuOpen
-              ? "Close navigation menu"
-              : "Open navigation menu"
-          }
-          aria-expanded={isMobileMenuOpen}
-          aria-controls="mobile-navigation"
-          className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/80 bg-white/65 text-[#263F59] shadow-sm backdrop-blur-xl transition duration-300 hover:border-[#367F91]/50 hover:bg-white/90 hover:text-[#367F91] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#367F91] dark:border-slate-600 dark:bg-slate-800/80 dark:text-slate-100 dark:hover:border-slate-500 dark:hover:bg-slate-700 dark:hover:text-[#8BCBD5] lg:hidden"
-        >
-          {isMobileMenuOpen ? (
-            <X className="size-5" />
-          ) : (
-            <Menu className="size-5" />
-          )}
-        </button>
+        {/* Mobile controls */}
+        <div className="flex shrink-0 items-center gap-2 lg:hidden">
+          {renderThemeButton()}
+
+          <button
+            type="button"
+            onClick={() =>
+              setIsMobileMenuOpen((previous) => !previous)
+            }
+            aria-label={
+              isMobileMenuOpen
+                ? "Close navigation menu"
+                : "Open navigation menu"
+            }
+            aria-expanded={isMobileMenuOpen}
+            aria-controls="mobile-navigation"
+            className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/80 bg-white/65 text-[#263F59] shadow-sm backdrop-blur-xl transition duration-300 hover:border-[#367F91]/50 hover:bg-white/90 hover:text-[#367F91] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#367F91] dark:border-slate-600 dark:bg-slate-800/80 dark:text-slate-100 dark:hover:border-slate-500 dark:hover:bg-slate-700 dark:hover:text-[#8BCBD5]"
+          >
+            {isMobileMenuOpen ? (
+              <X className="size-5" />
+            ) : (
+              <Menu className="size-5" />
+            )}
+          </button>
+        </div>
       </div>
 
+      {/* Mobile navigation */}
       {isMobileMenuOpen && (
         <nav
           id="mobile-navigation"
@@ -241,7 +326,9 @@ function Header({ activePath, onLogin }: HeaderProps) {
               );
             })}
 
-            <div className="mt-3 border-t border-[#DCE2E3]/80 pt-4 dark:border-slate-700">
+            <div className="mt-3 flex flex-col gap-3 border-t border-[#DCE2E3]/80 pt-4 dark:border-slate-700">
+              {renderThemeButton(true)}
+
               {user ? (
                 renderAccountLink(true)
               ) : (

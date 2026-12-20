@@ -1,10 +1,12 @@
 
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { RefreshCw } from "lucide-react";
 
 import EmptyState from "../../components/feedback/EmptyState";
-import ErrorState from "../../components/feedback/ErrorState";
 import AdminPageHeader from "../../layouts/AdminPageHeader";
+
+import Button from "../../components/ui/Button";
 
 import BookingTable from "../../features/bookings/components/BookingTable";
 import BookingFilters from "../../features/bookings/components/BookingFilters";
@@ -73,6 +75,10 @@ function BookingsPage() {
     });
   };
 
+  const handleRetry = () => {
+    void refetch();
+  };
+
   if (isError) {
     return (
       <div className="space-y-6">
@@ -81,17 +87,31 @@ function BookingsPage() {
           description="Review and manage customer booking requests."
         />
 
-        <ErrorState
-          title="Unable to load bookings"
-          description={
-            error instanceof Error
-              ? error.message
-              : "Please try again to retrieve booking records."
-          }
-          retry={() => {
-            void refetch();
-          }}
-        />
+        <div className="relative overflow-hidden rounded-3xl border border-white/70 bg-white/50 p-4 shadow-xl shadow-[#14243D]/5 backdrop-blur-2xl dark:border-white/10 dark:bg-[#172A40]/70 dark:shadow-black/20">
+          <EmptyState
+            title="Unable to load bookings"
+            description={
+              error instanceof Error
+                ? error.message
+                : "Please try again to retrieve booking records."
+            }
+            action={
+              <Button
+                type="button"
+                onClick={handleRetry}
+                disabled={isLoading}
+              >
+                <span className="inline-flex items-center gap-2">
+                  <RefreshCw
+                    size={16}
+                    className={isLoading ? "animate-spin" : ""}
+                  />
+                  Try Again
+                </span>
+              </Button>
+            }
+          />
+        </div>
       </div>
     );
   }
@@ -104,7 +124,7 @@ function BookingsPage() {
       />
 
       {/* Booking Status Tabs */}
-      <div className="relative overflow-hidden rounded-2xl border border-white/70 bg-white/50 p-3 shadow-lg shadow-[#14243D]/5 backdrop-blur-2xl dark:border-white/10 dark:bg-[#172A40]/70 dark:shadow-black/20">
+      <div className="relative overflow-hidden rounded-2xl border border-white/70 bg-white/50 p-3 shadow-lg shadow-[#14243D]/5 backdrop-blur-2xl transition-colors dark:border-white/10 dark:bg-[#172A40]/70 dark:shadow-black/20">
         <StatusTabs
           activeStatus={filters.status || "All"}
           counts={counts}
@@ -113,7 +133,7 @@ function BookingsPage() {
       </div>
 
       {/* Search and Filters */}
-      <div className="relative overflow-hidden rounded-2xl border border-white/70 bg-white/50 p-3 shadow-lg shadow-[#14243D]/5 backdrop-blur-2xl dark:border-white/10 dark:bg-[#172A40]/70 dark:shadow-black/20">
+      <div className="relative overflow-hidden rounded-2xl border border-white/70 bg-white/50 p-3 shadow-lg shadow-[#14243D]/5 backdrop-blur-2xl transition-colors dark:border-white/10 dark:bg-[#172A40]/70 dark:shadow-black/20">
         <BookingFilters
           filters={filters}
           onChange={setFilters}
@@ -123,7 +143,7 @@ function BookingsPage() {
 
       {/* Loading and Booking Results */}
       {isLoading ? (
-        <div className="relative overflow-hidden rounded-3xl border border-white/70 bg-white/50 p-12 text-center shadow-xl shadow-[#14243D]/5 backdrop-blur-2xl dark:border-white/10 dark:bg-[#172A40]/70 dark:shadow-black/20">
+        <div className="relative overflow-hidden rounded-3xl border border-white/70 bg-white/50 p-12 text-center shadow-xl shadow-[#14243D]/5 backdrop-blur-2xl transition-colors dark:border-white/10 dark:bg-[#172A40]/70 dark:shadow-black/20">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-[#78B5C0]/15 blur-3xl"
@@ -138,14 +158,14 @@ function BookingsPage() {
           </div>
         </div>
       ) : bookingList.length === 0 ? (
-        <div className="relative overflow-hidden rounded-3xl border border-white/70 bg-white/50 p-4 shadow-xl shadow-[#14243D]/5 backdrop-blur-2xl dark:border-white/10 dark:bg-[#172A40]/70 dark:shadow-black/20">
+        <div className="relative overflow-hidden rounded-3xl border border-white/70 bg-white/50 p-4 shadow-xl shadow-[#14243D]/5 backdrop-blur-2xl transition-colors dark:border-white/10 dark:bg-[#172A40]/70 dark:shadow-black/20">
           <EmptyState
             title="No bookings found"
             description="No bookings match your current search or filters."
           />
         </div>
       ) : (
-        <div className="relative overflow-hidden rounded-3xl border border-white/70 bg-white/50 p-3 shadow-xl shadow-[#14243D]/5 backdrop-blur-2xl dark:border-white/10 dark:bg-[#172A40]/70 dark:shadow-black/20">
+        <div className="relative overflow-hidden rounded-3xl border border-white/70 bg-white/50 p-3 shadow-xl shadow-[#14243D]/5 backdrop-blur-2xl transition-colors dark:border-white/10 dark:bg-[#172A40]/70 dark:shadow-black/20">
           <BookingTable
             bookings={bookingList}
             loading={isLoading}

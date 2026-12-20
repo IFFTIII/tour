@@ -103,13 +103,13 @@ function ContactPage() {
   };
 
   const inputClassName =
-    "w-full rounded-xl border border-[#DCE5E6] bg-white px-4 py-3.5 text-sm text-[#14243D] shadow-sm outline-none transition placeholder:text-[#89969D] focus:border-[#367F91] focus:ring-4 focus:ring-[#367F91]/10";
+    "w-full rounded-xl border border-[#DCE5E6] bg-white px-4 py-3.5 text-sm text-[#14243D] shadow-sm outline-none transition placeholder:text-[#89969D] focus:border-[#367F91] focus:ring-4 focus:ring-[#367F91]/10 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-[#78B5C0] dark:focus:ring-[#78B5C0]/10";
 
   const labelClassName =
-    "mb-2 block text-sm font-semibold text-[#263F59]";
+    "mb-2 block text-sm font-semibold text-[#263F59] dark:text-slate-200";
 
   return (
-    <div className="min-h-screen bg-[#F4F7F7]">
+    <div className="min-h-screen bg-[#F4F7F7] transition-colors duration-300 dark:bg-[#0B1422]">
       <Header activePath="/contact" />
 
       <main>
@@ -118,10 +118,12 @@ function ContactPage() {
             aria-hidden="true"
             className="pointer-events-none absolute -right-24 -top-28 h-96 w-96 rounded-full bg-[#367F91]/25 blur-3xl"
           />
+
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -bottom-36 left-1/4 h-96 w-96 rounded-full bg-[#78B5C0]/15 blur-3xl"
           />
+
           <div
             aria-hidden="true"
             className="pointer-events-none absolute right-1/3 top-1/2 h-48 w-48 rounded-full bg-white/5 blur-3xl"
@@ -155,24 +157,29 @@ function ContactPage() {
           <div className="grid items-start gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:gap-10">
             <section className="space-y-6">
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#367F91]">
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#367F91] dark:text-[#8BCBD5]">
                   Contact Information
                 </p>
-                <h2 className="mt-2 text-2xl font-bold tracking-tight text-[#14243D] sm:text-3xl">
+
+                <h2 className="mt-2 text-2xl font-bold tracking-tight text-[#14243D] dark:text-slate-100 sm:text-3xl">
                   Get in Touch
                 </h2>
-                <p className="mt-3 text-sm leading-7 text-[#718087]">
+
+                <p className="mt-3 text-sm leading-7 text-[#718087] dark:text-slate-300">
                   Choose the contact method that works best for you. You can
                   email us, message us on WhatsApp, or submit the inquiry form.
                 </p>
               </div>
 
-              <div className="rounded-3xl border border-white/80 bg-white/85 p-5 shadow-lg shadow-[#14243D]/5 backdrop-blur-xl sm:p-6">
+              <div className="rounded-3xl border border-white/80 bg-white/85 p-5 shadow-lg shadow-[#14243D]/5 backdrop-blur-xl transition-colors duration-300 dark:border-slate-700/70 dark:bg-slate-900/80 dark:shadow-black/20 sm:p-6">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#367F91]/10 text-[#367F91]">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#367F91]/10 text-[#367F91] dark:bg-[#78B5C0]/15 dark:text-[#8BCBD5]">
                     <Mail size={20} />
                   </div>
-                  <h3 className="font-bold text-[#14243D]">Email Us</h3>
+
+                  <h3 className="font-bold text-[#14243D] dark:text-slate-100">
+                    Email Us
+                  </h3>
                 </div>
 
                 <div className="mt-4 space-y-3">
@@ -180,7 +187,7 @@ function ContactPage() {
                     <a
                       key={email}
                       href={`mailto:${email}`}
-                      className="block break-all text-sm font-medium text-[#367F91] transition hover:text-[#14243D]"
+                      className="block break-all text-sm font-medium text-[#367F91] transition hover:text-[#14243D] dark:text-[#8BCBD5] dark:hover:text-white"
                     >
                       {email}
                     </a>
@@ -188,12 +195,15 @@ function ContactPage() {
                 </div>
               </div>
 
-              <div className="rounded-3xl border border-white/80 bg-white/85 p-5 shadow-lg shadow-[#14243D]/5 backdrop-blur-xl sm:p-6">
+              <div className="rounded-3xl border border-white/80 bg-white/85 p-5 shadow-lg shadow-[#14243D]/5 backdrop-blur-xl transition-colors duration-300 dark:border-slate-700/70 dark:bg-slate-900/80 dark:shadow-black/20 sm:p-6">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#367F91]/10 text-[#367F91]">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#367F91]/10 text-[#367F91] dark:bg-[#78B5C0]/15 dark:text-[#8BCBD5]">
                     <MessageCircle size={20} />
                   </div>
-                  <h3 className="font-bold text-[#14243D]">WhatsApp</h3>
+
+                  <h3 className="font-bold text-[#14243D] dark:text-slate-100">
+                    WhatsApp
+                  </h3>
                 </div>
 
                 <div className="mt-4 space-y-3">
@@ -203,7 +213,7 @@ function ContactPage() {
                       href={`https://wa.me/${number.link}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center gap-2 text-sm font-medium text-[#367F91] transition hover:text-[#14243D]"
+                      className="flex items-center gap-2 text-sm font-medium text-[#367F91] transition hover:text-[#14243D] dark:text-[#8BCBD5] dark:hover:text-white"
                     >
                       <Phone size={15} />
                       {number.display}
@@ -212,30 +222,35 @@ function ContactPage() {
                 </div>
               </div>
 
-              <div className="rounded-3xl border border-white/80 bg-white/85 p-5 shadow-lg shadow-[#14243D]/5 backdrop-blur-xl sm:p-6">
+              <div className="rounded-3xl border border-white/80 bg-white/85 p-5 shadow-lg shadow-[#14243D]/5 backdrop-blur-xl transition-colors duration-300 dark:border-slate-700/70 dark:bg-slate-900/80 dark:shadow-black/20 sm:p-6">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#E9E5DB] text-[#92724F]">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#E9E5DB] text-[#92724F] dark:bg-amber-500/10 dark:text-amber-300">
                     <MapPin size={20} />
                   </div>
-                  <h3 className="font-bold text-[#14243D]">Location</h3>
+
+                  <h3 className="font-bold text-[#14243D] dark:text-slate-100">
+                    Location
+                  </h3>
                 </div>
 
-                <p className="mt-4 text-sm leading-7 text-[#718087]">
+                <p className="mt-4 text-sm leading-7 text-[#718087] dark:text-slate-300">
                   Contact us by email or WhatsApp for location and meeting
                   information.
                 </p>
               </div>
             </section>
 
-            <section className="rounded-3xl border border-white/80 bg-white/85 p-5 shadow-xl shadow-[#14243D]/5 backdrop-blur-xl sm:p-7 lg:p-8">
+            <section className="rounded-3xl border border-white/80 bg-white/85 p-5 shadow-xl shadow-[#14243D]/5 backdrop-blur-xl transition-colors duration-300 dark:border-slate-700/70 dark:bg-slate-900/80 dark:shadow-black/20 sm:p-7 lg:p-8">
               <div className="mb-7">
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#367F91]">
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#367F91] dark:text-[#8BCBD5]">
                   Send an Inquiry
                 </p>
-                <h2 className="mt-2 text-2xl font-bold text-[#14243D] sm:text-3xl">
+
+                <h2 className="mt-2 text-2xl font-bold text-[#14243D] dark:text-slate-100 sm:text-3xl">
                   How Can We Help?
                 </h2>
-                <p className="mt-3 text-sm leading-7 text-[#718087]">
+
+                <p className="mt-3 text-sm leading-7 text-[#718087] dark:text-slate-300">
                   Complete the form below and our team will receive your
                   message.
                 </p>
@@ -244,7 +259,7 @@ function ContactPage() {
               {successMessage && (
                 <div
                   role="status"
-                  className="mb-6 flex items-start gap-3 rounded-xl border border-[#B8D9DE] bg-[#EAF2F3] p-4 text-sm leading-6 text-[#245E6C]"
+                  className="mb-6 flex items-start gap-3 rounded-xl border border-[#B8D9DE] bg-[#EAF2F3] p-4 text-sm leading-6 text-[#245E6C] dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300"
                 >
                   <CheckCircle2 className="mt-0.5 shrink-0" size={19} />
                   {successMessage}
@@ -254,7 +269,7 @@ function ContactPage() {
               {errorMessage && (
                 <div
                   role="alert"
-                  className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm leading-6 text-red-700"
+                  className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm leading-6 text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300"
                 >
                   {errorMessage}
                 </div>
@@ -266,6 +281,7 @@ function ContactPage() {
                     <label htmlFor="contact-name" className={labelClassName}>
                       Full Name *
                     </label>
+
                     <input
                       id="contact-name"
                       type="text"
@@ -286,6 +302,7 @@ function ContactPage() {
                     <label htmlFor="contact-email" className={labelClassName}>
                       Email Address *
                     </label>
+
                     <input
                       id="contact-email"
                       type="email"
@@ -306,6 +323,7 @@ function ContactPage() {
                   <label htmlFor="contact-phone" className={labelClassName}>
                     Phone Number
                   </label>
+
                   <input
                     id="contact-phone"
                     type="tel"
@@ -324,6 +342,7 @@ function ContactPage() {
                   <label htmlFor="contact-subject" className={labelClassName}>
                     Subject *
                   </label>
+
                   <input
                     id="contact-subject"
                     type="text"
@@ -343,6 +362,7 @@ function ContactPage() {
                   <label htmlFor="contact-message" className={labelClassName}>
                     Message *
                   </label>
+
                   <textarea
                     id="contact-message"
                     required
@@ -357,7 +377,7 @@ function ContactPage() {
                     className={`${inputClassName} resize-y leading-6`}
                   />
 
-                  <p className="mt-2 text-right text-xs text-[#89969D]">
+                  <p className="mt-2 text-right text-xs text-[#89969D] dark:text-slate-500">
                     {form.message.length}/5000
                   </p>
                 </div>
@@ -373,7 +393,7 @@ function ContactPage() {
                   {!isSubmitting && <Send size={17} />}
                 </Button>
 
-                <p className="text-center text-xs leading-5 text-[#89969D]">
+                <p className="text-center text-xs leading-5 text-[#89969D] dark:text-slate-500">
                   Your inquiry will be submitted securely through the TourFlow
                   contact service.
                 </p>

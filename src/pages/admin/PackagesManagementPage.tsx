@@ -2,12 +2,11 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
-import { Plus } from "lucide-react";
+import { Plus, RefreshCw } from "lucide-react";
 
 import Button from "../../components/ui/Button";
 import AdminPageHeader from "../../layouts/AdminPageHeader";
 import EmptyState from "../../components/feedback/EmptyState";
-import ErrorState from "../../components/feedback/ErrorState";
 
 import PackageTable from "../../features/packages/components/PackageTable";
 
@@ -122,6 +121,10 @@ function PackagesManagementPage() {
     setStatusFilter(value);
     setPage(1);
     setErrorMessage("");
+  };
+
+  const handleRetry = () => {
+    void refetch();
   };
 
   const handleToggleStatus = async (packageId: string) => {
@@ -376,12 +379,24 @@ function PackagesManagementPage() {
       {/* Package Results */}
       {isError ? (
         <section className={`${glassPanelClasses} p-5 sm:p-6`}>
-          <ErrorState
+          <EmptyState
             title="Unable to load packages"
-            description="Something went wrong while loading tour packages."
-            retry={() => {
-              void refetch();
-            }}
+            description="Something went wrong while loading tour packages. Please try again."
+            action={
+              <Button
+                variant="outline"
+                onClick={handleRetry}
+                disabled={isLoading}
+              >
+                <span className="inline-flex items-center gap-2">
+                  <RefreshCw
+                    size={16}
+                    className={isLoading ? "animate-spin" : ""}
+                  />
+                  Try Again
+                </span>
+              </Button>
+            }
           />
         </section>
       ) : !isLoading && tablePackages.length === 0 ? (

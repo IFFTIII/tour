@@ -14,16 +14,17 @@ function LoadingScreen({
     <main
       className={`
         relative flex items-center justify-center overflow-hidden
-        bg-transparent px-5
+        px-5 transition-colors duration-300
         ${
           fullScreen
-            ? "min-h-screen"
-            : "min-h-90 rounded-3xl"
+            ? "min-h-screen bg-[#F4F7F7] dark:bg-[#0B1422]"
+            : "min-h-90 rounded-3xl bg-transparent"
         }
       `}
       role="status"
       aria-live="polite"
     >
+      {/* Ambient background */}
       <div
         className="pointer-events-none absolute -left-16 -top-16 size-64 rounded-full bg-[#78B5C0]/15 blur-3xl"
         aria-hidden="true"
@@ -34,7 +35,9 @@ function LoadingScreen({
         aria-hidden="true"
       />
 
-      <div className="tf-glass relative z-10 w-full max-w-md rounded-3xl border border-white/60 px-6 py-10 text-center shadow-sm shadow-slate-900/5 dark:border-slate-700/70 dark:bg-slate-900/75 dark:shadow-black/20 sm:px-10">
+      {/* Loading card */}
+      <div className="tf-glass relative z-10 w-full max-w-md rounded-3xl border border-white/60 bg-white/70 px-6 py-10 text-center shadow-sm shadow-slate-900/5 backdrop-blur-xl transition-colors duration-300 dark:border-slate-700/70 dark:bg-slate-900/75 dark:shadow-black/20 sm:px-10">
+        {/* Animated logo */}
         <div className="relative mx-auto mb-8 flex h-24 w-24 items-center justify-center">
           <div className="absolute inset-0 rounded-full border-[3px] border-[#DCE2E3]/80 dark:border-slate-600/80" />
 
@@ -75,6 +78,7 @@ function LoadingScreen({
           {description}
         </p>
 
+        {/* Progress animation */}
         <div className="mx-auto mt-8 h-1.5 w-40 overflow-hidden rounded-full border border-white/60 bg-[#DCE2E3]/80 dark:border-slate-600 dark:bg-slate-700">
           <div className="h-full w-1/2 animate-[loading_1.5s_ease-in-out_infinite] rounded-full bg-linear-to-r from-[#263F59] to-[#367F91] dark:from-[#367F91] dark:to-[#78B5C0]" />
         </div>

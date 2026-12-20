@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 
 // Scroll management
 import ScrollManager from "../components/layout/ScrollManager";
+import ScrollToTopButton from "../components/ui/ScrollToTopButton";
 
 // Reusable loading screen
 import LoadingScreen from "../components/feedback/LoadingScreen";
@@ -18,9 +19,13 @@ import DestinationsPage from "../pages/public/DestinationsPage";
 import DestinationDetailsPage from "../pages/public/DestinationDetailsPage";
 import AboutPage from "../pages/public/AboutPage";
 import ContactPage from "../pages/public/ContactPage";
+import TeamPage from "../pages/public/TeamPage";
 
-// Customer pages
+// Customer layout and pages
+import CustomerDashboardLayout from "../layouts/CustomerDashboardLayout";
+import CustomerDashboardPage from "../pages/customer/CustomerDashboardPage";
 import MyBookingsPage from "../pages/customer/MyBookingsPage";
+import MyTestimonialsPage from "../pages/customer/MyTestimonialsPage";
 
 // Authentication pages
 import LoginPage from "../pages/auth/LoginPage";
@@ -28,7 +33,7 @@ import SignupPage from "../pages/auth/SignupPage";
 import ForgotPasswordPage from "../pages/auth/ForgotPasswordPage";
 import InitialAdminSetupPage from "../pages/auth/InitialAdminSetupPage";
 
-// Dashboard layout
+// Admin dashboard layout
 import DashboardLayout from "../layouts/DashboardLayout";
 
 // Admin and staff pages
@@ -42,6 +47,9 @@ import StaffManagementPage from "../pages/admin/StaffManagementPage";
 import DeparturesManagementPage from "../pages/admin/DeparturesManagementPage";
 import CustomersManagementPage from "../pages/admin/CustomersManagementPage";
 import DestinationsManagementPage from "../pages/admin/DestinationsManagementPage";
+import LeadershipManagementPage from "../pages/admin/LeadershipManagementPage";
+import TeamManagementPage from "../pages/admin/TeamManagementPage";
+import TestimonialsManagementPage from "../pages/admin/TestimonialsManagementPage";
 import ProfilePage from "../pages/admin/ProfilePage";
 import SettingsPage from "../pages/admin/SettingsPage";
 
@@ -85,6 +93,36 @@ function ProtectedRoute({
   return <>{children}</>;
 }
 
+// Redirect authenticated users to their role-specific workspace.
+function GuestOnly({ children }: { children: ReactNode }) {
+  const { user, isAuthenticated, isLoading } = useAuthContext();
+
+  if (isLoading) {
+    return (
+      <LoadingScreen
+        title="Checking your account"
+        description="Please wait while we securely verify your account."
+      />
+    );
+  }
+
+  if (isAuthenticated && user) {
+    switch (user.role) {
+      case "admin":
+      case "staff":
+        return <Navigate to="/admin" replace />;
+
+      case "customer":
+        return <Navigate to="/customer" replace />;
+
+      default:
+        return <Navigate to="/403" replace />;
+    }
+  }
+
+  return <>{children}</>;
+}
+
 function AdminOnly({ children }: { children: ReactNode }) {
   return (
     <ProtectedRoute allowedRoles={["admin"]}>
@@ -96,10 +134,15 @@ function AdminOnly({ children }: { children: ReactNode }) {
 function App() {
   return (
     <>
+      {/* Global scroll management */}
       <ScrollManager />
 
+      {/* Global scroll-to-top button */}
+      <ScrollToTopButton />
+
       <Routes>
-        {/* Public routes */}
+        {/* ================= PUBLIC ROUTES ================= */}
+
         <Route path="/" element={<HomePage />} />
 
         <Route path="/packages" element={<PackagesPage />} />
@@ -120,9 +163,13 @@ function App() {
         />
 
         <Route path="/about" element={<AboutPage />} />
+
         <Route path="/contact" element={<ContactPage />} />
 
-        {/* Customer booking routes */}
+        <Route path="/team" element={<TeamPage />} />
+
+        {/* ================= BOOKING ROUTES ================= */}
+
         <Route
           path="/packages/:packageId/book"
           element={<BookingPage />}
@@ -133,35 +180,90 @@ function App() {
           element={<BookingSuccessPage />}
         />
 
+        {/* ================= AUTHENTICATION ROUTES ================= */}
+
         <Route
-          path="/my-bookings"
+          path="/login"
           element={
-            <ProtectedRoute allowedRoles={["customer"]}>
-              <MyBookingsPage />
-            </ProtectedRoute>
+            <GuestOnly>
+              <LoginPage />
+            </GuestOnly>
           }
         />
 
-        {/* Authentication routes */}
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/signup" element={<SignupPage />} />
+        <Route
+          path="/signup"
+          element={
+            <GuestOnly>
+              <SignupPage />
+            </GuestOnly>
+          }
+        />
 
         <Route
           path="/forgot-password"
           element={<ForgotPasswordPage />}
         />
 
-        {/* Initial administrator setup */}
         <Route
           path="/setup-admin"
           element={<InitialAdminSetupPage />}
         />
 
-        {/* Error routes */}
-        <Route path="/403" element={<Error403Page />} />
-        <Route path="/404" element={<Error404Page />} />
+        {/* ================= CUSTOMER WORKSPACE ================= */}
 
-        {/* Admin and staff dashboard */}
+        <Route
+          path="/customer"
+          element={
+            <ProtectedRoute allowedRoles={["customer"]}>
+              <CustomerDashboardLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route
+            index
+            element={<CustomerDashboardPage />}
+          />
+
+          <Route
+            path="bookings"
+            element={<MyBookingsPage />}
+          />
+
+          <Route
+            path="reviews"
+            element={<MyTestimonialsPage />}
+          />
+
+          <Route
+            path="profile"
+            element={<ProfilePage />}
+          />
+
+          <Route
+            path="settings"
+            element={<SettingsPage />}
+          />
+        </Route>
+
+        {/* Backward-compatible customer URLs */}
+
+        <Route
+          path="/my-bookings"
+          element={
+            <Navigate to="/customer/bookings" replace />
+          }
+        />
+
+        <Route
+          path="/my-reviews"
+          element={
+            <Navigate to="/customer/reviews" replace />
+          }
+        />
+
+        {/* ================= ADMIN AND STAFF WORKSPACE ================= */}
+
         <Route
           path="/admin"
           element={
@@ -196,6 +298,7 @@ function App() {
           />
 
           {/* Destination management */}
+
           <Route
             path="destinations"
             element={
@@ -206,6 +309,7 @@ function App() {
           />
 
           {/* Departure management */}
+
           <Route
             path="departures"
             element={
@@ -216,6 +320,7 @@ function App() {
           />
 
           {/* Booking management */}
+
           <Route
             path="bookings"
             element={<BookingsManagementPage />}
@@ -226,7 +331,15 @@ function App() {
             element={<BookingDetailsPage />}
           />
 
-          {/* Staff management */}
+          {/* Testimonials management */}
+
+          <Route
+            path="testimonials"
+            element={<TestimonialsManagementPage />}
+          />
+
+          {/* Staff account management */}
+
           <Route
             path="staff"
             element={
@@ -236,7 +349,30 @@ function App() {
             }
           />
 
+          {/* CEO and Founder management */}
+
+          <Route
+            path="leadership"
+            element={
+              <AdminOnly>
+                <LeadershipManagementPage />
+              </AdminOnly>
+            }
+          />
+
+          {/* Public team member management */}
+
+          <Route
+            path="team"
+            element={
+              <AdminOnly>
+                <TeamManagementPage />
+              </AdminOnly>
+            }
+          />
+
           {/* Customer management */}
+
           <Route
             path="customers"
             element={
@@ -247,19 +383,28 @@ function App() {
           />
 
           {/* Account profile */}
+
           <Route
             path="profile"
             element={<ProfilePage />}
           />
 
           {/* Application settings */}
+
           <Route
             path="settings"
             element={<SettingsPage />}
           />
         </Route>
 
-        {/* Unknown routes */}
+        {/* ================= ERROR ROUTES ================= */}
+
+        <Route path="/403" element={<Error403Page />} />
+
+        <Route path="/404" element={<Error404Page />} />
+
+        {/* ================= UNKNOWN ROUTES ================= */}
+
         <Route
           path="*"
           element={<Navigate to="/404" replace />}

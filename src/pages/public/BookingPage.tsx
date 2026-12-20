@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import axios from "axios";
@@ -165,14 +164,17 @@ function BookingPage() {
     return (
       <>
         <Header activePath="/packages" />
-        <main className="flex min-h-[70vh] items-center justify-center bg-[#F4F7F7] px-4 py-12">
-          <div className="w-full max-w-md rounded-3xl border border-white bg-white/90 p-10 text-center shadow-xl shadow-[#14243D]/5">
-            <div className="mx-auto h-11 w-11 animate-spin rounded-full border-4 border-[#DCE8E9] border-t-[#367F91]" />
-            <p className="mt-5 text-sm font-semibold text-[#53616A]">
+
+        <main className="flex min-h-[70vh] items-center justify-center bg-[#F4F7F7] px-4 py-12 transition-colors duration-300 dark:bg-[#0B1422]">
+          <div className="w-full max-w-md rounded-3xl border border-white bg-white/90 p-10 text-center shadow-xl shadow-[#14243D]/5 transition-colors duration-300 dark:border-slate-700/70 dark:bg-slate-900/85 dark:shadow-black/20">
+            <div className="mx-auto h-11 w-11 animate-spin rounded-full border-4 border-[#DCE8E9] border-t-[#367F91] dark:border-slate-700 dark:border-t-[#78B5C0]" />
+
+            <p className="mt-5 text-sm font-semibold text-[#53616A] dark:text-slate-300">
               Loading booking information...
             </p>
           </div>
         </main>
+
         <Footer />
       </>
     );
@@ -192,17 +194,18 @@ function BookingPage() {
     return (
       <>
         <Header activePath="/packages" />
-        <main className="flex min-h-[70vh] items-center justify-center bg-[#F4F7F7] px-4 py-12">
-          <div className="w-full max-w-lg rounded-3xl border border-white bg-white/90 p-8 text-center shadow-xl shadow-[#14243D]/5">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EAF2F3] text-[#367F91]">
+
+        <main className="flex min-h-[70vh] items-center justify-center bg-[#F4F7F7] px-4 py-12 transition-colors duration-300 dark:bg-[#0B1422]">
+          <div className="w-full max-w-lg rounded-3xl border border-white bg-white/90 p-8 text-center shadow-xl shadow-[#14243D]/5 transition-colors duration-300 dark:border-slate-700/70 dark:bg-slate-900/85 dark:shadow-black/20">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EAF2F3] text-[#367F91] dark:bg-[#78B5C0]/15 dark:text-[#8BCBD5]">
               <MapPin size={26} />
             </div>
 
-            <h1 className="mt-5 text-2xl font-bold text-[#14243D]">
+            <h1 className="mt-5 text-2xl font-bold text-[#14243D] dark:text-slate-100">
               Unable to Load Booking Information
             </h1>
 
-            <p className="mt-3 text-sm leading-7 text-[#718087]">
+            <p className="mt-3 text-sm leading-7 text-[#718087] dark:text-slate-300">
               {errorMessage}
             </p>
 
@@ -210,7 +213,7 @@ function BookingPage() {
               <button
                 type="button"
                 onClick={() => void handleRetry()}
-                className="rounded-xl bg-[#367F91] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#2C6979]"
+                className="rounded-xl bg-[#367F91] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#2C6979] dark:bg-[#367F91] dark:hover:bg-[#438FA1]"
               >
                 Try Again
               </button>
@@ -218,13 +221,14 @@ function BookingPage() {
               <button
                 type="button"
                 onClick={() => navigate("/packages")}
-                className="rounded-xl border border-[#DCE5E6] bg-[#F4F7F7] px-6 py-3 text-sm font-semibold text-[#263F59] transition hover:bg-[#EAF2F3]"
+                className="rounded-xl border border-[#DCE5E6] bg-[#F4F7F7] px-6 py-3 text-sm font-semibold text-[#263F59] transition hover:bg-[#EAF2F3] dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
               >
                 Browse Packages
               </button>
             </div>
           </div>
         </main>
+
         <Footer />
       </>
     );
@@ -239,13 +243,14 @@ function BookingPage() {
     <>
       <Header activePath="/packages" />
 
-      <main className="min-h-screen bg-[#F4F7F7] px-4 py-10 sm:px-6 sm:py-14">
+      <main className="min-h-screen bg-[#F4F7F7] px-4 py-10 transition-colors duration-300 dark:bg-[#0B1422] sm:px-6 sm:py-14">
         <div className="mx-auto max-w-7xl space-y-8">
-          <section className="relative isolate overflow-hidden rounded-3xl bg-[#14243D] p-7 text-white shadow-xl shadow-[#14243D]/10 sm:p-10">
+          <section className="relative isolate overflow-hidden rounded-3xl bg-[#14243D] p-7 text-white shadow-xl shadow-[#14243D]/10 dark:shadow-black/30 sm:p-10">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute -right-20 -top-24 h-80 w-80 rounded-full bg-[#367F91]/25 blur-3xl"
             />
+
             <div
               aria-hidden="true"
               className="pointer-events-none absolute -bottom-28 left-1/3 h-72 w-72 rounded-full bg-[#78B5C0]/15 blur-3xl"
@@ -281,17 +286,19 @@ function BookingPage() {
           </section>
 
           <div className="grid items-start gap-7 lg:grid-cols-[1fr_390px]">
-            <section className="rounded-3xl border border-white/80 bg-white/90 p-5 shadow-xl shadow-[#14243D]/5 backdrop-blur-xl sm:p-8">
+            <section className="rounded-3xl border border-white/80 bg-white/90 p-5 shadow-xl shadow-[#14243D]/5 backdrop-blur-xl transition-colors duration-300 dark:border-slate-700/70 dark:bg-slate-900/85 dark:shadow-black/20 sm:p-8">
               <div className="mb-8">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EAF2F3] text-[#367F91]">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EAF2F3] text-[#367F91] dark:bg-[#78B5C0]/15 dark:text-[#8BCBD5]">
                     <CalendarDays size={21} />
                   </div>
+
                   <div>
-                    <h2 className="text-lg font-bold text-[#14243D]">
+                    <h2 className="text-lg font-bold text-[#14243D] dark:text-slate-100">
                       Select Your Departure
                     </h2>
-                    <p className="mt-1 text-sm text-[#718087]">
+
+                    <p className="mt-1 text-sm text-[#718087] dark:text-slate-400">
                       Choose an available departure date for this tour.
                     </p>
                   </div>
@@ -299,7 +306,7 @@ function BookingPage() {
 
                 <label
                   htmlFor="departure"
-                  className="mb-2 mt-6 block text-sm font-semibold text-[#263F59]"
+                  className="mb-2 mt-6 block text-sm font-semibold text-[#263F59] dark:text-slate-200"
                 >
                   Available Departure Dates
                 </label>
@@ -312,9 +319,10 @@ function BookingPage() {
                     setSubmissionError("");
                   }}
                   disabled={!tourPackage.isActive || !hasAvailableDepartures}
-                  className="w-full rounded-xl border border-[#DCE5E6] bg-[#F7F9F9] px-4 py-3.5 text-sm text-[#14243D] outline-none transition focus:border-[#367F91] focus:ring-4 focus:ring-[#367F91]/10 disabled:cursor-not-allowed disabled:bg-[#E9E5DB]/50"
+                  className="w-full rounded-xl border border-[#DCE5E6] bg-[#F7F9F9] px-4 py-3.5 text-sm text-[#14243D] outline-none transition focus:border-[#367F91] focus:ring-4 focus:ring-[#367F91]/10 disabled:cursor-not-allowed disabled:bg-[#E9E5DB]/50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-[#78B5C0] dark:focus:ring-[#78B5C0]/10 dark:disabled:bg-slate-800/50"
                 >
                   <option value="">Select a departure date</option>
+
                   {departures.map((departure) => (
                     <option
                       key={departure.id}
@@ -332,41 +340,55 @@ function BookingPage() {
                 </select>
 
                 {!tourPackage.isActive && (
-                  <p className="mt-3 text-sm text-red-600">
+                  <p className="mt-3 text-sm text-red-600 dark:text-red-400">
                     This tour package is currently inactive.
                   </p>
                 )}
 
                 {tourPackage.isActive && !hasAvailableDepartures && (
-                  <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm leading-6 text-amber-800">
+                  <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm leading-6 text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">
                     No scheduled departures currently have available seats.
                     Please check again later.
                   </p>
                 )}
 
                 {selectedDeparture && (
-                  <div className="mt-5 rounded-2xl border border-[#B8D9DE] bg-[#EAF2F3] p-5">
-                    <div className="flex items-center gap-2 text-sm font-bold text-[#14243D]">
-                      <CheckCircle2 size={18} className="text-[#367F91]" />
+                  <div className="mt-5 rounded-2xl border border-[#B8D9DE] bg-[#EAF2F3] p-5 dark:border-[#367F91]/40 dark:bg-[#367F91]/15">
+                    <div className="flex items-center gap-2 text-sm font-bold text-[#14243D] dark:text-slate-100">
+                      <CheckCircle2
+                        size={18}
+                        className="text-[#367F91] dark:text-[#8BCBD5]"
+                      />
                       Selected Departure
                     </div>
 
                     <div className="mt-4 grid gap-3 sm:grid-cols-3">
                       <div>
-                        <p className="text-xs text-[#718087]">Departure</p>
-                        <p className="mt-1 text-sm font-semibold text-[#14243D]">
+                        <p className="text-xs text-[#718087] dark:text-slate-400">
+                          Departure
+                        </p>
+
+                        <p className="mt-1 text-sm font-semibold text-[#14243D] dark:text-slate-100">
                           {formatDate(selectedDeparture.departureDate)}
                         </p>
                       </div>
+
                       <div>
-                        <p className="text-xs text-[#718087]">End Date</p>
-                        <p className="mt-1 text-sm font-semibold text-[#14243D]">
+                        <p className="text-xs text-[#718087] dark:text-slate-400">
+                          End Date
+                        </p>
+
+                        <p className="mt-1 text-sm font-semibold text-[#14243D] dark:text-slate-100">
                           {formatDate(selectedDeparture.endDate)}
                         </p>
                       </div>
+
                       <div>
-                        <p className="text-xs text-[#718087]">Available Seats</p>
-                        <p className="mt-1 text-sm font-semibold text-[#14243D]">
+                        <p className="text-xs text-[#718087] dark:text-slate-400">
+                          Available Seats
+                        </p>
+
+                        <p className="mt-1 text-sm font-semibold text-[#14243D] dark:text-slate-100">
                           {selectedDeparture.remainingSeats}
                         </p>
                       </div>
@@ -375,16 +397,18 @@ function BookingPage() {
                 )}
               </div>
 
-              <div className="border-t border-[#E4EBEC] pt-8">
+              <div className="border-t border-[#E4EBEC] pt-8 dark:border-slate-700">
                 <div className="mb-6 flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EAF2F3] text-[#367F91]">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EAF2F3] text-[#367F91] dark:bg-[#78B5C0]/15 dark:text-[#8BCBD5]">
                     <Users size={21} />
                   </div>
+
                   <div>
-                    <h2 className="text-lg font-bold text-[#14243D]">
+                    <h2 className="text-lg font-bold text-[#14243D] dark:text-slate-100">
                       Your Information
                     </h2>
-                    <p className="mt-1 text-sm text-[#718087]">
+
+                    <p className="mt-1 text-sm text-[#718087] dark:text-slate-400">
                       Enter your details to submit your booking request.
                     </p>
                   </div>
@@ -399,14 +423,14 @@ function BookingPage() {
               {submissionError && (
                 <div
                   role="alert"
-                  className="mt-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm leading-6 text-red-700"
+                  className="mt-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm leading-6 text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300"
                 >
                   {submissionError}
                 </div>
               )}
             </section>
 
-            <aside className="overflow-hidden rounded-3xl border border-white/80 bg-white/90 shadow-xl shadow-[#14243D]/5 backdrop-blur-xl lg:sticky lg:top-24">
+            <aside className="overflow-hidden rounded-3xl border border-white/80 bg-white/90 shadow-xl shadow-[#14243D]/5 backdrop-blur-xl transition-colors duration-300 dark:border-slate-700/70 dark:bg-slate-900/85 dark:shadow-black/20 lg:sticky lg:top-24">
               {tourPackage.image ? (
                 <img
                   src={tourPackage.image}
@@ -414,29 +438,37 @@ function BookingPage() {
                   className="h-56 w-full object-cover"
                 />
               ) : (
-                <div className="flex h-56 items-center justify-center bg-[#EAF2F3] text-sm text-[#718087]">
+                <div className="flex h-56 items-center justify-center bg-[#EAF2F3] text-sm text-[#718087] dark:bg-slate-800 dark:text-slate-400">
                   No package image available
                 </div>
               )}
 
               <div className="space-y-5 p-6">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#367F91]">
+                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#367F91] dark:text-[#8BCBD5]">
                     Selected Tour Package
                   </p>
-                  <h2 className="mt-2 text-xl font-bold text-[#14243D]">
+
+                  <h2 className="mt-2 text-xl font-bold text-[#14243D] dark:text-slate-100">
                     {tourPackage.name}
                   </h2>
-                  <p className="mt-2 flex items-center gap-2 text-sm text-[#718087]">
-                    <MapPin size={15} className="text-[#367F91]" />
+
+                  <p className="mt-2 flex items-center gap-2 text-sm text-[#718087] dark:text-slate-400">
+                    <MapPin
+                      size={15}
+                      className="text-[#367F91] dark:text-[#8BCBD5]"
+                    />
                     {tourPackage.destination}
                   </p>
                 </div>
 
-                <div className="space-y-4 border-t border-[#E4EBEC] pt-5">
+                <div className="space-y-4 border-t border-[#E4EBEC] pt-5 dark:border-slate-700">
                   <div className="flex justify-between gap-4 text-sm">
-                    <span className="text-[#718087]">Departure Date</span>
-                    <span className="text-right font-semibold text-[#14243D]">
+                    <span className="text-[#718087] dark:text-slate-400">
+                      Departure Date
+                    </span>
+
+                    <span className="text-right font-semibold text-[#14243D] dark:text-slate-100">
                       {selectedDeparture
                         ? formatDate(selectedDeparture.departureDate)
                         : "Not selected"}
@@ -444,15 +476,21 @@ function BookingPage() {
                   </div>
 
                   <div className="flex justify-between gap-4 text-sm">
-                    <span className="text-[#718087]">Price Per Person</span>
-                    <span className="font-semibold text-[#14243D]">
+                    <span className="text-[#718087] dark:text-slate-400">
+                      Price Per Person
+                    </span>
+
+                    <span className="font-semibold text-[#14243D] dark:text-slate-100">
                       {formatPrice(tourPackage.price, tourPackage.currency)}
                     </span>
                   </div>
 
                   <div className="flex justify-between gap-4 text-sm">
-                    <span className="text-[#718087]">Available Seats</span>
-                    <span className="text-right font-semibold text-[#14243D]">
+                    <span className="text-[#718087] dark:text-slate-400">
+                      Available Seats
+                    </span>
+
+                    <span className="text-right font-semibold text-[#14243D] dark:text-slate-100">
                       {selectedDeparture
                         ? selectedDeparture.remainingSeats
                         : "Select a departure"}
@@ -463,8 +501,8 @@ function BookingPage() {
                 <div
                   className={`rounded-2xl border p-4 text-sm leading-6 ${
                     isAvailable
-                      ? "border-[#B8D9DE] bg-[#EAF2F3] text-[#245E6C]"
-                      : "border-[#E8C7C2] bg-[#FCF1EF] text-[#A04438]"
+                      ? "border-[#B8D9DE] bg-[#EAF2F3] text-[#245E6C] dark:border-[#367F91]/40 dark:bg-[#367F91]/15 dark:text-[#B8D9DE]"
+                      : "border-[#E8C7C2] bg-[#FCF1EF] text-[#A04438] dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300"
                   }`}
                 >
                   {isAvailable
@@ -472,12 +510,16 @@ function BookingPage() {
                     : "Select an available departure to continue with your booking."}
                 </div>
 
-                <div className="rounded-2xl border border-[#E4EBEC] bg-[#F7F9F9] p-4">
-                  <div className="flex items-center gap-2 text-sm font-bold text-[#14243D]">
-                    <ShieldCheck size={18} className="text-[#367F91]" />
+                <div className="rounded-2xl border border-[#E4EBEC] bg-[#F7F9F9] p-4 dark:border-slate-700 dark:bg-slate-800/70">
+                  <div className="flex items-center gap-2 text-sm font-bold text-[#14243D] dark:text-slate-100">
+                    <ShieldCheck
+                      size={18}
+                      className="text-[#367F91] dark:text-[#8BCBD5]"
+                    />
                     Booking Policy
                   </div>
-                  <p className="mt-3 text-xs leading-6 text-[#718087]">
+
+                  <p className="mt-3 text-xs leading-6 text-[#718087] dark:text-slate-300">
                     Submitting this form creates a booking request, not a
                     confirmed reservation. No online payment is collected at
                     this stage. Our booking team will contact you after

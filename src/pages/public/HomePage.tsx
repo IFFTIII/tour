@@ -19,9 +19,11 @@ import ErrorState from "../../components/feedback/ErrorState";
 import FeaturedPackages from "../../features/packages/components/FeaturedPackages";
 import usePackages from "../../features/packages/hooks/usePackages";
 import { getDestinations } from "../../features/destinations/services/destinationService";
+import testimonialService from "../../features/testimonials/services/testimonialService";
 
 import type { TourPackage as CardPackage } from "../../features/packages/components/TourPackageCard";
 import type { TourPackage as ApiPackage } from "../../features/packages/types/package.types";
+import type { PublicTestimonial } from "../../features/testimonials/types/testimonial.types";
 
 type ApiPackageWithMongoId = ApiPackage & { _id?: string };
 
@@ -51,27 +53,6 @@ const benefits = [
     description:
       "Get assistance with tour planning, transport, accommodation, and travel arrangements.",
     icon: ShieldCheck,
-  },
-];
-
-const testimonials = [
-  {
-    name: "A Memorable Journey",
-    location: "Hunza Valley",
-    message:
-      "The mountain scenery, local hospitality, and well-planned travel experience made the journey memorable.",
-  },
-  {
-    name: "Beautiful Northern Pakistan",
-    location: "Skardu",
-    message:
-      "A wonderful opportunity to experience the landscapes and culture of northern Pakistan.",
-  },
-  {
-    name: "A Great Travel Experience",
-    location: "Gilgit-Baltistan",
-    message:
-      "The trip was enjoyable, and the local guidance made exploring the region easier.",
   },
 ];
 
@@ -143,13 +124,15 @@ function SectionHeading({
 }) {
   return (
     <div className="mb-8">
-      <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#367F91]">
+      <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#367F91] dark:text-[#78B5C0]">
         {eyebrow}
       </p>
-      <h2 className="mt-2 text-2xl font-bold tracking-tight text-[#14243D] sm:text-3xl">
+
+      <h2 className="mt-2 text-2xl font-bold tracking-tight text-[#14243D] dark:text-slate-100 sm:text-3xl">
         {title}
       </h2>
-      <p className="mt-3 max-w-2xl text-sm leading-7 text-[#718087] sm:text-base">
+
+      <p className="mt-3 max-w-2xl text-sm leading-7 text-[#718087] dark:text-slate-400 sm:text-base">
         {description}
       </p>
     </div>
@@ -166,6 +149,7 @@ function HeroSection() {
 
   const handleSearch = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+
     const query = destination.trim();
 
     navigate(
@@ -179,10 +163,12 @@ function HeroSection() {
         aria-hidden="true"
         className="pointer-events-none absolute -right-24 -top-28 h-96 w-96 rounded-full bg-[#367F91]/25 blur-3xl"
       />
+
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -bottom-36 left-1/4 h-96 w-96 rounded-full bg-[#78B5C0]/15 blur-3xl"
       />
+
       <div
         aria-hidden="true"
         className="pointer-events-none absolute right-1/3 top-1/2 h-48 w-48 rounded-full bg-white/5 blur-3xl"
@@ -215,6 +201,7 @@ function HeroSection() {
               Explore Packages
               <ArrowRight className="ml-2 size-4" />
             </Button>
+
             <Button
               size="lg"
               variant="outline"
@@ -234,6 +221,7 @@ function HeroSection() {
                 Pakistan journeys
               </p>
             </div>
+
             <div className="border-l border-white/15 px-4">
               <p className="text-lg font-bold text-white sm:text-xl">
                 Flexible
@@ -242,6 +230,7 @@ function HeroSection() {
                 Travel experiences
               </p>
             </div>
+
             <div className="border-l border-white/15 pl-4">
               <p className="text-lg font-bold text-white sm:text-xl">
                 Local
@@ -261,9 +250,11 @@ function HeroSection() {
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#78B5C0]">
             Start exploring
           </p>
+
           <h2 className="mt-2 text-2xl font-bold text-white">
             Find Your Next Tour
           </h2>
+
           <p className="mt-3 text-sm leading-7 text-[#D6E0E7]">
             Search by destination and explore available travel packages.
           </p>
@@ -278,6 +269,7 @@ function HeroSection() {
 
             <div className="flex items-center gap-3 rounded-xl border border-white/15 bg-white px-4 transition focus-within:border-[#78B5C0] focus-within:ring-4 focus-within:ring-[#78B5C0]/15">
               <MapPin size={19} className="shrink-0 text-[#367F91]" />
+
               <input
                 id="home-destination"
                 type="search"
@@ -298,6 +290,7 @@ function HeroSection() {
             <p className="text-xs font-bold uppercase tracking-wider text-[#D6E0E7]">
               Popular destinations
             </p>
+
             <div className="mt-3 flex flex-wrap gap-2">
               {["Hunza", "Skardu", "Fairy Meadows"].map((place) => (
                 <button
@@ -314,6 +307,172 @@ function HeroSection() {
             </div>
           </div>
         </div>
+      </div>
+    </section>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/*                            CUSTOMER REVIEWS                                */
+/* -------------------------------------------------------------------------- */
+
+function TestimonialsSection() {
+  const [testimonials, setTestimonials] = useState<PublicTestimonial[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
+
+  useEffect(() => {
+    let isCurrent = true;
+
+    const loadTestimonials = async () => {
+      setLoading(true);
+      setError(false);
+
+      try {
+        const response = await testimonialService.getPublicTestimonials();
+
+        if (!isCurrent) return;
+
+        const validReviews = response
+          .filter(
+            (review) =>
+              typeof review.message === "string" &&
+              review.message.trim().length > 0 &&
+              typeof review.customerName === "string" &&
+              review.customerName.trim().length > 0,
+          )
+          .sort((a, b) => a.displayOrder - b.displayOrder);
+
+        setTestimonials(validReviews.slice(0, 6));
+      } catch (reviewError) {
+        console.error(
+          "Failed to load approved customer reviews:",
+          reviewError,
+        );
+
+        if (isCurrent) {
+          setTestimonials([]);
+          setError(true);
+        }
+      } finally {
+        if (isCurrent) {
+          setLoading(false);
+        }
+      }
+    };
+
+    void loadTestimonials();
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [reloadKey]);
+
+  return (
+    <section className="px-4 pb-10 dark:bg-[#0B1422] sm:px-6 sm:pb-12 lg:pb-14">
+      <div className="mx-auto max-w-7xl rounded-3xl border border-white/80 bg-white/85 p-5 shadow-lg shadow-[#14243D]/5 backdrop-blur-xl dark:border-slate-700/70 dark:bg-slate-900/75 dark:shadow-black/20 sm:p-7 lg:p-8">
+        <SectionHeading
+          eyebrow="Customer reviews"
+          title="Experiences Worth Remembering"
+          description="Read about the experiences shared by customers who have travelled with us."
+        />
+
+        {loading ? (
+          <div className="grid gap-5 md:grid-cols-3">
+            {Array.from({ length: 3 }).map((_, index) => (
+              <div
+                key={index}
+                className="animate-pulse rounded-2xl border border-[#E4EBEC] bg-[#F4F7F7] p-6 dark:border-slate-700 dark:bg-slate-800/70"
+              >
+                <div className="h-4 w-28 rounded bg-slate-200 dark:bg-slate-700" />
+                <div className="mt-6 h-3 w-full rounded bg-slate-200 dark:bg-slate-700" />
+                <div className="mt-3 h-3 w-5/6 rounded bg-slate-200 dark:bg-slate-700" />
+                <div className="mt-3 h-3 w-2/3 rounded bg-slate-200 dark:bg-slate-700" />
+                <div className="mt-7 h-4 w-32 rounded bg-slate-200 dark:bg-slate-700" />
+              </div>
+            ))}
+          </div>
+        ) : error ? (
+          <ErrorState
+            title="Unable to load customer reviews"
+            description="We couldn't retrieve approved customer reviews. Please try again."
+            retry={() => setReloadKey((current) => current + 1)}
+          />
+        ) : testimonials.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-[#DCE5E6] bg-[#F8FAFA] px-6 py-10 text-center dark:border-slate-700 dark:bg-slate-800/60">
+            <Star className="mx-auto size-9 text-[#367F91] dark:text-[#78B5C0]" />
+
+            <h3 className="mt-4 text-lg font-bold text-[#14243D] dark:text-slate-100">
+              Customer reviews coming soon
+            </h3>
+
+            <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-[#718087] dark:text-slate-400">
+              Approved customer reviews will appear here once they have been
+              reviewed by our team.
+            </p>
+          </div>
+        ) : (
+          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {testimonials.map((testimonial) => {
+              const rating = Math.min(
+                5,
+                Math.max(0, Math.round(testimonial.rating || 0)),
+              );
+
+              return (
+                <article
+                  key={testimonial.id}
+                  className="flex flex-col rounded-2xl border border-[#E4EBEC] bg-[#F4F7F7] p-6 dark:border-slate-700 dark:bg-slate-800/70"
+                >
+                  <div
+                    className="flex gap-1 text-[#B58B5A]"
+                    aria-label={`${rating} out of 5 stars`}
+                  >
+                    {Array.from({ length: 5 }).map((_, index) => (
+                      <Star
+                        key={index}
+                        size={15}
+                        className={
+                          index < rating
+                            ? "fill-current"
+                            : "fill-none opacity-40"
+                        }
+                        aria-hidden="true"
+                      />
+                    ))}
+                  </div>
+
+                  <p className="mt-5 flex-1 text-sm leading-7 text-[#53616A] dark:text-slate-300">
+                    “{testimonial.message}”
+                  </p>
+
+                  <div className="mt-5 border-t border-[#DCE5E6] pt-4 dark:border-slate-700">
+                    <h3 className="text-sm font-bold text-[#14243D] dark:text-slate-100">
+                      {testimonial.customerName}
+                    </h3>
+
+                    {testimonial.tourName && (
+                      <p className="mt-1 text-xs font-medium text-[#367F91] dark:text-[#78B5C0]">
+                        {testimonial.tourName}
+                      </p>
+                    )}
+
+                    {testimonial.customerLocation && (
+                      <p className="mt-2 flex items-center gap-2 text-xs text-[#718087] dark:text-slate-400">
+                        <MapPin
+                          size={13}
+                          className="shrink-0 text-[#367F91] dark:text-[#78B5C0]"
+                        />
+                        {testimonial.customerLocation}
+                      </p>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
       </div>
     </section>
   );
@@ -393,6 +552,7 @@ function HomePage() {
 
   const handleOpenPackage = (packageId: string) => {
     if (!packageId?.trim()) return;
+
     navigate(`/packages/${encodeURIComponent(packageId)}`);
   };
 
@@ -404,21 +564,17 @@ function HomePage() {
     });
   };
 
-  /* ---------------------------------------------------------------------- */
-  /*                                  RENDER                                */
-  /* ---------------------------------------------------------------------- */
-
   return (
-    <div className="min-h-screen bg-[#F4F7F7]">
+    <div className="min-h-screen bg-[#F4F7F7] dark:bg-[#0B1422]">
       <Header activePath="/" />
 
       <main>
         <HeroSection />
 
-        {/* ------------------------ FEATURED PACKAGES --------------------- */}
+        {/* FEATURED PACKAGES */}
 
-        <section className="px-4 py-10 sm:px-6 sm:py-12 lg:py-14">
-          <div className="mx-auto max-w-7xl rounded-3xl border border-white/80 bg-white/85 p-5 shadow-xl shadow-[#14243D]/5 backdrop-blur-xl sm:p-7 lg:p-8">
+        <section className="px-4 py-10 dark:bg-[#0B1422] sm:px-6 sm:py-12 lg:py-14">
+          <div className="mx-auto max-w-7xl rounded-3xl border border-white/80 bg-white/85 p-5 shadow-xl shadow-[#14243D]/5 backdrop-blur-xl dark:border-slate-700/70 dark:bg-slate-900/75 dark:shadow-black/20 sm:p-7 lg:p-8">
             {isError && featuredPackages.length === 0 ? (
               <ErrorState
                 title="Unable to load featured packages"
@@ -441,10 +597,10 @@ function HomePage() {
           </div>
         </section>
 
-        {/* -------------------------- DESTINATIONS ------------------------ */}
+        {/* DESTINATIONS */}
 
-        <section className="px-4 pb-10 sm:px-6 sm:pb-12 lg:pb-14">
-          <div className="mx-auto max-w-7xl rounded-3xl border border-white/80 bg-white/85 p-5 shadow-lg shadow-[#14243D]/5 backdrop-blur-xl sm:p-7 lg:p-8">
+        <section className="px-4 pb-10 dark:bg-[#0B1422] sm:px-6 sm:pb-12 lg:pb-14">
+          <div className="mx-auto max-w-7xl rounded-3xl border border-white/80 bg-white/85 p-5 shadow-lg shadow-[#14243D]/5 backdrop-blur-xl dark:border-slate-700/70 dark:bg-slate-900/75 dark:shadow-black/20 sm:p-7 lg:p-8">
             <SectionHeading
               eyebrow="Explore Pakistan"
               title="Popular Destinations"
@@ -456,14 +612,15 @@ function HomePage() {
                 {Array.from({ length: 4 }).map((_, index) => (
                   <div
                     key={index}
-                    className="overflow-hidden rounded-2xl border border-[#E4EBEC] bg-white"
+                    className="overflow-hidden rounded-2xl border border-[#E4EBEC] bg-white dark:border-slate-700 dark:bg-slate-800"
                   >
-                    <div className="h-44 animate-pulse bg-[#E7EEEE]" />
+                    <div className="h-44 animate-pulse bg-[#E7EEEE] dark:bg-slate-700" />
+
                     <div className="space-y-3 p-5">
-                      <div className="h-3 w-1/3 animate-pulse rounded bg-[#E7EEEE]" />
-                      <div className="h-5 w-2/3 animate-pulse rounded bg-[#E7EEEE]" />
-                      <div className="h-3 w-full animate-pulse rounded bg-[#E7EEEE]" />
-                      <div className="h-3 w-4/5 animate-pulse rounded bg-[#E7EEEE]" />
+                      <div className="h-3 w-1/3 animate-pulse rounded bg-[#E7EEEE] dark:bg-slate-700" />
+                      <div className="h-5 w-2/3 animate-pulse rounded bg-[#E7EEEE] dark:bg-slate-700" />
+                      <div className="h-3 w-full animate-pulse rounded bg-[#E7EEEE] dark:bg-slate-700" />
+                      <div className="h-3 w-4/5 animate-pulse rounded bg-[#E7EEEE] dark:bg-slate-700" />
                     </div>
                   </div>
                 ))}
@@ -475,12 +632,14 @@ function HomePage() {
                 retry={() => setDestinationReloadKey((current) => current + 1)}
               />
             ) : destinations.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-[#DCE5E6] bg-[#F8FAFA] px-6 py-10 text-center">
-                <Compass className="mx-auto size-9 text-[#367F91]" />
-                <h3 className="mt-4 text-lg font-bold text-[#14243D]">
+              <div className="rounded-2xl border border-dashed border-[#DCE5E6] bg-[#F8FAFA] px-6 py-10 text-center dark:border-slate-700 dark:bg-slate-800/60">
+                <Compass className="mx-auto size-9 text-[#367F91] dark:text-[#78B5C0]" />
+
+                <h3 className="mt-4 text-lg font-bold text-[#14243D] dark:text-slate-100">
                   No destinations available yet
                 </h3>
-                <p className="mt-2 text-sm leading-6 text-[#718087]">
+
+                <p className="mt-2 text-sm leading-6 text-[#718087] dark:text-slate-400">
                   Published destinations from your dashboard will appear here.
                 </p>
               </div>
@@ -503,9 +662,9 @@ function HomePage() {
                             : "/destinations",
                         )
                       }
-                      className="group overflow-hidden rounded-2xl border border-[#E4EBEC] bg-white text-left shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl focus:outline-none focus-visible:ring-4 focus-visible:ring-[#367F91]/25"
+                      className="group overflow-hidden rounded-2xl border border-[#E4EBEC] bg-white text-left shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl focus:outline-none focus-visible:ring-4 focus-visible:ring-[#367F91]/25 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-slate-600 dark:hover:bg-slate-800/90"
                     >
-                      <div className="relative h-48 overflow-hidden bg-[#E7EEEE]">
+                      <div className="relative h-48 overflow-hidden bg-[#E7EEEE] dark:bg-slate-700">
                         {image ? (
                           <img
                             src={image}
@@ -527,16 +686,16 @@ function HomePage() {
                       </div>
 
                       <div className="p-5">
-                        <h3 className="text-lg font-bold text-[#14243D] transition group-hover:text-[#367F91]">
+                        <h3 className="text-lg font-bold text-[#14243D] transition group-hover:text-[#367F91] dark:text-slate-100 dark:group-hover:text-[#78B5C0]">
                           {destination.name}
                         </h3>
 
-                        <p className="mt-2 min-h-14 text-sm leading-6 text-[#718087]">
+                        <p className="mt-2 min-h-14 text-sm leading-6 text-[#718087] dark:text-slate-400">
                           {destination.shortDescription ||
                             "Discover this destination and explore its unique travel experiences."}
                         </p>
 
-                        <span className="mt-4 inline-flex items-center text-sm font-bold text-[#367F91]">
+                        <span className="mt-4 inline-flex items-center text-sm font-bold text-[#367F91] dark:text-[#78B5C0]">
                           Explore destination
                           <ArrowRight className="ml-2 size-4 transition group-hover:translate-x-1" />
                         </span>
@@ -559,9 +718,9 @@ function HomePage() {
           </div>
         </section>
 
-        {/* ----------------------------- BENEFITS ------------------------- */}
+        {/* BENEFITS */}
 
-        <section className="px-4 pb-10 sm:px-6 sm:pb-12 lg:pb-14">
+        <section className="px-4 pb-10 dark:bg-[#0B1422] sm:px-6 sm:pb-12 lg:pb-14">
           <div className="mx-auto max-w-7xl">
             <SectionHeading
               eyebrow="Why TourFlow"
@@ -576,20 +735,23 @@ function HomePage() {
                 return (
                   <article
                     key={benefit.title}
-                    className="rounded-2xl border border-white/80 bg-white/85 p-6 shadow-lg shadow-[#14243D]/5 backdrop-blur-xl transition duration-300 hover:-translate-y-1 hover:shadow-xl"
+                    className="rounded-2xl border border-white/80 bg-white/85 p-6 shadow-lg shadow-[#14243D]/5 backdrop-blur-xl transition duration-300 hover:-translate-y-1 hover:shadow-xl dark:border-slate-700/70 dark:bg-slate-900/75 dark:shadow-black/20"
                   >
                     <div className="flex items-center justify-between">
-                      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#367F91]/10 text-[#367F91]">
+                      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#367F91]/10 text-[#367F91] dark:bg-[#367F91]/20 dark:text-[#78B5C0]">
                         <Icon size={21} />
                       </div>
-                      <span className="text-xs font-bold tracking-wider text-[#AAB7BC]">
+
+                      <span className="text-xs font-bold tracking-wider text-[#AAB7BC] dark:text-slate-500">
                         0{index + 1}
                       </span>
                     </div>
-                    <h3 className="mt-5 text-lg font-bold text-[#14243D]">
+
+                    <h3 className="mt-5 text-lg font-bold text-[#14243D] dark:text-slate-100">
                       {benefit.title}
                     </h3>
-                    <p className="mt-3 text-sm leading-7 text-[#718087]">
+
+                    <p className="mt-3 text-sm leading-7 text-[#718087] dark:text-slate-400">
                       {benefit.description}
                     </p>
                   </article>
@@ -599,51 +761,11 @@ function HomePage() {
           </div>
         </section>
 
-        {/* --------------------------- TESTIMONIALS ----------------------- */}
+        {/* ACTUAL APPROVED CUSTOMER REVIEWS */}
 
-        <section className="px-4 pb-10 sm:px-6 sm:pb-12 lg:pb-14">
-          <div className="mx-auto max-w-7xl rounded-3xl border border-white/80 bg-white/85 p-5 shadow-lg shadow-[#14243D]/5 backdrop-blur-xl sm:p-7 lg:p-8">
-            <SectionHeading
-              eyebrow="Travel stories"
-              title="Experiences Worth Remembering"
-              description="Every destination has a story. Discover the experiences that make travelling through northern Pakistan special."
-            />
+        <TestimonialsSection />
 
-            <div className="grid gap-5 md:grid-cols-3">
-              {testimonials.map((testimonial) => (
-                <article
-                  key={testimonial.name}
-                  className="rounded-2xl border border-[#E4EBEC] bg-[#F4F7F7] p-6"
-                >
-                  <div className="flex gap-1 text-[#B58B5A]">
-                    {Array.from({ length: 5 }).map((_, index) => (
-                      <Star
-                        key={index}
-                        size={15}
-                        className="fill-current"
-                        aria-hidden="true"
-                      />
-                    ))}
-                  </div>
-                  <p className="mt-5 text-sm leading-7 text-[#53616A]">
-                    “{testimonial.message}”
-                  </p>
-                  <div className="mt-5 border-t border-[#DCE5E6] pt-4">
-                    <h3 className="text-sm font-bold text-[#14243D]">
-                      {testimonial.name}
-                    </h3>
-                    <p className="mt-1 flex items-center gap-2 text-xs text-[#718087]">
-                      <MapPin size={13} className="text-[#367F91]" />
-                      {testimonial.location}
-                    </p>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* --------------------------- CALL TO ACTION ---------------------- */}
+        {/* CALL TO ACTION */}
 
         <section className="px-4 pb-12 sm:px-6 lg:pb-16">
           <div className="relative mx-auto max-w-7xl overflow-hidden rounded-3xl bg-[#14243D] px-6 py-10 shadow-xl shadow-[#14243D]/10 sm:px-10 sm:py-12">
@@ -654,7 +776,7 @@ function HomePage() {
 
             <div className="relative flex flex-col gap-7 md:flex-row md:items-center md:justify-between">
               <div className="max-w-2xl">
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-white">
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-white!">
                   Your next adventure starts here
                 </p>
 
@@ -662,7 +784,7 @@ function HomePage() {
                   Ready to Explore Pakistan?
                 </h2>
 
-                <p className="mt-3 text-sm leading-7 text-white!">
+                <p className="mt-3 text-sm leading-7 text-[#D6E0E7]!">
                   Browse available tour packages or contact our team to discuss
                   your travel plans.
                 </p>
@@ -672,7 +794,7 @@ function HomePage() {
                 <Button
                   size="lg"
                   onClick={() => navigate("/packages")}
-                  className="text-white!"
+                  className="text-white"
                 >
                   Explore Tours
                   <ArrowRight className="ml-2 size-4" />
@@ -682,7 +804,7 @@ function HomePage() {
                   size="lg"
                   variant="outline"
                   onClick={() => navigate("/contact")}
-                  className="border-white/40! bg-white/10! text-white! hover:bg-white/20! hover:text-white!"
+                  className="border-white/40 bg-white/10 text-white hover:bg-white/20 hover:text-white"
                 >
                   Contact Us
                 </Button>

@@ -12,18 +12,19 @@ interface RoleRouteProps {
   children?: ReactNode;
 }
 
-function RoleRoute({
-  allowedRoles,
-  children,
-}: RoleRouteProps) {
+function RoleRoute({ allowedRoles, children }: RoleRouteProps) {
   const { user, isLoading } = useAuthContext();
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
-        <p className="text-sm text-slate-500">
-          Checking permissions...
-        </p>
+      <div className="flex min-h-screen items-center justify-center bg-[#F3F7F8] dark:bg-[#0D1928]">
+        <div className="text-center">
+          <div className="mx-auto h-12 w-12 animate-spin rounded-full border-4 border-[#367F91]/20 border-t-[#367F91]" />
+
+          <p className="mt-4 text-sm font-medium text-[#71818B] dark:text-slate-400">
+            Checking permissions...
+          </p>
+        </div>
       </div>
     );
   }

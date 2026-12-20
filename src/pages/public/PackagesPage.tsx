@@ -271,12 +271,13 @@ function PackagesPage() {
     <>
       <Header activePath="/packages" />
 
-      <main className="min-h-screen bg-[#F4F7F7]">
-        <section className="relative isolate overflow-hidden bg-[#14243D] px-4 py-16 text-white sm:px-6 lg:py-20">
+      <main className="min-h-screen bg-[#F4F7F7] transition-colors duration-300 dark:bg-[#0B1422]">
+        <section className="relative isolate overflow-hidden bg-[#14243D] px-4 py-16 text-white dark:bg-[#101E32] sm:px-6 lg:py-20">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -right-24 -top-28 h-96 w-96 rounded-full bg-[#367F91]/25 blur-3xl"
           />
+
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -bottom-32 left-1/3 h-80 w-80 rounded-full bg-[#78B5C0]/15 blur-3xl"
@@ -303,9 +304,11 @@ function PackagesPage() {
               <span className="rounded-full border border-white/15 bg-white/10 px-4 py-2">
                 Discover Destinations
               </span>
+
               <span className="rounded-full border border-white/15 bg-white/10 px-4 py-2">
                 Compare Experiences
               </span>
+
               <span className="rounded-full border border-white/15 bg-white/10 px-4 py-2">
                 Plan Your Journey
               </span>
@@ -315,16 +318,18 @@ function PackagesPage() {
 
         <PageContainer className="py-9 sm:py-12">
           <div className="space-y-8">
-            <section className="rounded-3xl border border-white/80 bg-white/90 p-5 shadow-lg shadow-[#14243D]/5 backdrop-blur-xl sm:p-7">
+            <section className="rounded-3xl border border-white/80 bg-white/90 p-5 shadow-lg shadow-[#14243D]/5 backdrop-blur-xl dark:border-slate-700/70 dark:bg-slate-900/90 dark:shadow-black/20 sm:p-7">
               <div className="mb-5 flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EAF2F3] text-[#367F91]">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EAF2F3] text-[#367F91] dark:bg-slate-800 dark:text-[#8BCBD5]">
                   <Search size={19} />
                 </div>
+
                 <div>
-                  <h2 className="font-bold text-[#14243D]">
+                  <h2 className="font-bold text-[#14243D] dark:text-slate-100">
                     Find Your Tour
                   </h2>
-                  <p className="mt-1 text-xs text-[#718087]">
+
+                  <p className="mt-1 text-xs text-[#718087] dark:text-slate-400">
                     Search packages by name or destination.
                   </p>
                 </div>
@@ -337,16 +342,18 @@ function PackagesPage() {
               />
             </section>
 
-            <section className="rounded-3xl border border-white/80 bg-white/90 p-5 shadow-lg shadow-[#14243D]/5 backdrop-blur-xl sm:p-7">
+            <section className="rounded-3xl border border-white/80 bg-white/90 p-5 shadow-lg shadow-[#14243D]/5 backdrop-blur-xl dark:border-slate-700/70 dark:bg-slate-900/90 dark:shadow-black/20 sm:p-7">
               <div className="mb-5 flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EAF2F3] text-[#367F91]">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EAF2F3] text-[#367F91] dark:bg-slate-800 dark:text-[#8BCBD5]">
                   <SlidersHorizontal size={19} />
                 </div>
+
                 <div>
-                  <h2 className="font-bold text-[#14243D]">
+                  <h2 className="font-bold text-[#14243D] dark:text-slate-100">
                     Refine Your Search
                   </h2>
-                  <p className="mt-1 text-xs text-[#718087]">
+
+                  <p className="mt-1 text-xs text-[#718087] dark:text-slate-400">
                     Filter by destination, duration, and price.
                   </p>
                 </div>
@@ -361,7 +368,7 @@ function PackagesPage() {
             </section>
 
             {isError ? (
-              <div className="rounded-3xl border border-white/80 bg-white/90 p-6 shadow-lg shadow-[#14243D]/5 sm:p-8">
+              <div className="rounded-3xl border border-white/80 bg-white/90 p-6 shadow-lg shadow-[#14243D]/5 dark:border-slate-700/70 dark:bg-slate-900/90 dark:shadow-black/20 sm:p-8">
                 <ErrorState
                   title="Unable to load tour packages"
                   description="We couldn't retrieve packages from the server. Please try again."
@@ -371,18 +378,18 @@ function PackagesPage() {
                 />
               </div>
             ) : (
-              <section className="min-w-0 rounded-3xl border border-white/80 bg-white/90 p-5 shadow-lg shadow-[#14243D]/5 backdrop-blur-xl sm:p-7">
+              <section className="min-w-0 rounded-3xl border border-white/80 bg-white/90 p-5 shadow-lg shadow-[#14243D]/5 backdrop-blur-xl dark:border-slate-700/70 dark:bg-slate-900/90 dark:shadow-black/20 sm:p-7">
                 <div className="mb-7 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#367F91]">
+                    <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#367F91] dark:text-[#8BCBD5]">
                       Find Your Next Journey
                     </p>
 
-                    <h2 className="mt-2 text-2xl font-bold text-[#14243D]">
+                    <h2 className="mt-2 text-2xl font-bold text-[#14243D] dark:text-slate-100">
                       Available Packages
                     </h2>
 
-                    <p className="mt-2 text-sm text-[#718087]">
+                    <p className="mt-2 text-sm text-[#718087] dark:text-slate-400">
                       {isLoading
                         ? "Loading packages..."
                         : `${filteredPackages.length} package(s) found`}
@@ -408,7 +415,7 @@ function PackagesPage() {
                 />
 
                 {!isLoading && total > PAGE_SIZE && (
-                  <div className="mt-9 border-t border-[#E4EBEC] pt-7">
+                  <div className="mt-9 border-t border-[#E4EBEC] pt-7 dark:border-slate-700">
                     <Pagination
                       page={currentPage}
                       pageSize={PAGE_SIZE}

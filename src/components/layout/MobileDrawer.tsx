@@ -1,6 +1,7 @@
-
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { Moon, Sun } from "lucide-react";
+
 import type { SidebarItem } from "./Sidebar";
 
 interface MobileDrawerProps {
@@ -16,6 +17,26 @@ function MobileDrawer({
   items,
   activePath,
 }: MobileDrawerProps) {
+  const [isDarkMode, setIsDarkMode] = useState(
+    () => localStorage.getItem("tourflow-theme") === "dark",
+  );
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", isDarkMode);
+    document.documentElement.style.colorScheme = isDarkMode
+      ? "dark"
+      : "light";
+
+    localStorage.setItem(
+      "tourflow-theme",
+      isDarkMode ? "dark" : "light",
+    );
+  }, [isDarkMode]);
+
+  const toggleTheme = () => {
+    setIsDarkMode((previous) => !previous);
+  };
+
   useEffect(() => {
     if (!open) return;
 
@@ -110,10 +131,10 @@ function MobileDrawer({
           dark:border-slate-700/80
           dark:bg-[linear-gradient(155deg,rgba(17,29,46,0.98),rgba(11,20,34,0.98))]
           dark:shadow-black/50
-          animate-in slide-in-from-left duration-300
+          animate-in slide-in-from-left
         "
       >
-        {/* Decorative glass highlights */}
+        {/* Decorative highlights */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-[#78B5C0]/20 blur-3xl dark:bg-[#367F91]/20"
@@ -192,7 +213,7 @@ function MobileDrawer({
           </button>
         </div>
 
-        {/* Main Navigation Links */}
+        {/* Main Navigation */}
         <nav
           aria-label="Mobile admin navigation"
           className="relative z-10 flex-1 space-y-1.5 overflow-y-auto px-3 py-6"
@@ -223,8 +244,7 @@ function MobileDrawer({
                   <span
                     className={`
                       flex h-9 w-9 shrink-0 items-center justify-center
-                      rounded-lg border
-                      transition-colors duration-200
+                      rounded-lg border transition-colors duration-200
                       ${
                         active
                           ? "border-[#367F91]/20 bg-white/65 text-[#367F91] dark:border-[#78B5C0]/30 dark:bg-[#367F91]/20 dark:text-[#9bd5df]"
@@ -318,11 +338,52 @@ function MobileDrawer({
             <span>Settings</span>
           </Link>
 
+          {/* Theme Toggle */}
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={
+              isDarkMode ? "Switch to light mode" : "Switch to dark mode"
+            }
+            aria-pressed={isDarkMode}
+            className="
+              flex min-h-12 w-full items-center justify-between
+              rounded-xl border border-white/50 bg-white/35
+              px-3 py-3 text-sm font-semibold text-[#53616A]
+              shadow-sm backdrop-blur-lg transition-all duration-200
+              hover:border-[#367F91]/40 hover:bg-white/70
+              focus-visible:outline-none focus-visible:ring-2
+              focus-visible:ring-[#367F91] focus-visible:ring-offset-2
+              focus-visible:ring-offset-white
+              dark:border-slate-700/70 dark:bg-slate-800/70
+              dark:text-slate-200 dark:hover:border-slate-600
+              dark:hover:bg-slate-800
+              dark:focus-visible:ring-offset-[#111d2e]
+            "
+          >
+            <span className="flex items-center gap-3">
+              <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#367F91]/20 bg-[#367F91]/10 text-[#367F91] dark:border-[#78B5C0]/30 dark:bg-[#367F91]/20 dark:text-[#9bd5df]">
+                {isDarkMode ? (
+                  <Sun className="size-5" />
+                ) : (
+                  <Moon className="size-5" />
+                )}
+              </span>
+
+              <span>{isDarkMode ? "Light Mode" : "Dark Mode"}</span>
+            </span>
+
+            <span className="text-xs text-[#71818B] dark:text-slate-400">
+              {isDarkMode ? "On" : "Off"}
+            </span>
+          </button>
+
           {/* Footer Branding */}
           <div className="mt-3 rounded-xl border border-white/70 bg-white/45 px-3 py-3 text-center shadow-sm shadow-[#14243D]/5 backdrop-blur-xl dark:border-slate-700/70 dark:bg-slate-800/60 dark:shadow-black/20">
             <p className="text-xs font-semibold tracking-wide text-[#263F59] dark:text-slate-200">
               TourFlow Booking Management
             </p>
+
             <p className="mt-1 text-[10px] font-medium text-[#53616A] dark:text-slate-400">
               Sapphire & Glacier
             </p>

@@ -260,17 +260,23 @@ function BookingDetailsPage() {
         <ErrorState
           title="Booking not found"
           description="The booking could not be loaded. It may have been removed or the reference may be incorrect."
-          retry={() => {
-            void refetch();
-          }}
         />
 
-        <Button
-          variant="outline"
-          onClick={() => navigate("/admin/bookings")}
-        >
-          Back to Bookings
-        </Button>
+        <div className="flex flex-wrap gap-3">
+          <Button
+            variant="outline"
+            onClick={() => void refetch()}
+          >
+            Try Again
+          </Button>
+
+          <Button
+            variant="outline"
+            onClick={() => navigate("/admin/bookings")}
+          >
+            Back to Bookings
+          </Button>
+        </div>
       </div>
     );
   }

@@ -73,7 +73,7 @@ function DestinationsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F4F7F7]">
+    <div className="min-h-screen bg-[#F4F7F7] transition-colors duration-300 dark:bg-[#0B1422]">
       <Header activePath="/destinations" />
 
       <main>
@@ -82,10 +82,12 @@ function DestinationsPage() {
             aria-hidden="true"
             className="pointer-events-none absolute -right-24 -top-28 h-96 w-96 rounded-full bg-[#367F91]/25 blur-3xl"
           />
+
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -bottom-36 left-1/4 h-96 w-96 rounded-full bg-[#78B5C0]/15 blur-3xl"
           />
+
           <div
             aria-hidden="true"
             className="pointer-events-none absolute right-1/3 top-1/2 h-48 w-48 rounded-full bg-white/5 blur-3xl"
@@ -117,10 +119,14 @@ function DestinationsPage() {
 
         <PageContainer className="py-10 sm:py-12 lg:py-14">
           <div className="space-y-8">
-            <section className="rounded-3xl border border-white/80 bg-white/85 p-4 shadow-xl shadow-[#14243D]/5 backdrop-blur-xl sm:p-6">
+            <section className="rounded-3xl border border-white/80 bg-white/85 p-4 shadow-xl shadow-[#14243D]/5 backdrop-blur-xl transition-colors duration-300 dark:border-slate-700/70 dark:bg-slate-900/80 dark:shadow-black/20 sm:p-6">
               <div className="mb-4 flex items-center gap-2">
-                <Search size={18} className="text-[#367F91]" />
-                <h2 className="text-sm font-bold text-[#14243D]">
+                <Search
+                  size={18}
+                  className="text-[#367F91] dark:text-[#8BCBD5]"
+                />
+
+                <h2 className="text-sm font-bold text-[#14243D] dark:text-slate-100">
                   Find a Destination
                 </h2>
               </div>
@@ -129,15 +135,19 @@ function DestinationsPage() {
                 onSubmit={handleSearch}
                 className="flex flex-col gap-3 sm:flex-row"
               >
-                <div className="flex min-w-0 flex-1 items-center gap-3 rounded-xl border border-[#DCE5E6] bg-white px-4 transition focus-within:border-[#367F91] focus-within:ring-4 focus-within:ring-[#367F91]/10">
-                  <MapPin size={19} className="shrink-0 text-[#367F91]" />
+                <div className="flex min-w-0 flex-1 items-center gap-3 rounded-xl border border-[#DCE5E6] bg-white px-4 transition focus-within:border-[#367F91] focus-within:ring-4 focus-within:ring-[#367F91]/10 dark:border-slate-600 dark:bg-slate-800 dark:focus-within:border-[#78B5C0] dark:focus-within:ring-[#78B5C0]/10">
+                  <MapPin
+                    size={19}
+                    className="shrink-0 text-[#367F91] dark:text-[#8BCBD5]"
+                  />
+
                   <input
                     type="search"
                     value={searchInput}
                     onChange={(event) => setSearchInput(event.target.value)}
                     placeholder="Search destinations..."
                     aria-label="Search destinations"
-                    className="min-w-0 flex-1 bg-transparent py-4 text-sm text-[#14243D] outline-none placeholder:text-[#89969D]"
+                    className="min-w-0 flex-1 bg-transparent py-4 text-sm text-[#14243D] outline-none placeholder:text-[#89969D] dark:text-slate-100 dark:placeholder:text-slate-500"
                   />
                 </div>
 
@@ -151,13 +161,15 @@ function DestinationsPage() {
             <section>
               <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#367F91]">
+                  <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#367F91] dark:text-[#8BCBD5]">
                     Explore the collection
                   </p>
-                  <h2 className="mt-2 text-xl font-bold text-[#14243D] sm:text-2xl">
+
+                  <h2 className="mt-2 text-xl font-bold text-[#14243D] dark:text-slate-100 sm:text-2xl">
                     Available Destinations
                   </h2>
-                  <p className="mt-1 text-sm text-[#718087]">
+
+                  <p className="mt-1 text-sm text-[#718087] dark:text-slate-400">
                     {isLoading
                       ? "Loading destinations..."
                       : `${destinations.length} destination(s) displayed`}
@@ -168,13 +180,14 @@ function DestinationsPage() {
               {error && (
                 <div
                   role="alert"
-                  className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-5 text-sm text-red-700"
+                  className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-5 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300"
                 >
                   {error}
+
                   <button
                     type="button"
                     onClick={handleRetry}
-                    className="ml-2 font-bold underline underline-offset-2"
+                    className="ml-2 font-bold underline underline-offset-2 transition hover:text-red-900 dark:hover:text-red-200"
                   >
                     Retry
                   </button>
@@ -186,26 +199,29 @@ function DestinationsPage() {
                   {Array.from({ length: 6 }).map((_, index) => (
                     <div
                       key={index}
-                      className="overflow-hidden rounded-2xl border border-white/80 bg-white/85 shadow-lg shadow-[#14243D]/5"
+                      className="overflow-hidden rounded-2xl border border-white/80 bg-white/85 shadow-lg shadow-[#14243D]/5 dark:border-slate-700/70 dark:bg-slate-900/80 dark:shadow-black/20"
                     >
-                      <div className="h-60 animate-pulse bg-[#E4EBEC]" />
+                      <div className="h-60 animate-pulse bg-[#E4EBEC] dark:bg-slate-800" />
+
                       <div className="space-y-3 p-5">
-                        <div className="h-5 w-2/3 animate-pulse rounded bg-[#E4EBEC]" />
-                        <div className="h-4 w-full animate-pulse rounded bg-[#E4EBEC]" />
-                        <div className="h-4 w-4/5 animate-pulse rounded bg-[#E4EBEC]" />
+                        <div className="h-5 w-2/3 animate-pulse rounded bg-[#E4EBEC] dark:bg-slate-800" />
+                        <div className="h-4 w-full animate-pulse rounded bg-[#E4EBEC] dark:bg-slate-800" />
+                        <div className="h-4 w-4/5 animate-pulse rounded bg-[#E4EBEC] dark:bg-slate-800" />
                       </div>
                     </div>
                   ))}
                 </div>
               ) : !error && destinations.length === 0 ? (
-                <div className="rounded-3xl border border-white/80 bg-white/85 px-6 py-16 text-center shadow-lg shadow-[#14243D]/5 backdrop-blur-xl">
-                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-[#367F91]/10 text-[#367F91]">
+                <div className="rounded-3xl border border-white/80 bg-white/85 px-6 py-16 text-center shadow-lg shadow-[#14243D]/5 backdrop-blur-xl dark:border-slate-700/70 dark:bg-slate-900/80 dark:shadow-black/20">
+                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-[#367F91]/10 text-[#367F91] dark:bg-[#367F91]/15 dark:text-[#8BCBD5]">
                     <MapPin size={26} />
                   </div>
-                  <h3 className="mt-5 text-lg font-bold text-[#14243D]">
+
+                  <h3 className="mt-5 text-lg font-bold text-[#14243D] dark:text-slate-100">
                     No destinations found
                   </h3>
-                  <p className="mt-2 text-sm leading-6 text-[#718087]">
+
+                  <p className="mt-2 text-sm leading-6 text-[#718087] dark:text-slate-400">
                     Try another search term or check back later.
                   </p>
                 </div>
@@ -215,7 +231,7 @@ function DestinationsPage() {
                     {destinations.map((destination) => (
                       <article
                         key={destination.id}
-                        className="group overflow-hidden rounded-2xl border border-white/80 bg-white/85 shadow-lg shadow-[#14243D]/5 backdrop-blur-xl transition duration-300 hover:-translate-y-1 hover:border-[#367F91]/30 hover:shadow-xl"
+                        className="group overflow-hidden rounded-2xl border border-white/80 bg-white/85 shadow-lg shadow-[#14243D]/5 backdrop-blur-xl transition duration-300 hover:-translate-y-1 hover:border-[#367F91]/30 hover:shadow-xl dark:border-slate-700/70 dark:bg-slate-900/80 dark:shadow-black/20 dark:hover:border-[#78B5C0]/40"
                       >
                         <Link
                           to={`/destinations/${destination.slug}`}
@@ -256,10 +272,12 @@ function DestinationsPage() {
                                   size={13}
                                   className="text-[#78B5C0]"
                                 />
+
                                 {[destination.region, destination.country]
                                   .filter(Boolean)
                                   .join(", ")}
                               </p>
+
                               <h3 className="mt-2 text-xl font-bold text-white">
                                 {destination.name}
                               </h3>
@@ -267,12 +285,13 @@ function DestinationsPage() {
                           </div>
 
                           <div className="p-5">
-                            <p className="min-h-12 text-sm leading-6 text-[#718087]">
+                            <p className="min-h-12 text-sm leading-6 text-[#718087] dark:text-slate-300">
                               {destination.shortDescription}
                             </p>
 
-                            <span className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[#367F91] transition-colors group-hover:text-[#14243D]">
+                            <span className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[#367F91] transition-colors group-hover:text-[#14243D] dark:text-[#8BCBD5] dark:group-hover:text-white">
                               Explore destination
+
                               <ArrowRight
                                 size={16}
                                 className="transition-transform group-hover:translate-x-1"
@@ -285,7 +304,7 @@ function DestinationsPage() {
                   </div>
 
                   {totalPages > 1 && (
-                    <div className="mt-9 flex flex-wrap items-center justify-center gap-4 rounded-2xl border border-white/80 bg-white/85 p-4 shadow-md shadow-[#14243D]/5 backdrop-blur-xl">
+                    <div className="mt-9 flex flex-wrap items-center justify-center gap-4 rounded-2xl border border-white/80 bg-white/85 p-4 shadow-md shadow-[#14243D]/5 backdrop-blur-xl dark:border-slate-700/70 dark:bg-slate-900/80 dark:shadow-black/20">
                       <Button
                         variant="outline"
                         disabled={page <= 1}
@@ -294,7 +313,7 @@ function DestinationsPage() {
                         Previous
                       </Button>
 
-                      <span className="text-sm font-semibold text-[#53616A]">
+                      <span className="text-sm font-semibold text-[#53616A] dark:text-slate-300">
                         Page {page} of {totalPages}
                       </span>
 

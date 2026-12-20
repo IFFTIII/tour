@@ -2,10 +2,11 @@
 import { useState } from "react";
 import axios from "axios";
 import { useNavigate, useParams } from "react-router-dom";
+import { RefreshCw } from "lucide-react";
 
 import Button from "../../components/ui/Button";
 import AdminPageHeader from "../../layouts/AdminPageHeader";
-import ErrorState from "../../components/feedback/ErrorState";
+import EmptyState from "../../components/feedback/EmptyState";
 import Skeleton from "../../components/feedback/Skeleton";
 
 import PackageForm from "../../features/packages/components/PackageForm";
@@ -67,7 +68,7 @@ function PackageEditPage() {
                 (item: { field?: string; message?: string }) =>
                   `${item.field || "Field"}: ${
                     item.message || "Invalid value"
-                  }`
+                  }`,
               )
               .join(" | ")
           : "";
@@ -76,16 +77,20 @@ function PackageEditPage() {
           validationMessage ||
             responseData?.message ||
             error.message ||
-            "Unable to update the package."
+            "Unable to update the package.",
         );
       } else if (error instanceof Error) {
         setErrorMessage(error.message);
       } else {
         setErrorMessage(
-          "An unexpected error occurred while updating the package."
+          "An unexpected error occurred while updating the package.",
         );
       }
     }
+  };
+
+  const handleRetry = () => {
+    void refetch();
   };
 
   if (isLoading) {
@@ -113,10 +118,24 @@ function PackageEditPage() {
         />
 
         <div className="rounded-3xl border border-white/70 bg-white/45 p-5 shadow-lg shadow-[#14243D]/5 backdrop-blur-2xl dark:border-slate-700/70 dark:bg-slate-900/55 dark:shadow-black/20">
-          <ErrorState
+          <EmptyState
             title="Package not found"
             description="The requested package could not be loaded. Please check the package ID and try again."
-            retry={refetch}
+            action={
+              <Button
+                variant="outline"
+                onClick={handleRetry}
+                disabled={isLoading}
+              >
+                <span className="inline-flex items-center gap-2">
+                  <RefreshCw
+                    size={16}
+                    className={isLoading ? "animate-spin" : ""}
+                  />
+                  Try Again
+                </span>
+              </Button>
+            }
           />
         </div>
 
